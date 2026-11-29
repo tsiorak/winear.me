@@ -10,6 +10,10 @@
 //                      so phones stay subscribed when the app is redeployed.
 //   VAPID_SUBJECT      contact for push services (default https://winear.me)
 //   FIREBASE_PROJECT_ID  Firestore project that holds news and Gold (default from public/firebase-config.js)
+//   FIREBASE_SERVICE_ACCOUNT  the Firebase service-account key (the downloaded JSON, or that JSON in base64).
+//                      With it, feedback, push subscribers, the push log and the web-push keys are kept in
+//                      Firestore (collections serverFeedback, pushSubs, serverState) instead of DATA_DIR, so
+//                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
 const http = require("http");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -59,13 +63,20 @@ const clean = (s, max) => String(s == null ? "" : s).replace(/[\u0000-\u0008\u00
 
 /* ---------- feedback ---------- */
 function saveFeedback(entry) {
+  const e = { at: new Date().toISOString(), ...entry };
+  if (DB) { fsAdd("serverFeedback", e).catch(x => console.error("feedback save failed", x.message)); return true; }
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.appendFileSync(FEEDBACK_FILE, JSON.stringify({ at: new Date().toISOString(), ...entry }) + "\n");
     return true;
   } catch (e) { console.error("feedback save failed", e.message); return false; }
 }
-function readFeedback() {
+readFeedback.fileOnly = () => { try { return fs.readFileSync(FEEDBACK_FILE, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)); } catch { return []; } };
+async function readFeedback() {
+  if (DB) {
+    const rows = await fsQuery({ from: [{ collectionId: "serverFeedback" }], orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 1000 });
+    return rows.map(d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fsVal(v)])));
+  }
   try { return fs.readFileSync(FEEDBACK_FILE, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)).reverse(); }
   catch { return []; }
 }
@@ -145,17 +156,78 @@ const b64u = b => Buffer.from(b).toString("base64").replace(/\+/g, "-").replace(
 const unb64u = s => Buffer.from(String(s).replace(/-/g, "+").replace(/_/g, "/"), "base64");
 function readJson(f, d) { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } }
 function writeJson(f, v) { try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(f + ".tmp", JSON.stringify(v)); fs.renameSync(f + ".tmp", f); } catch (e) { console.error("save failed", f, e.message); } }
-let vapid = null;
+/* ---------- private server data in Firestore (needs FIREBASE_SERVICE_ACCOUNT) ---------- */
+const SA = (() => {
+  const raw = String(process.env.FIREBASE_SERVICE_ACCOUNT || "").trim(); if (!raw) return null;
+  try { const j = JSON.parse(raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8")); return j.client_email && j.private_key ? j : null; }
+  catch { console.error("FIREBASE_SERVICE_ACCOUNT is set but could not be read (paste the whole JSON file)"); return null; }
+})();
+const DB = !!(SA && PROJECT);
+const FS_BASE = () => process.env.FIRESTORE_BASE || `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const docId = d => decodeURIComponent(d.name.split("/").pop());
+
+let saTok = { t: "", exp: 0 };
+async function saToken() {
+  if (saTok.t && saTok.exp - Date.now() > 120e3) return saTok.t;
+  const now = Math.floor(Date.now() / 1000);
+  const data = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64u(JSON.stringify({ iss: SA.client_email, scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const sig = crypto.sign("sha256", Buffer.from(data), SA.private_key);
+  const r = await fetch(process.env.SA_TOKEN_URL || "https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + data + "." + b64u(sig) });
+  if (!r.ok) throw new Error("service account token " + r.status);
+  const j = await r.json(); saTok = { t: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }; return saTok.t;
+}
+async function fsFetch(url, opt = {}) {
+  const headers = { ...(opt.headers || {}) };
+  if (DB) headers.Authorization = "Bearer " + await saToken();
+  return fetch(url, { ...opt, headers });
+}
+function toFs(v) {
+  if (v == null) return { nullValue: null };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === "string") return { stringValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(toFs) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, toFs(x)])) } };
+}
+const fromFs = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, fsVal(v)]));
+async function fsPut(col, id, obj) {
+  const r = await fsFetch(`${FS_BASE()}/${col}/${encodeURIComponent(id)}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: toFs(obj).mapValue.fields }) });
+  if (!r.ok) throw new Error(`firestore save ${col} ${r.status}`);
+}
+async function fsAdd(col, obj) {
+  const r = await fsFetch(`${FS_BASE()}/${col}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: toFs(obj).mapValue.fields }) });
+  if (!r.ok) throw new Error(`firestore add ${col} ${r.status}`);
+}
+async function fsDel(col, id) {
+  const r = await fsFetch(`${FS_BASE()}/${col}/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (!r.ok && r.status !== 404) throw new Error(`firestore delete ${col} ${r.status}`);
+}
+async function fsGetPriv(col, id) {
+  const r = await fsFetch(`${FS_BASE()}/${col}/${encodeURIComponent(id)}`);
+  if (r.status === 404) return null; if (!r.ok) throw new Error(`firestore read ${col} ${r.status}`);
+  return fromFs(await r.json());
+}
+async function fsQuery(q) {
+  const r = await fsFetch(`${FS_BASE()}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredQuery: q }) });
+  if (!r.ok) throw new Error("firestore query " + r.status);
+  return (await r.json()).filter(x => x.document).map(x => x.document);
+}
+// run many writes a few at a time
+async function inChunks(items, fn, n = 25) { for (let i = 0; i < items.length; i += n) await Promise.all(items.slice(i, i + n).map(x => fn(x).catch(e => console.error(e.message)))); }
+
+let vapid = null, storedVapid = null;
 function getVapid() {
   if (vapid) return vapid;
   let pub = process.env.VAPID_PUBLIC_KEY || "", priv = process.env.VAPID_PRIVATE_KEY || "";
   if (!pub || !priv) {
-    const saved = readJson(path.join(DATA_DIR, "vapid.json"), null);
+    const saved = storedVapid || readJson(path.join(DATA_DIR, "vapid.json"), null);
     if (saved && saved.pub && saved.priv) { pub = saved.pub; priv = saved.priv; }
     else {
       const ecdh = crypto.createECDH("prime256v1"); ecdh.generateKeys();
       pub = b64u(ecdh.getPublicKey()); priv = b64u(ecdh.getPrivateKey());
       writeJson(path.join(DATA_DIR, "vapid.json"), { pub, priv });
+      if (DB) fsPut("serverState", "vapid", { pub, priv }).catch(e => console.error("vapid save", e.message));
       console.log("New web-push keys. To keep phones subscribed after redeploys, add these app settings:\n  VAPID_PUBLIC_KEY=" + pub + "\n  VAPID_PRIVATE_KEY=" + priv);
     }
   }
@@ -176,7 +248,10 @@ const PUSH_HOSTS = /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.pus
 const okEndpoint = e => { try { const u = new URL(e); return u.protocol === "https:" && PUSH_HOSTS.test(u.hostname) && e.length < 1000; } catch { return false; } };
 const subs = new Map(Object.entries(readJson(PUSH_FILE, {})));
 let subsTimer = 0;
-const saveSubs = () => { clearTimeout(subsTimer); subsTimer = setTimeout(() => writeJson(PUSH_FILE, Object.fromEntries(subs)), 1500); };
+const saveSubs = () => { if (DB) return; clearTimeout(subsTimer); subsTimer = setTimeout(() => writeJson(PUSH_FILE, Object.fromEntries(subs)), 1500); };
+// one subscriber changed / removed (Firestore when configured, else the file)
+const saveSub = id => { if (!DB) return saveSubs(); const s = subs.get(id); if (s) fsPut("pushSubs", id, s).catch(e => console.error("push sub save", e.message)); };
+const delSub = id => { subs.delete(id); if (!DB) return saveSubs(); fsDel("pushSubs", id).catch(e => console.error("push sub delete", e.message)); };
 const subId = e => crypto.createHash("sha256").update(e).digest("hex").slice(0, 32);
 const kmBetween = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
 // Firestore REST: read one public document (news/{id}, gold/{id})
@@ -194,7 +269,30 @@ async function fsGet(col, id) {
   if (r.status === 404) return null; if (!r.ok) throw new Error("firestore " + r.status);
   const j = await r.json(); return Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, fsVal(v)]));
 }
-const pushLog = readJson(PUSH_LOG, { sent: {}, news: {} }); // sent: newsId -> {w, at}; news: newsId -> short copy for the inbox
+let pushLog = readJson(PUSH_LOG, { sent: {}, news: {} });
+const savePushLog = () => DB ? fsPut("serverState", "pushLog", pushLog).catch(e => console.error("push log save", e.message)) : writeJson(PUSH_LOG, pushLog);
+/* Load the private data from Firestore at start-up; the first time, copy over what the DATA_DIR files hold. */
+const storeReady = (async () => {
+  if (!DB) return;
+  try {
+    const v = await fsGetPriv("serverState", "vapid");
+    if (v && v.pub && v.priv) storedVapid = v;
+    else { const f = readJson(path.join(DATA_DIR, "vapid.json"), null); if (f && f.pub && f.priv) { storedVapid = f; await fsPut("serverState", "vapid", f); } }
+    const pl = await fsGetPriv("serverState", "pushLog");
+    if (pl) pushLog = { sent: pl.sent || {}, news: pl.news || {} }; else if (Object.keys(pushLog.sent).length) await fsPut("serverState", "pushLog", pushLog);
+    const fileSubs = [...subs]; let token = "", n = 0; subs.clear();
+    do {
+      const r = await fsFetch(`${FS_BASE()}/pushSubs?pageSize=300${token ? "&pageToken=" + encodeURIComponent(token) : ""}`);
+      if (!r.ok) throw new Error("push subs " + r.status);
+      const j = await r.json(); for (const d of j.documents || []) { subs.set(docId(d), fromFs(d)); n++; } token = j.nextPageToken || "";
+    } while (token);
+    if (!n && fileSubs.length) { for (const [id, x] of fileSubs) subs.set(id, x); await inChunks(fileSubs, ([id, x]) => fsPut("pushSubs", id, x)); console.log(`copied ${fileSubs.length} push subscribers to Firestore`); }
+    const fb = readFeedback.fileOnly(); if (fb.length && !readJson(path.join(DATA_DIR, "feedback-copied.json"), null)) {
+      await inChunks(fb, e => fsAdd("serverFeedback", e)); writeJson(path.join(DATA_DIR, "feedback-copied.json"), { at: Date.now(), n: fb.length }); console.log(`copied ${fb.length} feedback notes to Firestore`);
+    }
+    console.log(`server data in Firestore: ${subs.size} push subscribers`);
+  } catch (e) { console.error("Firestore server data:", e.message, "- check FIREBASE_SERVICE_ACCOUNT"); }
+})(); // sent: newsId -> {w, at}; news: newsId -> short copy for the inbox
 async function sendPush(endpoint) {
   try {
     const r = await fetch(endpoint, { method: "POST", headers: { Authorization: vapidAuth(endpoint), TTL: "86400", Urgency: "normal" }, body: "" });
@@ -202,6 +300,7 @@ async function sendPush(endpoint) {
   } catch { return 0; }
 }
 async function pushApi(req, res, p) {
+  await storeReady;
   if (p === "/api/push/key" && req.method === "GET") return sendJson(res, 200, { key: getVapid().pub });
   let body = {};
   if (req.method !== "POST") return sendJson(res, 404, { error: "Not found" });
@@ -215,12 +314,12 @@ async function pushApi(req, res, p) {
     const id = subId(ep), old = subs.get(id) || {};
     subs.set(id, { ep, near: !!body.near && hasLoc, lat: hasLoc ? Math.round(lat * 10) / 10 : null, lng: hasLoc ? Math.round(lng * 10) / 10 : null, follows, at: Date.now(), inbox: old.inbox || [] });
     if (subs.size > 200000) return sendJson(res, 507, { error: "Full" });
-    saveSubs(); return sendJson(res, 200, { ok: true });
+    saveSub(id); return sendJson(res, 200, { ok: true });
   }
-  if (p === "/api/push/unsubscribe") { subs.delete(subId(ep)); saveSubs(); return sendJson(res, 200, { ok: true }); }
+  if (p === "/api/push/unsubscribe") { delSub(subId(ep)); return sendJson(res, 200, { ok: true }); }
   if (p === "/api/push/inbox") {
     const s = subs.get(subId(ep)); const items = (s && s.inbox || []).map(id => pushLog.news[id]).filter(Boolean);
-    if (s && s.inbox && s.inbox.length) { s.inbox = []; saveSubs(); }
+    if (s && s.inbox && s.inbox.length) { s.inbox = []; saveSub(subId(ep)); }
     return sendJson(res, 200, { items });
   }
   if (p === "/api/push/send") {
@@ -242,7 +341,7 @@ async function pushApi(req, res, p) {
     pushLog.news[newsId] = { id: newsId, wineryId: n.wineryId, wineryName: clean(n.wineryName, 120), title: clean(n.title, 120), text: clean(n.text, 300), kind: clean(n.kind, 20) };
     // keep the log small: drop entries older than 60 days
     for (const [k, v] of Object.entries(pushLog.sent)) if (v.at < Date.now() - 60 * 864e5) { delete pushLog.sent[k]; delete pushLog.news[k]; }
-    writeJson(PUSH_LOG, pushLog);
+    savePushLog();
     const targets = []; let near = 0, followers = 0;
     for (const [id, s] of subs) {
       const fol = (s.follows || []).includes(n.wineryId);
@@ -254,7 +353,7 @@ async function pushApi(req, res, p) {
       await Promise.all(targets.slice(i, i + 25).map(async ([id, s]) => {
         s.inbox = [...(s.inbox || []).filter(x => x !== newsId), newsId].slice(-5);
         const st = await sendPush(s.ep);
-        if (st === 404 || st === 410) subs.delete(id); else if (st >= 200 && st < 300) sent++;
+        if (st === 404 || st === 410) delSub(id); else { if (st >= 200 && st < 300) sent++; if (DB) await fsPut("pushSubs", id, s).catch(e => console.error("push sub save", e.message)); }
       }));
     }
     saveSubs();
@@ -295,7 +394,7 @@ async function api(req, res, p) {
   if (p === "/api/feedback" && req.method === "GET") {
     const key = new URL(req.url, "http://x").searchParams.get("key") || "";
     if (!FEEDBACK_KEY || key !== FEEDBACK_KEY) return sendJson(res, 404, { error: "Not found" });
-    return sendJson(res, 200, { count: readFeedback().length, feedback: readFeedback() });
+    const fb = await readFeedback(); return sendJson(res, 200, { count: fb.length, feedback: fb });
   }
   if (p === "/api/live" && req.method === "GET") return serveLive(req, res);
   if (p === "/api/live/refresh" && req.method === "POST") {
@@ -322,7 +421,6 @@ const LIVE_FULL_MS = 6 * 3600e3, LIVE_INC_MS = 2 * 60e3, LIVE_GOLD_MS = 10 * 60e
 const LIVE_DROP = new Set(["team"]);
 const NEWS_DROP = new Set(["uid"]);
 const live = { w: new Map(), g: new Map(), news: [], maxRaw: "", fullAt: 0, incAt: 0, goldAt: 0, raw: null, gz: null, etag: "", builtAt: 0, ok: false, busy: null };
-const FS_BASE = () => process.env.FIRESTORE_BASE || `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 function fsValT(v) {
   if (!v) return null;
   if ("timestampValue" in v) return { $ts: Date.parse(v.timestampValue) };
@@ -330,7 +428,6 @@ function fsValT(v) {
   if ("arrayValue" in v) return (v.arrayValue.values || []).map(fsValT);
   return fsVal(v);
 }
-const docId = d => decodeURIComponent(d.name.split("/").pop());
 function docData(d, drop) {
   const o = {};
   for (const [k, v] of Object.entries(d.fields || {})) if (!drop || !drop.has(k)) o[k] = fsValT(v);

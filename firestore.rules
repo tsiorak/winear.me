@@ -227,5 +227,11 @@ service cloud.firestore {
         && cntUp('views') && cntUp('saves') && cntUp('directions') && cntUp('website') && cntUp('calls') && cntUp('bookings') && cntUp('page') && cntUp('follows');
       allow delete: if isAdmin();
     }
+
+    // Private server data (feedback, push subscribers, push log and keys). Only the server writes it,
+    // with its service account (which is not bound by these rules). No browser access at all.
+    match /serverFeedback/{id} { allow read, write: if false; }
+    match /pushSubs/{id} { allow read, write: if false; }
+    match /serverState/{id} { allow read, write: if false; }
   }
 }

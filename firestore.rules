@@ -17,11 +17,20 @@ service cloud.firestore {
     function profileOk(d) {
       return d.keys().hasOnly(['email', 'name', 'role', 'createdAt', 'updatedAt',
           'firstName', 'lastName', 'organization', 'phone', 'place', 'about',
-          'savedWineries', 'savedWines', 'savedEvents', 'wineryId'])
+          'savedWineries', 'savedWines', 'savedEvents', 'wineryId', 'taste'])
         && optStr(d, 'name', 100) && optStr(d, 'firstName', 100) && optStr(d, 'lastName', 100)
         && optStr(d, 'organization', 150) && optStr(d, 'phone', 40) && optStr(d, 'place', 100)
         && optStr(d, 'about', 1000)
-        && optList(d, 'savedWineries') && optList(d, 'savedWines') && optList(d, 'savedEvents');
+        && optList(d, 'savedWineries') && optList(d, 'savedWines') && optList(d, 'savedEvents')
+        && tasteOk(d);
+    }
+    // Answers to Dionysus's first-visit questions (wine colours, sparkling, events, alerts, wine tourism)
+    function tasteOk(d) {
+      return !('taste' in d) || (d.taste is map
+        && d.taste.keys().hasOnly(['colors', 'sparkling', 'events', 'informed', 'tourism', 'skipped', 'at'])
+        && (!('colors' in d.taste) || (d.taste.colors is list && d.taste.colors.size() <= 3))
+        && optStr(d.taste, 'sparkling', 10) && optStr(d.taste, 'events', 10) && optStr(d.taste, 'informed', 10)
+        && optStr(d.taste, 'tourism', 10) && optStr(d.taste, 'at', 30));
     }
 
     // One document per signed-in person: profile, saved wineries/wines, role.
@@ -226,6 +235,17 @@ service cloud.firestore {
       allow update: if request.resource.data.keys().hasOnly(['views', 'saves', 'directions', 'website', 'calls', 'bookings', 'page', 'follows'])
         && cntUp('views') && cntUp('saves') && cntUp('directions') && cntUp('website') && cntUp('calls') && cntUp('bookings') && cntUp('page') && cntUp('follows');
       allow delete: if isAdmin();
+    }
+
+    // Anonymous totals of the answers to Dionysus's questions (one document, "all").
+    // Anyone may add 1 to each counter per write; only the administrator reads them.
+    function tasteKeys() { return ['answers', 'skipped', 'red', 'white', 'rose', 'spLove', 'spNo', 'evOften', 'evRarely', 'evWant', 'evNo', 'infYes', 'infNo', 'tourYes', 'tourSome', 'tourNo']; }
+    match /tasteStats/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if id == 'all' && request.resource.data.keys().hasOnly(tasteKeys())
+        && cntNew('answers') && cntNew('skipped') && cntNew('red') && cntNew('white') && cntNew('rose') && cntNew('spLove') && cntNew('spNo') && cntNew('evOften') && cntNew('evRarely') && cntNew('evWant') && cntNew('evNo') && cntNew('infYes') && cntNew('infNo') && cntNew('tourYes') && cntNew('tourSome') && cntNew('tourNo');
+      allow update: if id == 'all' && request.resource.data.keys().hasOnly(tasteKeys())
+        && cntUp('answers') && cntUp('skipped') && cntUp('red') && cntUp('white') && cntUp('rose') && cntUp('spLove') && cntUp('spNo') && cntUp('evOften') && cntUp('evRarely') && cntUp('evWant') && cntUp('evNo') && cntUp('infYes') && cntUp('infNo') && cntUp('tourYes') && cntUp('tourSome') && cntUp('tourNo');
     }
 
     // Private server data (feedback, push subscribers, push log and keys). Only the server writes it,

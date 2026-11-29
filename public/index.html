@@ -447,6 +447,16 @@ path.leaflet-interactive:focus{outline:none}
 .dz.talking .dz-mouth{animation:dzTalk .26s ease-in-out infinite alternate}
 .dz-cup{transform-box:view-box;transform-origin:231px 134px;animation:dzSwirl 2.4s ease-in-out infinite}
 .fab.dz-hint{animation:dzPulse 1s ease-in-out 3}
+.dz-acts .dz-opt{background:#fff;color:#2A1A1E;border-color:#d9c3c6;font-weight:600;white-space:normal;text-align:left;line-height:1.25;padding:8px 18px}
+.dz-acts .dz-opt:hover{border-color:#B3141F}
+.dz-acts .dz-opt[aria-pressed="true"]{background:#B3141F;border-color:#B3141F;color:#F7F1E6}
+.dz-acts .dz-opt[aria-pressed="true"]::before{content:"✓ "}
+.dz-acts .dz-later{border:0;background:none;color:#6b5a5e;text-decoration:underline;font-weight:600;padding:0 8px;min-height:40px}
+@media(max-width:700px){.dz-acts{gap:8px}.dz-acts button{min-height:42px;font-size:14px;padding:0 14px}.dz-acts .dz-opt{padding:7px 14px}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tbar{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.tbar i{height:10px;border-radius:99px;background:#eee3e5;overflow:hidden}.tbar i b{display:block;height:100%;background:#B3141F;border-radius:99px}
+.tbar small{color:#6b5a5e;white-space:nowrap}
 @keyframes dzIn{from{opacity:0}}
 @keyframes dzPop{from{opacity:0;transform:translateY(6px)}}
 @keyframes dzBob{50%{transform:translateY(-6px) rotate(-.6deg)}}
@@ -650,6 +660,8 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
     <ul class="slist" id="acEv"></ul>
     <h3>My bookings <span class="badge" id="acBkN">0</span></h3>
     <ul class="slist" id="acBk"></ul>
+    <h3>My wine taste</h3>
+    <div class="wbox"><p id="acTaste"></p><button type="button" class="btn" id="acTasteBtn">Answer Dionysus's questions</button></div>
     <div class="wbox"><p id="acWStat">Do you make wine? Ask the administrator to link your account to your winery.</p><button type="button" class="btn pri" id="acWinery">I’m a winery</button></div>
   </form>
 </div>
@@ -1426,7 +1438,7 @@ function dzAsk(loc,again){
     if(dzHere){const i=dzHere.getElement();if(i){i.classList.remove("dz-talking");void i.offsetWidth;i.classList.add("dz-talking");setTimeout(()=>i.classList.remove("dz-talking"),1800)}}
     const near=nearbyWineries(loc);
     const pop=L.popup({className:"dz-pop",offset:[0,-86],maxWidth:280,autoPanPaddingTopLeft:[20,innerWidth<=700&&!$("#join").hidden&&!$("#join").classList.contains("min")?240:80],autoPanPaddingBottomRight:[20,80]}).setLatLng(loc)
-      .setContent(`<div class="dz-pt"><img src="/icons/dionysus-face.svg" alt=""><p><b>${again?"At your service!":"Here you are!"}</b> ${near.list.length?`I know <b>${near.list.length}</b> ${near.list.length===1?"winery":"wineries"} ${near.label}.`:"There are no wineries close by on my map yet."} Shall I recommend some for you?</p></div><div class="dz-pa"><button class="btn pri" data-dzy>Yes, please</button><button class="btn" data-dzn>No, thanks</button></div>`).openOn(map);
+      .setContent(`<div class="dz-pt"><img src="/icons/dionysus-face.svg" alt=""><p><b>${again?"At your service!":"Here you are!"}</b> ${near.list.length?`I know <b>${near.list.length}</b> ${near.list.length===1?"winery":"wineries"} ${near.label}.`:"There are no wineries close by on my map yet."} ${tasteWords(tasteGet())&&near.list.length?`Shall I pick some with ${tasteWords(tasteGet())} wine for you?`:"Shall I recommend some for you?"}</p></div><div class="dz-pa"><button class="btn pri" data-dzy>Yes, please</button><button class="btn" data-dzn>No, thanks</button></div>`).openOn(map);
     const el=pop.getElement();
     el.querySelector("[data-dzy]").onclick=()=>{map.closePopup(pop);recommendNear(loc,near)};
     el.querySelector("[data-dzn]").onclick=()=>{map.closePopup(pop);toast("Enjoy! Dionysus is in the chat whenever you need him.")};
@@ -1439,12 +1451,13 @@ function nearbyWineries(loc){
 }
 function recommendNear(loc,near){
   openChat();
-  const list=near.list;
+  const likes=tasteTypes(tasteGet());
+  const list=likes.size?near.list.slice().sort((a,b)=>(tasteLikes(b.w,likes)-tasteLikes(a.w,likes))||a.d-b.d):near.list;
   if(!list.length)return;
   const top=list.slice(0,6),id="s"+(++shownN);SHOWN.set(id,{ids:list.map(x=>x.w.id),label:near.km?`wineries within ${near.km} km of you`:"the wineries closest to you"});
   const li=top.map(({w,d})=>{const best=(w.wines||[]).filter(x=>x.price!==""&&x.price!=null).sort((a,b)=>+a.price-+b.price)[0];
     return `<button class="cres" data-copen="${esc(w.id)}"><i style="background:${(STYLES[w.style]||STYLES.red)[1]}"></i><span><b>${esc(w.name)}</b><small>${esc(w.region)} · ${d<10?d.toFixed(1):Math.round(d)} km</small>${best?`<small class="cw">${esc(best.name)} · ${esc(money(best.price,best.cur))}</small>`:""}</span></button>`}).join("");
-  say(`<p>${near.km?`Here are my favourites ${near.label} of you`:`Nothing within 200 km yet, so here are the closest ones I know`}:</p><div class="clist">${li}</div><div class="acts"><button class="btn pri" data-cmap="${id}">Show ${list.length===1?"it":"all "+list.length} on the map</button></div><p class="note">Tap a winery to see its story, wines and events. And remember: do not drink and drive!</p>`);
+  say(`<p>${near.km?`Here are my favourites ${near.label} of you`:`Nothing within 200 km yet, so here are the closest ones I know`}${likes.size&&list.some(x=>tasteLikes(x.w,likes))?`, with ${esc(tasteWords(tasteGet()))} wine first`:""}:</p><div class="clist">${li}</div><div class="acts"><button class="btn pri" data-cmap="${id}">Show ${list.length===1?"it":"all "+list.length} on the map</button></div><p class="note">Tap a winery to see its story, wines and events. And remember: do not drink and drive!</p>`);
 }
 window.dzLocate=dzLocate;window.openChat=openChat;
 
@@ -1489,6 +1502,9 @@ async function loadRole(u){
     const ref=S.fs.collection("users").doc(u.uid),snap=await ref.get();
     if(snap.exists){S.profile=snap.data();S.role=S.profile.role||"user"}
     else{S.role="user";S.profile={email:u.email||"",name:u.displayName||"",role:"user"};await ref.set({...S.profile,createdAt:FV().serverTimestamp()})}
+    // Dionysus's taste questions: the account copy wins; answers given before signing in move into the account
+    if(S.profile.taste&&typeof S.profile.taste==="object")tJS("winear.taste",S.profile.taste);
+    else{const lt=tJ("winear.taste");if(lt&&!S.viewAs){S.profile.taste=tasteClean(lt);ref.set({taste:S.profile.taste,updatedAt:FV().serverTimestamp()},{merge:true}).catch(e=>console.warn("taste",e.code||e))}}
     S.profUnsub=ref.onSnapshot(d=>{if(!d.exists||!S.fbUser||S.fbUser.uid!==u.uid)return;const was=S.role;S.profile=d.data();S.role=S.profile.role||"user";
       if(was!=="winery"&&S.role==="winery")toast("Your winery account is approved! Open the menu → My winery.");
       S.plans=svList("savedEvents").slice();watchInbox();
@@ -1531,10 +1547,11 @@ function openAccount(){
   for(const [id,f] of Object.entries(AC_FIELDS))$("#"+id).value=p[f]??"";
   if(!$("#acName").value)$("#acName").value=u.displayName||"";
   if(!p.firstName&&!p.lastName&&parts[0]){$("#acFirst").value=parts[0];$("#acLast").value=parts.slice(1).join(" ")}
-  renderSaved();renderWinerySection();renderMyBookings();loadMyBookings();ac.hidden=false;$("#acName").focus();
+  renderSaved();renderWinerySection();renderMyBookings();loadMyBookings();renderTaste();ac.hidden=false;$("#acName").focus();
   if(S.fs)S.fs.collection("wineryRequests").doc(u.uid).get().then(d=>{S.fbReq=d.exists?d.data():null;renderWinerySection()}).catch(()=>{});
 }
 const closeAccount=()=>{ac.hidden=true};
+$("#acTasteBtn").onclick=()=>{closeAccount();dzWelcome({quizOnly:true})};
 function renderSaved(){
   const wy=svList("savedWineries").map(id=>({id,w:find(id)}));
   $("#acWyN").textContent=wy.length;renderSavedEvents();
@@ -1598,6 +1615,7 @@ $("#acctForm").onsubmit=async e=>{
   const hide=()=>{card.hidden=true;const seen=lsG("winear.newsSeen");lsS("winear.newsSeen",[...new Set(seen.concat(shownNow))].slice(-300))};
   window.newsCheck=loc=>{
     if(loc)last=loc;
+    const tt=tasteGet();if(tt&&tt.informed==="no"&&!DEMO)return; // the visitor told Dionysus: no event alerts
     if(!last){if(DEMO&&loc===false&&!card._demo){card._demo=true;card._evs=[];
       bub.innerHTML=`<b>Hey! I can't see where you are</b>Allow location for winear.me in your browser (the 📍 or 🔒 icon next to the address), then reload. I'll tell you about wine events within ${RADIUS} km in the next ${DAYS} days.`;
       $("#newsCal").hidden=true;card.hidden=false}return}
@@ -2179,7 +2197,7 @@ async function renderAdminPage(){
       <div class="acts">${o.wineryId?`<button class="btn" data-edit="${esc(o.wineryId)}">✎ Edit page</button>`:""}<button class="btn" data-revoke="${esc(o.id)}">Remove access</button></div></div>`).join("")||'<p class="note">No winery owners yet.</p>'}
     <details class="adm-done"><summary>Handled requests (${done.length})</summary>${done.map(card).join("")||'<p class="note">None yet.</p>'}</details>
     <p class="note" style="margin-top:24px">Tip: as administrator you can also edit any winery: open it on the map and tap “✎ Edit page”.</p>`;
-  goldAdmin(body);
+  goldAdmin(body);tasteAdmin(body);
 }
 $("#adminPage").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||!S.fs)return;const ts=firebase.firestore.FieldValue.serverTimestamp();
@@ -2750,34 +2768,132 @@ if(!window.claude&&FB&&FB.apiKey){
     }catch{ /* sign-in unavailable: map keeps working */ }
   })();
 }
+/* ---------- Dionysus asks about your taste (once, then saved) ---------- */
+// Answers: localStorage "winear.taste"; signed-in people also get users/{uid}.taste.
+// Anonymous totals (once per browser) in tasteStats/all, shown to the admin.
+const TASTE_Q=[
+  {k:"colors",multi:true,say:`Tell me about yourself, friend. <b>Which wines do you like?</b> Pick as many as you want.`,
+    opts:[["red","🍷 Red"],["white","🥂 White"],["rose","🌸 Rosé"]]},
+  {k:"sparkling",say:`And <b>sparkling wine</b>? Do you like the bubbles?`,opts:[["love","✨ Yes, I love it"],["no","I'm not a fan"]]},
+  {k:"events",say:`Do you go to <b>wine events</b>, like tastings, festivals or harvests?`,
+    opts:[["often","Yes, often"],["rarely","Rarely"],["want","I'd like to, but I never hear about them"],["no","Not really my thing"]]},
+  {k:"informed",say:`Shall I tell you about <b>wine events near you</b>?`,opts:[["yes","🔔 Yes, keep me informed"],["no","No, thanks"]]},
+  {k:"tourism",say:`Last one: are you a fan of <b>wine tourism</b>, visiting wineries and vineyards?`,opts:[["yes","🍇 Yes, I love it"],["some","Sometimes"],["no","Not really"]]}];
+const TASTE_RE={sparkling:{love:"Bubbles make everything better!",no:"More still wine for us, then!"},
+  events:{often:"Wonderful!",rarely:"Then let me find you the good ones.",want:"That's exactly why I'm here!",no:"No problem."},
+  informed:{yes:"Done! I'll tell you when something is on near you.",no:"Fine, I won't disturb you."},
+  tourism:{yes:"Then you're in the right place!",some:"Then I'll keep the best ones for you.",no:"Then I'll bring the wine to you."}};
+const tJ=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},tJS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const tGet=k=>{try{return localStorage.getItem(k)}catch{return null}},tSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const TASTE_OK={colors:["red","white","rose"],sparkling:["love","no"],events:["often","rarely","want","no"],informed:["yes","no"],tourism:["yes","some","no"]};
+function tasteClean(t){t=t&&typeof t==="object"?t:{};const o={};
+  o.colors=Array.isArray(t.colors)?[...new Set(t.colors.filter(c=>TASTE_OK.colors.includes(c)))]:[];
+  for(const k of["sparkling","events","informed","tourism"])if(TASTE_OK[k].includes(t[k]))o[k]=t[k];
+  if(t.skipped)o.skipped=true;o.at=typeof t.at==="string"?t.at.slice(0,30):new Date().toISOString();return o}
+function tasteGet(){const p=S.profile&&S.profile.taste;return p&&typeof p==="object"?p:tJ("winear.taste")}
+function tasteTypes(t){const s=new Set();if(!t)return s;const m={red:"Red",white:"White",rose:"Rosé"};
+  (t.colors||[]).forEach(c=>m[c]&&s.add(m[c]));if(t.sparkling==="love"){s.add("Sparkling");s.add("Champagne")}return s}
+function tasteWords(t){if(!t)return"";const m={red:"red",white:"white",rose:"rosé"};const w=(t.colors||[]).map(c=>m[c]);if(t.sparkling==="love")w.push("sparkling");
+  return w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:w[0]||""}
+const tasteLikes=(w,likes)=>likes.has((STYLES[w.style]||[])[0])||(w.wines||[]).some(x=>likes.has(x.type));
+function tasteSave(t,count){
+  t=tasteClean(t);tJS("winear.taste",t);
+  if(S.fbUser&&S.fs&&S.profile&&!S.viewAs){S.profile.taste=t;
+    S.fs.collection("users").doc(S.fbUser.uid).set({taste:t,updatedAt:FV().serverTimestamp()},{merge:true}).catch(e=>console.warn("taste",e.code||e))}
+  if(count&&!tGet("winear.tasteCounted")){let tries=0;const send=()=>{
+      if(!S.fs){if(++tries<10)setTimeout(send,3000);return}
+      const inc=FV().increment(1),d={answers:inc};
+      if(t.skipped)d.skipped=inc;
+      (t.colors||[]).forEach(c=>d[c]=inc);
+      const K={sparkling:{love:"spLove",no:"spNo"},events:{often:"evOften",rarely:"evRarely",want:"evWant",no:"evNo"},informed:{yes:"infYes",no:"infNo"},tourism:{yes:"tourYes",some:"tourSome",no:"tourNo"}};
+      for(const k in K)if(t[k])d[K[k][t[k]]]=inc;
+      S.fs.collection("tasteStats").doc("all").set(d,{merge:true}).then(()=>tSet("winear.tasteCounted","1")).catch(e=>console.warn("tasteStats",e.code||e))};send()}
+  if(!ac.hidden)renderTaste();
+}
+function tasteSummary(t){
+  if(!t||(t.skipped&&!t.colors.length&&!t.sparkling))return"You haven't answered Dionysus's questions yet.";
+  const L={events:{often:"You go to wine events often",rarely:"You go to wine events rarely",want:"You'd like to go to more wine events",no:"Wine events aren't really your thing"},
+    informed:{yes:"Dionysus tells you about events near you",no:"No event alerts"},tourism:{yes:"Wine tourism fan",some:"Visits wineries sometimes",no:"Not into wine tourism"}};
+  const out=[];const w=tasteWords(t);out.push(w?"You like "+w+" wine":"No favourite colour yet");
+  if(t.sparkling==="no")out.push("Not a fan of sparkling");
+  for(const k of["events","informed","tourism"])if(t[k])out.push(L[k][t[k]]);
+  return out.join(" · ")}
+function renderTaste(){const el=$("#acTaste");if(el)el.textContent=tasteSummary(tasteGet());
+  const b=$("#acTasteBtn");if(b)b.textContent=tasteGet()&&!tasteGet().skipped?"Answer again":"Answer Dionysus's questions"}
+async function tasteAdmin(body){
+  const box=document.createElement("div");box.innerHTML='<h2 class="adm-h">Visitor taste</h2><p class="note">Loading…</p>';body.appendChild(box);
+  let d={};try{const s=await S.fs.collection("tasteStats").doc("all").get();d=s.exists?s.data():{}}
+  catch(e){box.querySelector(".note").textContent=e&&e.code==="permission-denied"?"Publish the latest firestore.rules in the Firebase console, then reload.":"Couldn't load.";return}
+  const n=d.answers||0;
+  if(!n){box.querySelector(".note").textContent="No answers yet. Visitors answer Dionysus's questions on their first visit.";return}
+  const bar=(lab,v)=>{const p=Math.round((v||0)*100/n);return`<div class="tbar"><span>${esc(lab)}</span><i><b style="width:${p}%"></b></i><small>${p}% · ${v||0}</small></div>`};
+  const G=[["Wines they like",[["Red","red"],["White","white"],["Rosé","rose"]]],["Sparkling",[["Love it","spLove"],["Not a fan","spNo"]]],
+    ["Wine events",[["Often","evOften"],["Rarely","evRarely"],["Would like to, never hear about them","evWant"],["Not their thing","evNo"]]],
+    ["Want to be informed about events",[["Yes","infYes"],["No","infNo"]]],["Wine tourism",[["Fan","tourYes"],["Sometimes","tourSome"],["Not really","tourNo"]]]];
+  box.innerHTML=`<h2 class="adm-h">Visitor taste <span class="badge">${n}</span></h2><p class="note">Anonymous answers to Dionysus's first-visit questions (one per browser${d.skipped?`; ${d.skipped} skipped some or all`:""}).</p>
+    <div class="tgrid">${G.map(([h,rows])=>`<div class="req"><b>${esc(h)}</b>${rows.map(([l,k])=>bar(l,d[k])).join("")}</div>`).join("")}</div>`;
+}
+
+/* ---------- welcome by Dionysus (every visit; questions once) ---------- */
+function dzWelcome(opt){
+  opt=opt||{};
+  const quizOnly=!!opt.quizOnly,quiz=quizOnly||!!opt.quiz;
+  const L0=`<b>Χαίρε!</b> Welcome to Winear.me, friend!`,L1=`One rule from the god of wine: <b>do not drink and drive.</b>`,
+    L2=`Now, please enjoy the wonderful world of wine!`,L3=`I'm always here to help. Tap <b>Ask Dionysus</b> any time.`;
+  const STEPS=quizOnly?[...TASTE_Q,{say:""}]:quiz?[{say:L0},{say:L1},...TASTE_Q,{say:""},{say:L3}]:[{say:L0},{say:L1},{say:L2},{say:L3}];
+  const ans={colors:[]};let skipped=false,saved=false;
+  const el=document.createElement("div");el.className="dz";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",quizOnly?"Dionysus asks about your taste":"Welcome from Dionysus");
+  el.innerHTML=`<div class="dz-card"><button class="dz-skip" aria-label="Close">×</button>${DZ_SVG}<div class="dz-talk"><div class="dz-bub" aria-live="polite"><p></p></div><div class="dz-dots">${STEPS.map(()=>"<i></i>").join("")}</div><div class="dz-acts"><button class="pri" data-dz="next">Next</button></div></div></div>`;
+  document.body.appendChild(el);
+  const dots=[...el.querySelectorAll(".dz-dots i")],acts=el.querySelector(".dz-acts");
+  let i=-1,timer=0,talk=0,pre="";
+  const save=()=>{if(saved||!quiz)return;saved=true;tasteSave({...ans,skipped:skipped||undefined},true)};
+  function thanks(){const w=tasteWords(ans);
+    if(skipped&&!w&&!ans.events)return `No problem! ${S.fbUser?"You can answer any time from your <b>Account</b>.":"Enjoy the wonderful world of wine!"}`;
+    return `${pre?pre+" ":""}<b>Cheers!</b> ${w?`I'll remember that you like ${w} wine`:"I'll remember your answers"} and pick wineries for you.${quizOnly?"":" Now, enjoy the wonderful world of wine!"}`}
+  function line(n){i=n;clearTimeout(timer);clearTimeout(talk);
+    const st=STEPS[i];let txt=st.k?(pre?pre+" ":"")+st.say:st.say||thanks();if(st.k)pre="";
+    if(!st.k&&!st.say)save();
+    el.querySelector(".dz-bub").innerHTML=`<p>${txt}</p>`;dots.forEach((d,k)=>d.classList.toggle("on",k<=i));
+    el.classList.add("talking");talk=setTimeout(()=>el.classList.remove("talking"),Math.min(2600,700+txt.length*28));
+    if(st.k){const ch=st.multi?ans.colors:null;
+      acts.innerHTML=st.opts.map(([v,l])=>`<button class="dz-opt" data-tq="${v}"${st.multi?` aria-pressed="${ch.includes(v)}"`:""}>${l}</button>`).join("")
+        +(st.multi?`<button class="dz-opt" data-tall>I like them all</button><button class="pri" data-tnext>Next</button>`:"")
+        +`<button class="dz-later" data-tskip>Skip the questions</button>`;
+      acts.querySelector("button").focus();return}
+    if(i<STEPS.length-1){acts.innerHTML=`<button class="pri" data-dz="next">Next</button>`;timer=setTimeout(()=>line(i+1),STEPS[i+1]&&STEPS[i+1].k?2600:Math.max(3600,txt.length*40))}
+    else{acts.innerHTML=quizOnly?`<button class="pri" data-dz="done">Done</button>`:`<button class="pri" data-dz="enjoy">Enjoy!</button><button data-dz="ask">Ask Dionysus</button>`;acts.querySelector("button").focus()}}
+  function answer(k,v){ans[k]=v;pre=(TASTE_RE[k]||{})[v]||"";line(i+1)}
+  function skipQuiz(){skipped=true;pre="";const j=STEPS.findIndex(s=>!s.k&&!s.say);line(j)}
+  function close(openAsk){clearTimeout(timer);clearTimeout(talk);
+    if(quiz&&!saved){skipped=true;save()}
+    tSet("winear-welcome","1");el.remove();
+    if(quizOnly){toast("Thanks! Dionysus saved your taste.");if(!ac.hidden)renderTaste();return}
+    setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},3000);
+    try{if(openAsk)window.openChat();else{const fb=document.getElementById("chatBtn");if(fb){fb.classList.add("dz-hint");setTimeout(()=>fb.classList.remove("dz-hint"),3200);fb.focus()}}}catch(e){console.error(e)}}
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.classList.contains("dz-skip"))return close(false);
+    if(b.hasAttribute("data-tskip"))return skipQuiz();
+    const st=STEPS[i];
+    if(st&&st.k){
+      if(b.hasAttribute("data-tall")){ans.colors=["red","white","rose"];pre="A true wine lover!";return line(i+1)}
+      if(b.hasAttribute("data-tnext")){pre=ans.colors.length?"Good taste!":"No problem, you can discover them here.";return line(i+1)}
+      if(b.dataset.tq){if(st.multi){const v=b.dataset.tq,on=ans.colors.includes(v);ans.colors=on?ans.colors.filter(x=>x!==v):[...ans.colors,v];b.setAttribute("aria-pressed",String(!on))}else answer(st.k,b.dataset.tq)}
+      return}
+    const a=b.dataset.dz;if(a==="next")line(Math.min(i+1,STEPS.length-1));else if(a)close(a==="ask")});
+  el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close(false)}});
+  setTimeout(()=>{line(0);const f=el.querySelector(".dz-acts button");f&&f.focus()},350);
+}
+window.dzWelcome=dzWelcome;
 }
 const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label="Dionysus, god of wine, smiling and swirling a cup of wine"><ellipse cx="150" cy="420" rx="90" ry="9" fill="#2A1A1E" opacity="0.08"/><path d="M92 150 L86 416" stroke="#8A5A3A" stroke-width="5" stroke-linecap="round"/><ellipse cx="92" cy="136" rx="11" ry="18" fill="#C9A34E"/><path d="M83 128 L101 144 M83 140 L101 128 M84 150 L100 136" stroke="#A8843A" stroke-width="1.5"/><path d="M92 156 Q80 160 78 172 Q88 170 92 160 Z M92 156 Q104 160 106 172 Q96 170 92 160 Z" fill="#4E7A3A"/><path d="M128 332 L124 404 H140 L146 332 Z" fill="#D59B72"/><path d="M154 332 L160 404 H176 L172 332 Z" fill="#D59B72"/><path d="M118 402 H144 A5 5 0 0 1 144 412 H114 A5 5 0 0 1 118 402 Z" fill="#7A4E30"/><path d="M156 402 H182 A5 5 0 0 1 186 412 H156 A5 5 0 0 1 156 402 Z" fill="#7A4E30"/><path d="M126 386 L142 380 M126 394 L142 388 M158 380 L174 386 M158 388 L174 394" stroke="#7A4E30" stroke-width="2.5"/><path d="M110 188 Q150 178 190 188 L198 336 Q150 346 102 336 Z" fill="#FFFDF8" stroke="#E2D8C6" stroke-width="2"/><path d="M128 290 L124 336 M150 292 V340 M172 290 L176 336" stroke="#E2D8C6" stroke-width="2"/><path d="M108 186 Q96 240 104 304 L119 300 Q112 240 122 196 Z" fill="#8E1219"/><path d="M112 182 Q128 175 142 180 L198 300 Q192 322 176 324 L116 210 Z" fill="#B3141F"/><path d="M130 196 L178 300 M146 186 L192 286" stroke="#8E1219" stroke-width="2" opacity="0.6"/><path d="M106 262 Q150 271 196 262 L196 271 Q150 280 106 271 Z" fill="#C9A34E"/><path d="M112 196 Q94 230 92 270" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="92" cy="276" r="10" fill="#D59B72"/><path d="M188 194 Q220 180 230 138" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><g class="dz-cup"><path d="M212 92 H250 Q248 118 231 121 Q214 118 212 92 Z" fill="#C9A34E"/><ellipse cx="231" cy="93" rx="19" ry="4" fill="#8E1219"/><path d="M213 97 Q200 96 202 106 Q204 114 215 110 M249 97 Q262 96 260 106 Q258 114 247 110" stroke="#C9A34E" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="228" y="120" width="6" height="7" fill="#A8843A"/><ellipse cx="231" cy="128" rx="10" ry="3" fill="#A8843A"/></g><circle cx="231" cy="134" r="10" fill="#D59B72"/><rect x="140" y="148" width="20" height="26" fill="#C48A62"/><ellipse cx="150" cy="118" rx="30" ry="34" fill="#D59B72"/><circle cx="124" cy="100" r="12" fill="#4A2E22"/><circle cx="135" cy="86" r="12" fill="#4A2E22"/><circle cx="150" cy="82" r="13" fill="#4A2E22"/><circle cx="165" cy="86" r="12" fill="#4A2E22"/><circle cx="176" cy="100" r="12" fill="#4A2E22"/><circle cx="121" cy="116" r="9" fill="#4A2E22"/><circle cx="179" cy="116" r="9" fill="#4A2E22"/><path d="M122 122 Q123 158 150 162 Q177 158 178 122 Q170 142 150 144 Q130 142 122 122 Z" fill="#4A2E22"/><path d="M134 108 Q140 105 146 108 M154 108 Q160 105 166 108" stroke="#4A2E22" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M136 116 Q140 112 144 116 M156 116 Q160 112 164 116" stroke="#2A1A1E" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M150 116 Q147 125 152 127" stroke="#B07A54" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="133" cy="128" r="5" fill="#D9735E" opacity="0.35"/><circle cx="167" cy="128" r="5" fill="#D9735E" opacity="0.35"/><g class="dz-mouth"><ellipse cx="150" cy="139" rx="8" ry="5.5" fill="#5A1A1E"/><ellipse cx="150" cy="142" rx="4.5" ry="2" fill="#D9735E"/></g><path d="M118 94 Q150 74 182 94" stroke="#3E6B30" stroke-width="3" fill="none"/><path d="M120 92 Q112 80 120 74 Q126 84 120 92 Z" fill="#4E7A3A"/><path d="M134 82 Q128 68 138 64 Q142 76 134 82 Z" fill="#5E8C46"/><path d="M150 78 Q146 63 154 60 Q158 72 150 78 Z" fill="#4E7A3A"/><path d="M166 82 Q162 68 172 66 Q174 78 166 82 Z" fill="#5E8C46"/><path d="M180 92 Q182 78 190 76 Q190 88 180 92 Z" fill="#4E7A3A"/><circle cx="114" cy="104" r="4" fill="#5B2A6B"/><circle cx="120" cy="106" r="4" fill="#6E3A80"/><circle cx="116" cy="111" r="4" fill="#5B2A6B"/><circle cx="111" cy="98" r="4" fill="#6E3A80"/><circle cx="117" cy="99" r="4" fill="#5B2A6B"/><circle cx="184" cy="104" r="4" fill="#5B2A6B"/><circle cx="189" cy="98" r="4" fill="#6E3A80"/><circle cx="183" cy="98" r="4" fill="#5B2A6B"/><circle cx="182" cy="110" r="4" fill="#6E3A80"/></svg>`;
 
-/* ---------- welcome by Dionysus (every visit) ---------- */
 (function(){
-  const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
   if(/[?&]w=/.test(location.search))return; // shared Gold page link: no welcome over it
-  const again=/[?&]welcome\b/.test(location.search);
-  // shown on every visit (welcome, then the "you are here" Dionysus)
-  const LINES=[`<b>Χαίρε!</b> Welcome to Winear.me, friend!`,`One rule from the god of wine: <b>do not drink and drive.</b>`,`Now, please enjoy the wonderful world of wine!`,`I'm always here to help. Tap <b>Ask Dionysus</b> any time.`];
-  const el=document.createElement("div");el.className="dz";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Welcome from Dionysus");
-  el.innerHTML=`<div class="dz-card"><button class="dz-skip" aria-label="Close welcome">×</button>${DZ_SVG}<div class="dz-talk"><div class="dz-bub" aria-live="polite"><p></p></div><div class="dz-dots">${LINES.map(()=>"<i></i>").join("")}</div><div class="dz-acts"><button class="pri" data-dz="next">Next</button></div></div></div>`;
-  document.body.appendChild(el);
-  const dots=[...el.querySelectorAll(".dz-dots i")],acts=el.querySelector(".dz-acts");
-  let i=-1,timer=0,talk=0;
-  function line(n){i=n;clearTimeout(timer);clearTimeout(talk);
-    const bub=el.querySelector(".dz-bub");bub.innerHTML=`<p>${LINES[i]}</p>`;dots.forEach((d,k)=>d.classList.toggle("on",k<=i));
-    el.classList.add("talking");talk=setTimeout(()=>el.classList.remove("talking"),Math.min(2600,700+LINES[i].length*28));
-    if(i<LINES.length-1){timer=setTimeout(()=>line(i+1),3600)}
-    else{acts.innerHTML=`<button class="pri" data-dz="enjoy">Enjoy!</button><button data-dz="ask">Ask Dionysus</button>`;acts.querySelector("button").focus()}}
-  function close(openAsk){clearTimeout(timer);clearTimeout(talk);lsSet("winear-welcome","1");el.remove();
-    setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},3000);
-    try{if(openAsk)window.openChat();else{const fb=document.getElementById("chatBtn");if(fb){fb.classList.add("dz-hint");setTimeout(()=>fb.classList.remove("dz-hint"),3200);fb.focus()}}}catch(e){console.error(e)}}
-  el.addEventListener("click",e=>{const b=e.target.closest("[data-dz],.dz-skip");if(!b)return;
-    if(b.classList.contains("dz-skip"))return close(false);
-    const a=b.dataset.dz;if(a==="next")line(Math.min(i+1,LINES.length-1));else close(a==="ask")});
-  el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close(false)}});
-  setTimeout(()=>{line(0);el.querySelector("[data-dz]").focus()},350);
+  // asked until answered or skipped once on this browser; ?taste shows the questions again
+  let had=null;try{had=localStorage.getItem("winear.taste")}catch{}
+  const ask=/[?&]taste\b/.test(location.search)||!had;
+  window.dzWelcome({quiz:ask});
 })();
 </script>
 </body>

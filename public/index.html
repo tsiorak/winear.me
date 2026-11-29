@@ -122,7 +122,7 @@ button{cursor:pointer}
 .edh>div{flex:1;min-width:0}.edh small{color:var(--mute);font-size:13px}
 .edh h2{margin:0;font-size:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .edh .x{width:42px;height:42px;border-radius:50%;border:0;background:var(--soft);font-size:22px;flex:none}
-.edf .tabs{overflow-x:auto;flex:none}
+.edf .tabs{overflow-x:auto;flex:none}.edf .tabs button{flex:none}
 .edb{flex:1;overflow:auto;padding:4px 20px 24px}
 .edb .row{gap:12px}
 .edfoot{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--card);flex-wrap:wrap}
@@ -467,6 +467,117 @@ path.leaflet-interactive:focus{outline:none}
 /* inside the Android / iPhone app Google sign-in is not available yet */
 .inapp #gBtn{display:none!important}
 @media(prefers-reduced-motion:reduce){.panel,.toast,.bottle{transition:none}}
+
+/* ---------- Gold membership ---------- */
+.btn.goldbtn,label.btn.goldbtn{background:linear-gradient(135deg,#E0BC62,#C9A34E);border-color:#B8903A;color:#2a1a00;font-weight:700}
+.btn.goldbtn:hover{filter:brightness(1.06)}.btn.goldbtn.big{min-height:48px;font-size:16px;padding:0 22px}
+.ph .meta button.svw.gold{background:linear-gradient(135deg,#E0BC62,#C9A34E);color:#2a1a00;font-weight:700}
+.ph .meta span.gb{background:linear-gradient(135deg,#E0BC62,#C9A34E);color:#2a1a00;font-weight:700}
+.gpin{position:relative;width:26px;height:44px}
+.gpin .bottle{filter:drop-shadow(0 0 3px #E0BC62) drop-shadow(0 0 1px #8a6a1a)}
+.gpin::after{content:"★";position:absolute;top:-7px;right:-9px;width:17px;height:17px;border-radius:50%;background:#C9A34E;color:#fff;font-size:11px;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff,0 2px 4px #0004}
+.gfull{display:flex;width:100%;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#fff6dc,#f1dea8);color:#2a1a00;border:1px solid #e0c475;text-align:left;font:inherit;cursor:pointer}
+.gfull b{display:block;font-size:15px}.gfull small{display:block;color:#6b5320;font-size:13px}.gfull span.ar{margin-left:auto;font-size:20px}
+.gfull:hover{filter:brightness(1.03)}
+.ghero{margin:8px 0 14px;padding:20px;border-radius:18px;background:linear-gradient(135deg,#4a0f24,#7a1e3a);color:#fff;text-align:center}
+.ghero.on{background:linear-gradient(135deg,#7a5a12,#C9A34E)}
+.ghero h3{font-size:30px;margin:2px 0 6px;color:#fff}.ghero p{color:#fff;opacity:.92;margin:0 auto;max-width:460px;font-size:15px}.ghero a{color:#fff}
+.gstar{font-size:30px;color:#E0BC62;line-height:1}.ghero.on .gstar{color:#fff}
+.ghero .gacts{justify-content:center;margin-top:12px}.ghero .btn{color:var(--ink)}
+.gben{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gben li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.gben li>span{font-size:20px;line-height:1.2}.gben b{display:block;font-size:14px}.gben small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+@media(max-width:560px){.gben{grid-template-columns:1fr}}
+.gprice{text-align:center;font-weight:700;margin:16px 0 4px;color:var(--ink)}
+.gacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.gstat{margin:12px 0;padding:12px 14px;border-radius:12px;background:#eaf6ee;color:#1c4d2e;border:1px solid #b9dfc6;font-size:14px}
+.gadm{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding:12px 14px;border:2px dashed var(--line);border-radius:14px}.gadm span{flex:1;color:var(--mute);font-size:14px}
+.gh{font:700 20px "Cormorant Garamond",Georgia,serif;margin:20px 0 6px;display:flex;align-items:baseline;gap:8px}.gh .note{font:13px "DM Sans",system-ui,sans-serif}
+.gfac{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 12px}.gfac .chk{font-weight:400;margin:0}
+.gsoc{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:560px){.gsoc{grid-template-columns:1fr}}
+.dlg .gaw{display:flex;gap:8px}
+.ggal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0}
+.ggal .gph{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.ggal .pprev{width:100%;aspect-ratio:4/3;height:auto}.ggal input{min-height:36px!important;font-size:14px!important;padding:6px 8px!important}
+.ggal .bxa{position:static;display:flex;gap:4px;justify-content:space-between}
+.gvid .gthumb{width:140px;border-radius:8px;display:block;margin-bottom:4px}
+.dlg input[type=date]{width:100%}
+/* news (visitors) */
+.nw{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--card)}
+.nw.hl{box-shadow:0 0 0 3px #E0BC62}
+.nw-k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.nw-t{display:inline-block;border-radius:999px;padding:1px 8px;font-weight:700;font-size:11.5px;background:#f3e2b3;color:#5a4110}
+.nw-t.k-offer{background:#fde2e4;color:#8a1020}.nw-t.k-event{background:#e3ecfa;color:#1d3f72}.nw-t.k-release{background:#e7f4e8;color:#24562c}
+.nw>b{display:block;font-size:16px}.nw p{margin:4px 0 8px;font-size:14.5px}
+.nw-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nw-a .btn{min-height:36px}
+.nw-push{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;margin-bottom:14px;border-radius:14px;background:linear-gradient(135deg,#fff6dc,#f1dea8);color:#2a1a00;font-size:14px}
+.nw-push span{flex:1 1 200px}
+/* full Gold page */
+.gp{position:fixed;inset:0;z-index:1500;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+.gp[hidden]{display:none}
+.gp-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px);padding-top:calc(10px + env(safe-area-inset-top));background:color-mix(in srgb,var(--wine-d) 92%,transparent);color:#fff;backdrop-filter:blur(8px)}
+.gp-top b{font:700 20px "Cormorant Garamond",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-top .sp{flex:1}
+.gp-top button{min-height:40px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;padding:0 14px;font-weight:500;white-space:nowrap}
+.gp-top button:hover{background:#ffffff33}
+.gp-prev{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px 16px;background:#fff6dc;color:#2a1a00;font-size:14px;text-align:center}
+.gp-hero{position:relative;min-height:min(62vh,560px);display:flex;align-items:flex-end;background:radial-gradient(ellipse at 30% 20%,#9c2a4a,#4a0f24 60%,#2a0814);background-size:cover;background-position:center;color:#fff}
+.gp-hin{width:100%;max-width:1100px;margin:0 auto;padding:48px max(4vw,16px) 34px}
+.gp-logo{width:92px;height:92px;border-radius:20px;object-fit:cover;background:#fff;box-shadow:0 8px 24px #0006;display:block;margin-bottom:14px}
+.gp-badge{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;background:linear-gradient(135deg,#E0BC62,#C9A34E);color:#2a1a00}
+.gp-hero h1{font-size:clamp(44px,8vw,86px);line-height:.95;margin:12px 0 8px;text-shadow:0 2px 18px #0006}
+.gp-loc{margin:0;opacity:.92;font-size:16px}
+.gp-tag{margin:12px 0 0;font:600 clamp(20px,2.6vw,26px)/1.25 Fraunces,Georgia,serif;max-width:760px;color:#F7E7BE}
+.gp-open{display:inline-block;margin-top:14px;border-radius:999px;padding:3px 12px;font-size:13px;background:#ffffff26}.gp-open.opn{background:#2e8b57}
+.gp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.gp-hero .gp-acts .btn:not(.goldbtn){background:#ffffffe8;border-color:transparent;color:#2a1a1e}
+.gp-acts .btn.on{background:#2e8b57!important;color:#fff!important}
+.gp-nav{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:4;display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,14px);background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}
+.gp-nav a{flex:none;padding:8px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}
+.gp-nav a:hover{background:var(--soft)}
+.gp-main{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.gp-s{padding:44px 0 8px;scroll-margin-top:120px}
+.gp-s>h2{font-size:clamp(32px,4.5vw,46px);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.gp-s>h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#C9A34E,transparent)}
+.gp-s h3{font-size:26px;margin:22px 0 6px}
+.gp-story,.gp-sec{max-width:760px;font-size:17px;line-height:1.65}
+.gp-chips{display:flex;flex-wrap:wrap;gap:8px}.gp-chips span{border:1px solid #e0c475;background:#fff8e6;color:#5a4110;border-radius:999px;padding:5px 12px;font-size:14px}
+@media(prefers-color-scheme:dark){.gp-chips span{background:#3a2f17;color:#f1dea8;border-color:#6b5320}}
+.gp-lang{margin-top:16px}
+.gp-gal{columns:3 240px;column-gap:12px}
+.gp-gal figure{margin:0 0 12px;break-inside:avoid}
+.gp-gal button{display:block;width:100%;padding:0;border:0;background:var(--soft);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.gp-gal img{display:block;width:100%;height:auto;min-height:120px;object-fit:cover;transition:transform .4s}.gp-gal button:hover img{transform:scale(1.03)}
+.gp-gal figcaption{font-size:13.5px;color:var(--mute);padding:5px 2px 0}
+.gp-vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+@media(max-width:420px){.gp-vids{grid-template-columns:1fr}}
+.gp-vid{margin:0}.gp-vf{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#1a0a10}
+.gp-vf button,.gp-vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.gp-vf button{background:#2a0d18 center/cover no-repeat;cursor:pointer;display:grid;place-items:center}
+.gp-vf button span{width:68px;height:68px;border-radius:50%;background:#B3141Fe6;color:#fff;font-size:26px;display:grid;place-items:center;padding-left:5px;box-shadow:0 6px 20px #0006}
+.gp-vid figcaption{font-weight:500;padding:6px 2px 0}
+.gp-wines{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.gp-wine{display:flex;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px}
+.gp-wine>i{flex:none;width:14px;border-radius:7px}
+.gp-bt{flex:none;width:70px;height:100px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in}.gp-bt img{width:100%;height:100%;object-fit:cover}
+.gp-wine b{display:block;font-size:16.5px}.gp-wine .t{display:block;color:var(--mute);font-size:13.5px}.gp-wine p{margin:6px 0;font-size:14px}.gp-wine a{color:var(--wine);font-weight:500;font-size:14px}
+.gp-offs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.gp-off{border:2px dashed #C9A34E;border-radius:16px;padding:16px;background:linear-gradient(135deg,#fffaf0,#fbf0d4);color:#2a1a00}
+.gp-off b{font-size:18px;display:block}.gp-off p{margin:6px 0}.gp-off small{color:#6b5320}
+.gp-code{display:flex;gap:8px;align-items:center;margin:10px 0 6px}.gp-code code{font:700 17px ui-monospace,monospace;letter-spacing:.08em;background:#fff;border-radius:8px;padding:6px 10px;border:1px solid #e0c475}
+.gp-evs{display:grid;gap:10px}.gp-ev{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.gp-evd{color:var(--wine);font-weight:500;font-size:14px}.gp-ev>b{display:block;font-size:17px;margin:2px 0}.gp-ev p{margin:4px 0 8px}
+#gp-news .nw{max-width:760px}
+.gp-aw{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:760px}
+.gp-aw li{display:flex;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 0}.gp-aw span{flex:none;font-weight:700;color:#9a7422;min-width:44px}
+.gp-visit{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:start}
+@media(max-width:760px){.gp-visit{grid-template-columns:1fr}}
+.gp-map{height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.gp-acts.in .btn{background:var(--card)}
+.gp-soc{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.gp-soc a{color:var(--wine);font-weight:500}
+.gp-foot{max-width:1100px;margin:40px auto 0;padding:24px max(4vw,16px) calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--mute)}
+@media(max-width:700px){.gp-hero{min-height:64vh}.gp-hin{padding-bottom:24px}.gp-logo{width:72px;height:72px}.gp-top b{font-size:17px}.gp-top button{padding:0 11px}.gp-nav{top:calc(58px + env(safe-area-inset-top))}}
+@media(prefers-reduced-motion:reduce){.gp-gal img{transition:none}}
 </style>
 <script>
 // installed app / service worker
@@ -490,6 +601,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
   <div class="sp"></div>
   <button class="pill" id="fBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fsheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="lbl">Filters</span><span id="fBadge" class="badge" hidden></span></button>
   <button class="pill" id="evBtn" aria-label="Events calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Events</span></button>
+  <button class="pill" id="newsBtn" hidden aria-label="Winery news"><span aria-hidden="true" style="font-size:17px">📣</span><span class="lbl">News</span><span id="newsBadge" class="badge" hidden></span></button>
   <button class="pill gpill" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span class="lbl">Sign in with Google</span></button>
   <button class="pill me" id="meBtn" hidden aria-label="Account menu" aria-haspopup="true"><img id="meImg" alt=""><span id="adminBadge" class="badge" hidden></span></button>
 </header>
@@ -598,7 +710,8 @@ function all(){
     const m={...w,...o,id:w.id,user:!!o.ownerUid,managed:!!o.ownerUid};if(!okLL(o)){m.lat=w.lat;m.lng=w.lng}base.push(m)}
   for(const[id,o]of Object.entries(live))if(!ids.has(id)&&o.published!==false&&okLL(o))base.push({...o,id,user:true,managed:!!o.ownerUid});
   const mine=Object.entries(S.mine).filter(([id,w])=>S.approved.has(id)&&w.published!==false&&isFinite(+w.lat)&&isFinite(+w.lng)).map(([id,w])=>({...w,id,user:true}));
-  return base.concat(mine);
+  const out=base.concat(mine),G=S.gold||{};for(const w of out)w.gold=!!(G[w.id]&&G[w.id].active);
+  return out;
 }
 function drawMarkers(){
   markers.clearLayers();
@@ -611,7 +724,7 @@ function drawMarkers(){
   for(const g of groups){
     if(g.items.length===1){
       const w=g.items[0];
-      L.marker([+w.lat,+w.lng],{icon:icons[w.style]||icons.red,keyboard:true,title:w.name}).bindTooltip(esc(w.name),{direction:"top"}).on("click",()=>openWinery(w.id)).addTo(markers);
+      L.marker([+w.lat,+w.lng],{icon:w.gold?(goldIcons[w.style]||goldIcons.red):(icons[w.style]||icons.red),zIndexOffset:w.gold?500:0,keyboard:true,title:w.name+(w.gold?" (Gold)":"")}).bindTooltip(esc(w.name),{direction:"top"}).on("click",()=>openWinery(w.id)).addTo(markers);
     }else{
       const n=g.items.length,sz=34+Math.min(20,n*3);
       const b=L.latLngBounds(g.items.map(w=>[+w.lat,+w.lng]));
@@ -799,6 +912,10 @@ panel.addEventListener("click",async ev=>{
   const bkb=ev.target.closest("[data-book]");if(bkb){const[a,b2]=bkb.dataset.book.split("|");openBooking(a,b2);return}
   const zm=ev.target.closest("[data-zoom]");if(zm){const[a,b2]=zm.dataset.zoom.split("|");zoomPhoto(photoUrl(a,b2),"");return}
   const ed1=ev.target.closest("[data-edit]");if(ed1){openEditor(ed1.dataset.edit);return}
+  const gd=ev.target.closest("[data-gold]");if(gd){openGoldTab(gd.dataset.gold,"gold");return}
+  const gpg=ev.target.closest("[data-gpage]");if(gpg){openGoldPage(gpg.dataset.gpage);return}
+  if(ev.target.closest("[data-pushnear]")){pushEnable({near:true}).then(ok=>{if(ok)toast(`🔔 Done! You'll get news from wineries within ${GOLD_RADIUS} km.`);if(S.view==="news")renderNews()});return}
+  if(ev.target.closest("[data-pushoff]")){pushOffNear().then(()=>{toast("Notifications for news near you are off.");if(S.view==="news")renderNews()});return}
   const sw=ev.target.closest("[data-svw]");if(sw){toggleSaved("savedWineries",sw.dataset.svw);return}
   const sn=ev.target.closest("[data-svwine]");if(sn){toggleSaved("savedWines",sn.dataset.svwine);return}
   const o=ev.target.closest("[data-open]");if(o){openWinery(o.dataset.open,true);return}
@@ -826,13 +943,14 @@ function renderWinery(){
   const st=STYLES[w.style]||STYLES.red;
   const fbS=!!S.fbUser,svW=fbS&&isSavedW(w.id);loadPhotos(w);
   const ph=w.photos||{},cover=ph.cover?photoUrl(w.id,"cover"):"",logo=ph.logo?photoUrl(w.id,"logo"):"",on=openState(w);
-  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.managed?'<span title="This page is managed by the winery">✓ By the winery</span>':""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>`:""}</div>`;
+  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.gold?'<span class="gb" title="Gold member">✦ Gold</span>':""}${w.managed?'<span title="This page is managed by the winery">✓ By the winery</span>':""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>`:""}${(isManager(w.id)||isAdminUser(S.fbUser))&&!w.gold?`<button class="svw gold" data-gold="${esc(w.id)}">★ Become Gold</button>`:""}</div>`;
   const tabs=[["story","Story"],["wines",`Wines (${(w.wines||[]).length})`],["events",`Events (${(w.events||[]).length})`]];
   let body="";
   if(S.tab==="story"){
     const en=String(w.story||"").trim(),el=String(w.story_el||"").trim(),both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
     const txt=lang==="el"?w.story_el:w.story;
-    body=`${contactBlock(w)}${hoursBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
+    const gfull=w.gold?`<button type="button" class="gfull" data-gpage="${esc(w.id)}"><span aria-hidden="true" style="font-size:22px">✦</span><span><b>Open the full winery page</b><small>Photos, videos, offers and news</small></span><span class="ar" aria-hidden="true">→</span></button>`:"";
+    body=`${gfull}${contactBlock(w)}${hoursBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
   }
   if(S.tab==="wines")body=(w.wines||[]).length?(w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
     return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b><span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
@@ -1019,7 +1137,7 @@ async function decide(id,st){
   }catch{toast("Could not update.")}
 }
 
-function rerender(){updateBadge();window.joinSync?.();window.newsCheck?.();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea()}
+function rerender(){updateBadge();window.joinSync?.();window.newsCheck?.();window.gpRefresh?.();if(typeof newsBadge==="function"&&$("#newsBtn"))newsBadge();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea()}
 function updateBadge(){const n=Object.values(S.requests).filter(r=>r.status==="pending").length;const b=$("#adminBadge");b.hidden=!(S.owner&&n);b.textContent=n}
 
 /* ---------- search ---------- */
@@ -1282,7 +1400,7 @@ async function dzLocate(){
   dzHere.on("click",()=>dzAsk(loc,true));
   closePanel();
   map.flyTo(loc,10,{duration:2.2});
-  map.once("moveend",()=>{setTimeout(()=>dzAsk(loc,false),300);setTimeout(()=>window.newsCheck?.(loc),2600)});
+  map.once("moveend",()=>{setTimeout(()=>dzAsk(loc,false),300);setTimeout(()=>window.newsCheck?.(loc),2600);window.goldNews?.(loc)});
 }
 function dzAsk(loc,again){
     if(dzHere){const i=dzHere.getElement();if(i){i.classList.remove("dz-talking");void i.offsetWidth;i.classList.add("dz-talking");setTimeout(()=>i.classList.remove("dz-talking"),1800)}}
@@ -1308,10 +1426,10 @@ function recommendNear(loc,near){
     return `<button class="cres" data-copen="${esc(w.id)}"><i style="background:${(STYLES[w.style]||STYLES.red)[1]}"></i><span><b>${esc(w.name)}</b><small>${esc(w.region)} · ${d<10?d.toFixed(1):Math.round(d)} km</small>${best?`<small class="cw">${esc(best.name)} · ${esc(money(best.price,best.cur))}</small>`:""}</span></button>`}).join("");
   say(`<p>${near.km?`Here are my favourites ${near.label} of you`:`Nothing within 200 km yet, so here are the closest ones I know`}:</p><div class="clist">${li}</div><div class="acts"><button class="btn pri" data-cmap="${id}">Show ${list.length===1?"it":"all "+list.length} on the map</button></div><p class="note">Tap a winery to see its story, wines and events. And remember: do not drink and drive!</p>`);
 }
-window.dzLocate=dzLocate;
+window.dzLocate=dzLocate;window.openChat=openChat;
 
 /* ---------- data ---------- */
-fetch("wineries.json?v=202611261518",{cache:"no-cache"}).then(r=>r.json()).then(d=>{S.catalog=d;drawMarkers()}).catch(()=>toast("Sample wineries could not load."));
+fetch("wineries.json?v=202611261518",{cache:"no-cache"}).then(r=>r.json()).then(d=>{S.catalog=d;drawMarkers();window.gpRefresh?.()}).catch(()=>toast("Sample wineries could not load."));
 
 /* ---------- sign-in ---------- */
 let entered=false;try{entered=sessionStorage.getItem("winear-in")==="1"}catch{}
@@ -1549,7 +1667,7 @@ function liveSub(){
   if(!S.fs||liveSub.on)return;liveSub.on=1;
   S.fs.collection("wineries").onSnapshot(s=>{S.live={};s.docs.forEach(d=>S.live[d.id]=d.data());watchInbox();drawMarkers();rerender();if(!ac.hidden)renderSaved()},e=>console.warn("wineries",e.code||e));
 }
-const W_KEEP=["name","region","country","lat","lng","founded","style","story","story_el","hours","openHours","bookable","address","website","phone","email","wines","events","real","published","ownerUid","team","photos"];
+const W_KEEP=["name","region","country","lat","lng","founded","style","story","story_el","hours","openHours","bookable","address","website","phone","email","wines","events","real","published","ownerUid","team","photos","page"];
 const pickW=c=>{const o={};for(const k of W_KEEP)if(c[k]!==undefined)o[k]=c[k];return JSON.parse(JSON.stringify(o))};
 const myWineryId=()=>myWineryIds()[0]||"";
 const canEdit=id=>!!(S.fbUser&&S.fs&&id&&(isAdminUser(S.fbUser)||myWineryIds().includes(id)));
@@ -1571,6 +1689,7 @@ async function openEditor(id){
   d.events.forEach(x=>{x.start=String(x.start||"").slice(0,16);x.end=String(x.end||"").slice(0,16)});
   d.wines.forEach(x=>{if(!x.wid)x.wid="w"+Math.random().toString(36).slice(2,9)});
   if(!Array.isArray(d.team))d.team=[];
+  d.page=pageOf(d);
   E={id,d,tab:"details",dirty:false,exists};loadPhotos({id,photos:d.photos});hideMenu();closeAccount();renderEd();ed.hidden=false;ed.querySelector("#edX").focus();
 }
 function closeEditor(force){
@@ -1579,6 +1698,7 @@ function closeEditor(force){
 }
 function edBody(){
   if(["photos","hours","inbox","stats","team"].includes(E.tab))return moreTab();
+  if(["gold","gallery","news"].includes(E.tab))return goldTab();
   const d=E.d,v=k=>esc(d[k]??"");
   const opt=(list,cur)=>list.map(([k,l])=>`<option value="${esc(k)}" ${k===cur?"selected":""}>${esc(l)}</option>`).join("");
   if(E.tab==="details")return`
@@ -1657,7 +1777,7 @@ function setLL(lat,lng,fly){
   const t=ed.querySelector('[data-edtab=location]');if(t)t.textContent="Location ✓";
 }
 ed.addEventListener("input",e=>{
-  if(!E)return;const t=e.target,d=E.d;E.dirty=true;
+  if(!E)return;const t=e.target,d=E.d;if(goldInput(t))return;E.dirty=true;
   if(t.dataset.day||t.dataset.dayo||t.dataset.dayc||t.dataset.photo||t.id==="edBook"||t.id==="adrQ"||t.id==="tAdd"||/^rp-/.test(t.id))return;
   if(t.dataset.k){d[t.dataset.k]=t.value;if(t.dataset.k==="name")$("#edTitle").textContent=t.value||"Your winery";if(t.dataset.k==="story")$("#edStoryN").textContent=t.value.length}
   if(t.dataset.w)d.wines[+t.dataset.w][t.dataset.f]=t.value;
@@ -1666,7 +1786,7 @@ ed.addEventListener("input",e=>{
     if($("#ed-lat").value&&$("#ed-lng").value&&isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180)setLL(la,ln,true)}
   if(t.id==="edPub")d.published=t.checked;
 });
-ed.addEventListener("change",e=>{if(!E)return;const t=e.target;if(moreChange(t))return;if(t.tagName==="SELECT"){E.dirty=true;if(t.dataset.k){E.d[t.dataset.k]=t.value;if(E.mk)E.mk.setIcon(icons[t.value]||icons.red)}if(t.dataset.w)E.d.wines[+t.dataset.w].type=t.value}
+ed.addEventListener("change",e=>{if(!E)return;const t=e.target;if(goldChange(t))return;if(moreChange(t))return;if(t.tagName==="SELECT"){E.dirty=true;if(t.dataset.k){E.d[t.dataset.k]=t.value;if(E.mk)E.mk.setIcon(icons[t.value]||icons.red)}if(t.dataset.w)E.d.wines[+t.dataset.w].type=t.value}
   if(t.id==="edPub"){E.d.published=t.checked;E.dirty=true}});
 ed.addEventListener("click",e=>{
   if(!E)return;if(e.target===ed)return closeEditor();
@@ -1674,6 +1794,7 @@ ed.addEventListener("click",e=>{
   if(b.id==="edX"||b.id==="edCancel")return closeEditor();
   if(b.dataset.edtab){E.tab=b.dataset.edtab;renderEd();return}
   if(moreClick(b))return;
+  if(goldClick(b))return;
   if(b.id==="edGeo"){if(!navigator.geolocation)return toast("Your browser can't share its location.");b.disabled=true;b.textContent="Finding you…";
     navigator.geolocation.getCurrentPosition(p=>{if(!E)return;setLL(p.coords.latitude,p.coords.longitude,true);b.disabled=false;b.textContent="📍 Use my current location";toast("Pin moved to where you are. Drag it to fine-tune.")},
       ()=>{b.disabled=false;b.textContent="📍 Use my current location";toast("Couldn't get your location. Tap the map instead.")},{enableHighAccuracy:true,timeout:12000});return}
@@ -1698,6 +1819,7 @@ ed.addEventListener("submit",async e=>{
     story_el:s("story_el"),bookable:d.bookable!==false,
     openHours:Object.fromEntries(DAYS.map(([k])=>{const v=d.openHours&&d.openHours[k];return[k,Array.isArray(v)&&hm(v[0])!=null&&hm(v[1])!=null?[v[0],v[1]]:null]})),
     team:isTeamOnly(E.id)?undefined:(Array.isArray(d.team)?d.team.slice(0,10):[]),
+    page:d.page&&(isGold(E.id)||isAdminUser(S.fbUser))?cleanPage(d.page):undefined,
     wines,events,published:d.published!==false,real:d.real?true:undefined,ownerUid:d.ownerUid!==undefined?d.ownerUid:(S.role==="winery"&&S.profile&&S.profile.wineryId===E.id?u.uid:""),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   if(okLL(d)){doc.lat=d.lat;doc.lng=d.lng}
   const btn=$("#edSave");btn.disabled=true;btn.textContent="Saving…";
@@ -1730,7 +1852,7 @@ function loadPhotos(w){
   for(const[slot,v]of Object.entries(w.photos)){
     const k=photoKey(w.id,slot),c=S.photoCache[k];if(c&&(c.v===v||c.loading))continue;
     S.photoCache[k]={v,loading:true,data:c&&c.data||""};
-    S.fs.collection("photos").doc(k).get().then(d=>{S.photoCache[k]={v,data:d.exists?d.data().data:""};
+    S.fs.collection("photos").doc(k).get().then(d=>{S.photoCache[k]={v,data:d.exists?d.data().data:""};window.gpPhoto?.(w.id,slot,S.photoCache[k].data);
       if(S.open===w.id&&S.view==="winery")renderWinery();if(E&&E.id===w.id&&(E.tab==="photos"||E.tab==="wines"))renderEd()})
       .catch(()=>{S.photoCache[k]={v,data:""}});
   }
@@ -1752,9 +1874,9 @@ function shrinkImage(file,maxW,maxH,maxBytes){
     img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("read"))};img.src=url;
   });
 }
-const PHOTO_SIZE={cover:[1400,800],logo:[400,400],wine:[500,700]};
+const PHOTO_SIZE={cover:[1400,800],logo:[400,400],wine:[500,700],gallery:[1600,1100]};
 async function uploadPhoto(id,slot,file){
-  const sz=slot.startsWith("w_")?PHOTO_SIZE.wine:PHOTO_SIZE[slot];
+  const sz=slot.startsWith("w_")?PHOTO_SIZE.wine:slot.startsWith("g_")?PHOTO_SIZE.gallery:PHOTO_SIZE[slot];
   let data;try{data=await shrinkImage(file,sz[0],sz[1],380000)}catch(e){toast(e.message==="type"?"Please choose a photo (JPG or PNG).":"Couldn't read that photo. Try another one.");return false}
   const v=Date.now();
   try{
@@ -1780,11 +1902,11 @@ lb.addEventListener("click",()=>{lb.hidden=true});
 function zoomPhoto(src,alt){if(!src)return;lb.querySelector("img").src=src;lb.querySelector("img").alt=alt||"";lb.hidden=false;lb.querySelector(".x").focus()}
 
 /* ---------- stats ---------- */
-const STAT_KEYS=[["views","Page views"],["saves","Saved by visitors"],["directions","Directions taps"],["website","Website taps"],["calls","Call taps"],["bookings","Booking requests"]];
+const STAT_KEYS=[["views","Page views"],["saves","Saved by visitors"],["directions","Directions taps"],["website","Website taps"],["calls","Call taps"],["bookings","Booking requests"],["page","Gold page views"],["follows","New followers"]];
 function track(id,k){
   if(!S.fs||!id||!STAT_KEYS.some(x=>x[0]===k))return;
   if(myWineryIds().includes(id))return; // owners' own visits don't count
-  if(k==="views"){const sk="winear-v-"+id;try{if(sessionStorage.getItem(sk))return;sessionStorage.setItem(sk,"1")}catch{}}
+  if(k==="views"||k==="page"){const sk="winear-"+k[0]+"-"+id;try{if(sessionStorage.getItem(sk))return;sessionStorage.setItem(sk,"1")}catch{}}
   S.fs.collection("stats").doc(id).set({[k]:firebase.firestore.FieldValue.increment(1)},{merge:true}).catch(()=>{});
 }
 
@@ -1930,6 +2052,8 @@ function edTabs(){
   if(live&&inboxFor===E.id)t.push(["inbox","Inbox"+(inboxNew()?` (${inboxNew()})`:"")]);
   if(live)t.push(["stats","Stats"]);
   if(live&&owner)t.push(["team","Team"]);
+  t.push(["gold",isGold(E.id)?"✦ Gold":"★ Gold"]);
+  if(isGold(E.id)||isAdminUser(S.fbUser))t.push(["gallery","Gallery & videos"],["news","News & newsletter"]);
   return t;
 }
 function updEdTabs(){const b=ed.querySelector('[data-edtab=inbox]');if(b)b.textContent="Inbox"+(inboxNew()?` (${inboxNew()})`:"")}
@@ -1994,11 +2118,13 @@ async function renderAdminPage(){
       <div class="acts">${o.wineryId?`<button class="btn" data-edit="${esc(o.wineryId)}">✎ Edit page</button>`:""}<button class="btn" data-revoke="${esc(o.id)}">Remove access</button></div></div>`).join("")||'<p class="note">No winery owners yet.</p>'}
     <details class="adm-done"><summary>Handled requests (${done.length})</summary>${done.map(card).join("")||'<p class="note">None yet.</p>'}</details>
     <p class="note" style="margin-top:24px">Tip: as administrator you can also edit any winery: open it on the map and tap “✎ Edit page”.</p>`;
+  goldAdmin(body);
 }
 $("#adminPage").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||!S.fs)return;const ts=firebase.firestore.FieldValue.serverTimestamp();
   if(b.dataset.view){closeAdmin();openWinery(b.dataset.view,true);return}
   if(b.dataset.edit){openEditor(b.dataset.edit);return}
+  if(await adminGoldClick(b))return;
   b.disabled=true;
   try{
     if(b.dataset.approve){
@@ -2033,13 +2159,461 @@ function renderAuth(){
   if(u){const ph=u.photoURL||"";if(/^https:\/\//.test(ph))$("#meImg").src=ph;$("#meImg").referrerPolicy="no-referrer"}
   rerender();
 }
+
+/* =====================================================================
+   Gold membership (29 Nov 2026)
+   - Free listing stays as it is (story, wines, events).
+   - Owners/team see "★ Become Gold" on their winery card and a ★ Gold tab
+     in the editor. The request goes to the administrator, who turns Gold
+     on by hand (online payment is not built yet).
+   - Gold wineries get their own full page (winear.me/?w=<id>): gallery,
+     videos, extra sections, special offers, awards, facilities, socials.
+   - Gold wineries can post news: shown to visitors within 300 km and to
+     followers, plus a push notification (server.js /api/push/*).
+   - Followers who are signed in share their email for the newsletter.
+   ===================================================================== */
+const GOLD_PRICE="Small monthly fee · price and online payment coming soon";
+const GOLD_RADIUS=300,GOLD_NEWS_PER_MONTH=4,GOLD_PHOTOS=24,GOLD_VIDEOS=10;
+S.gold={};S.goldReq={};S.news=[];S.goldLoaded=false;S.myLoc=null;
+const isGold=id=>!!(id&&S.gold[id]&&S.gold[id].active);
+const isManager=id=>!!(S.fbUser&&id&&myWineryIds().includes(id));
+const FACILITIES=[["tastings","Wine tastings"],["tours","Cellar tours"],["shop","Wine shop"],["restaurant","Restaurant"],["food","Food pairing"],["rooms","Rooms to stay"],["eventspace","Event space"],["weddings","Weddings"],["groups","Groups welcome"],["kids","Child friendly"],["pets","Pets welcome"],["access","Wheelchair access"],["parking","Free parking"],["coach","Coach parking"],["picnic","Picnic area"],["view","Vineyard views"],["organic","Organic"],["bio","Biodynamic"]];
+const SOCIAL=[["instagram","Instagram"],["facebook","Facebook"],["tiktok","TikTok"],["youtube","YouTube"],["x","X"],["linkedin","LinkedIn"]];
+const NEWS_KINDS=[["news","News"],["offer","Special offer"],["event","Event"],["release","New wine"]];
+const blankPage=()=>({tagline:"",sections:[],videos:[],gallery:[],offers:[],awards:[],facilities:[],languages:"",social:{}});
+function pageOf(w){
+  const p=w&&w.page&&typeof w.page==="object"?w.page:{},b=blankPage();
+  for(const k in b)if(p[k]!==undefined)b[k]=p[k];
+  for(const k of["sections","videos","gallery","offers","awards","facilities"])if(!Array.isArray(b[k]))b[k]=[];
+  if(!b.social||typeof b.social!=="object")b.social={};
+  return JSON.parse(JSON.stringify(b));
+}
+function vidInfo(u){u=String(u||"").trim();let m;
+  if((m=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i.exec(u)))return{kind:"YouTube",embed:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`,thumb:`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`};
+  if((m=/vimeo\.com\/(?:video\/)?(\d{6,12})/i.exec(u)))return{kind:"Vimeo",embed:`https://player.vimeo.com/video/${m[1]}?autoplay=1`,thumb:""};
+  return null}
+const httpsUrl=v=>{v=String(v||"").trim();if(!v)return"";if(!/^https?:\/\//i.test(v))v="https://"+v;return/^https?:\/\/[^\s"'<>]+$/i.test(v)?v:""};
+function cleanPage(p){
+  const s=(v,n)=>String(v??"").trim().slice(0,n);
+  return{tagline:s(p.tagline,140),
+    sections:p.sections.filter(x=>s(x.title,80)||s(x.text,3000)).slice(0,8).map(x=>({title:s(x.title,80),text:s(x.text,3000)})),
+    videos:p.videos.filter(x=>vidInfo(x.url)).slice(0,GOLD_VIDEOS).map(x=>({url:s(x.url,300),title:s(x.title,100)})),
+    gallery:p.gallery.filter(x=>x&&x.s).slice(0,GOLD_PHOTOS).map(x=>({s:s(x.s,40),c:s(x.c,140)})),
+    offers:p.offers.filter(x=>s(x.title,100)).slice(0,10).map(x=>({title:s(x.title,100),text:s(x.text,600),code:s(x.code,30),until:s(x.until,10)})),
+    awards:p.awards.filter(x=>s(x.name,140)).slice(0,30).map(x=>({year:s(x.year,4),name:s(x.name,140)})),
+    facilities:p.facilities.filter(k=>FACILITIES.some(f=>f[0]===k)),
+    languages:s(p.languages,120),
+    social:Object.fromEntries(SOCIAL.map(([k])=>[k,httpsUrl(p.social[k]).slice(0,200)]).filter(([,v])=>v))};
+}
+const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch{return d}};
+const lsJS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const follows=()=>lsJ("winear.follows",[]);
+const isFollowing=id=>follows().includes(id);
+const newsMs=n=>tsMs(n.createdAt)||Date.now();
+
+/* ---------- data: Gold list (public) and recent news (public) ---------- */
+function goldInit(){
+  if(!S.fs||goldInit.on)return;goldInit.on=1;
+  S.fs.collection("gold").onSnapshot(s=>{S.gold={};s.docs.forEach(d=>S.gold[d.id]=d.data());S.goldLoaded=true;drawMarkers();rerender();if(E&&["gold","gallery","news"].includes(E.tab))renderEd()},
+    e=>{console.warn("gold",e.code||e);S.goldLoaded=true;gpRefresh()});
+  loadNews();
+}
+async function loadNews(){
+  if(!S.fs)return;
+  try{const since=firebase.firestore.Timestamp.fromMillis(Date.now()-30*864e5);
+    const s=await S.fs.collection("news").where("createdAt",">=",since).orderBy("createdAt","desc").limit(300).get();
+    S.news=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.warn("news",e.code||e)}
+  newsBadge();if(S.view==="news")renderNews();if(GP)gpRender();if(E&&E.tab==="news")renderEd();
+}
+setTimeout(()=>{if(!S.goldLoaded){S.goldLoaded=true;gpRefresh()}},9000); // Firestore unavailable: still open links
+
+/* ---------- map pins for Gold wineries ---------- */
+const goldIcons={};
+for(const k in STYLES)goldIcons[k]=L.divIcon({className:"",html:`<div class="gpin">${bottleSvg(STYLES[k][1],k==="champagne"?"#d7ae4e":undefined)}</div>`,iconSize:[26,44],iconAnchor:[13,43],tooltipAnchor:[0,-42]});
+
+/* ---------- news for visitors (within 300 km, or followed) ---------- */
+function newsForMe(){
+  const loc=S.myLoc,f=follows();
+  return S.news.filter(n=>{const d=loc&&isFinite(+n.lat)&&isFinite(+n.lng)?distKm(loc[0],loc[1],+n.lat,+n.lng):null;n._d=d;
+    return f.includes(n.wineryId)||(d!=null&&d<=(+n.radius||GOLD_RADIUS))});
+}
+function goldNear(){const loc=S.myLoc;if(!loc)return false;return all().some(w=>w.gold&&distKm(loc[0],loc[1],+w.lat,+w.lng)<=GOLD_RADIUS)}
+function newsBadge(){
+  const b=$("#newsBtn");if(!b||!S.news)return 0;const list=newsForMe(),rd=new Set(lsJ("winear.newsRead",[])),un=list.filter(n=>!rd.has(n.id)).length;
+  b.hidden=!(list.length||goldNear()||follows().length);
+  const bd=$("#newsBadge");bd.hidden=!un;bd.textContent=un;
+  return un;
+}
+window.goldNews=loc=>{
+  if(loc)S.myLoc=loc;const un=newsBadge();
+  if(un&&!window.goldNews.told){window.goldNews.told=1;setTimeout(()=>toast(`📣 ${un===1?"News":un+" news"} from wineries near you. Tap 📣 News at the top.`),5200)}
+  const st=lsJ("winear.push",null);if(st&&st.near&&loc){const r=[Math.round(loc[0]*10)/10,Math.round(loc[1]*10)/10];if(!st.loc||st.loc[0]!==r[0]||st.loc[1]!==r[1]){st.loc=r;lsJS("winear.push",st);pushSync()}}
+};
+const kindLbl=k=>(NEWS_KINDS.find(x=>x[0]===k)||NEWS_KINDS[0])[1];
+const newsDate=n=>new Date(newsMs(n)).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+function newsItem(n,withWinery){
+  const link=httpsUrl(n.link);
+  return`<article class="nw" id="nw-${esc(n.id)}"><div class="nw-k"><span class="nw-t k-${esc(n.kind||"news")}">${esc(kindLbl(n.kind))}</span> ${esc(newsDate(n))}${n._d!=null&&withWinery?` · ${n._d<1?"under 1":Math.round(n._d)} km away`:""}</div>
+    <b>${esc(n.title)}</b><p>${esc(n.text).replace(/\n/g,"<br>")}</p>
+    <div class="nw-a">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">More ↗</a>`:""}${withWinery?`<button type="button" class="btn" data-gpage="${esc(n.wineryId)}">${esc(n.wineryName||"Winery")} →</button>`:""}</div></article>`;
+}
+function renderNews(){
+  const list=newsForMe(),st=lsJ("winear.push",null),near=!!(st&&st.near);
+  lsJS("winear.newsRead",[...new Set(lsJ("winear.newsRead",[]).concat(list.map(n=>n.id)))].slice(-500));
+  const push=PUSH_OK()?`<div class="nw-push">${near?`<span>🔔 Notifications are on for news within ${GOLD_RADIUS} km.</span><button type="button" class="btn" data-pushoff>Turn off</button>`
+    :`<span>Get a notification when a winery within ${GOLD_RADIUS} km posts news or an offer.</span><button type="button" class="btn goldbtn" data-pushnear>🔔 Notify me</button>`}</div>`
+    :`<p class="note">${/iPhone|iPad/.test(navigator.userAgent)?"To get notifications on iPhone, add Winear.me to your Home Screen (Share → Add to Home Screen) and open it from there.":"This browser can't show notifications."}</p>`;
+  show(head("📣 Winery news",S.myLoc?`From Gold wineries within ${GOLD_RADIUS} km and wineries you follow`:"From wineries you follow · allow location to see news near you")+
+    `<div class="pb">${push}${list.map(n=>newsItem(n,true)).join("")||'<p class="empty">No news yet. Gold wineries near you will post their news and offers here.</p>'}</div>`,"news");
+  newsBadge();
+}
+
+/* ---------- browser push (works when the site is closed; server.js sends) ---------- */
+const PUSH_OK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol==="https:"&&!document.documentElement.classList.contains("inapp");
+function b64u(s){const b=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+const u8b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function pushEnable(opts){
+  opts=opts||{};
+  if(!PUSH_OK()){toast(/iPhone|iPad/.test(navigator.userAgent)?"On iPhone: add Winear.me to your Home Screen, open it from there, then turn on notifications.":"This browser can't show notifications.");return false}
+  let perm=Notification.permission;if(perm==="default")perm=await Notification.requestPermission();
+  if(perm!=="granted"){toast("Notifications are blocked for winear.me. Allow them in your browser's site settings.");return false}
+  const st=lsJ("winear.push",null)||{near:false};
+  if(opts.near){st.near=true;const loc=S.myLoc||await getLoc();if(loc){S.myLoc=loc;st.loc=[Math.round(loc[0]*10)/10,Math.round(loc[1]*10)/10]}else if(!st.loc){toast("Allow location so we know which wineries are within 300 km.");return false}}
+  lsJS("winear.push",st);return pushSync(true);
+}
+async function pushSync(loud){
+  const st=lsJ("winear.push",null);if(!st||!PUSH_OK()||Notification.permission!=="granted")return false;
+  try{
+    const reg=await navigator.serviceWorker.ready,kr=await fetch("/api/push/key");if(!kr.ok)throw new Error("no key");const{key}=await kr.json();
+    let sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey&&u8b64u(sub.options.applicationServerKey)!==key){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+    const r=await fetch("/api/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({endpoint:sub.endpoint,near:!!st.near,lat:st.loc?st.loc[0]:null,lng:st.loc?st.loc[1]:null,follows:follows().slice(0,200)})});
+    if(!r.ok)throw new Error("subscribe "+r.status);return true;
+  }catch(e){console.warn("push",e);if(loud)toast("Couldn't turn on notifications right now. Please try again later.");return false}
+}
+async function pushOffNear(){
+  const st=lsJ("winear.push",null)||{};st.near=false;lsJS("winear.push",st);
+  if(!follows().length){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub){await fetch("/api/push/unsubscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{});await sub.unsubscribe()}}catch{}
+    try{localStorage.removeItem("winear.push")}catch{}}
+  else pushSync();
+}
+setTimeout(()=>pushSync(),6000); // refresh the subscription on every visit (also restores it if the server lost it)
+
+/* ---------- follow a winery (push + email newsletter) ---------- */
+async function toggleFollow(id){
+  const w=find(id);if(!w)return;let f=follows();const on=!f.includes(id);
+  if(on&&S.fbUser&&!confirm(`Follow ${w.name}?\n\nYou'll see its news on Winear.me, and ${w.name} receives your name and email (${S.fbUser.email}) for its newsletter. You can unfollow any time.`))return;
+  f=on?[...f,id]:f.filter(x=>x!==id);lsJS("winear.follows",f.slice(-200));
+  if(S.fbUser&&S.fs){const ref=S.fs.collection("wineries").doc(id).collection("followers").doc(S.fbUser.uid);
+    try{if(on)await ref.set({uid:S.fbUser.uid,email:S.fbUser.email||"",name:(S.profile&&S.profile.name)||S.fbUser.displayName||"",createdAt:TS()});else await ref.delete()}catch(e){console.warn("follow",e.code||e)}}
+  if(on){track(id,"follows");toast(S.fbUser?`Following ${w.name}. You'll get its news and newsletter.`:`Following ${w.name}. Sign in with Google to also get its newsletter by email.`);
+    if(PUSH_OK()&&Notification.permission!=="denied"){if(!lsJ("winear.push",null))lsJS("winear.push",{near:false});pushEnable()}}
+  else{toast(`You no longer follow ${w.name}.`);pushSync()}
+  newsBadge();if(GP)gpRender();
+}
+
+/* ---------- full Gold page (winear.me/?w=<id>) ---------- */
+let GP=null,GP_MAP=null;
+const gp=document.createElement("section");gp.className="gp";gp.id="goldPage";gp.hidden=true;gp.setAttribute("aria-label","Winery page");document.body.appendChild(gp);
+const qsW=()=>new URLSearchParams(location.search).get("w");
+function openGoldPage(id,push){
+  const w=find(id);if(!w)return toast("This winery isn't on the map right now.");
+  const preview=!isGold(id);if(preview&&!canEdit(id)){openWinery(id,true);return}
+  if(E){closeEditor();if(E)return}
+  GP={id,preview};closePanel();hideMenu();closeAccount();loadPhotos(w);if(!preview)track(id,"page");
+  if(push!==false&&qsW()!==id)history.pushState({w:id},"","?w="+encodeURIComponent(id));
+  gpRender();gp.hidden=false;gp.scrollTop=0;document.title=w.name+" · Winear.me";gp.querySelector(".gp-back")?.focus({preventScroll:true});
+}
+function closeGoldPage(push){
+  if(!GP)return;const id=GP.id;GP=null;gp.hidden=true;if(GP_MAP){try{GP_MAP.remove()}catch{}GP_MAP=null}gp.innerHTML="";document.title="Winear.me";
+  if(push!==false&&qsW())history.pushState(null,"",location.pathname);
+  if(find(id))openWinery(id,true);
+}
+addEventListener("popstate",()=>{const id=qsW();if(id&&find(id))openGoldPage(id,false);else if(GP)closeGoldPage(false)});
+// open ?w= links once the wineries and the Gold list have loaded
+let gpPending=qsW(),gpNews=new URLSearchParams(location.search).get("news");
+function gpRefresh(){
+  if(gpPending&&S.catalog.length&&S.goldLoaded&&find(gpPending)){const id=gpPending;gpPending=null;
+    if(isGold(id)||canEdit(id)){openGoldPage(id,false);if(gpNews)setTimeout(()=>{const n=$("#nw-"+CSS.escape(gpNews));if(n){n.scrollIntoView({block:"center"});n.classList.add("hl")}},400)}
+    else{history.replaceState(null,"",location.pathname);openWinery(id,true)}}
+  else if(gpPending&&S.catalog.length&&S.goldLoaded&&!find(gpPending)){gpPending=null;history.replaceState(null,"",location.pathname)}
+  if(GP&&!gp.querySelector("iframe"))gpRender(); // don't stop a playing video
+}
+window.gpRefresh=gpRefresh;
+window.gpPhoto=(wid,slot,data)=>{if(!GP||GP.id!==wid||!data)return;
+  gp.querySelectorAll(`[data-ps="${CSS.escape(slot)}"]`).forEach(i=>{i.src=data;i.closest(".gp-ph")?.classList.remove("ld")});
+  if(slot==="cover"){const h=gp.querySelector(".gp-hero");if(h){h.style.backgroundImage=`linear-gradient(180deg,#0003 0%,#0007 55%,#000c),url('${data}')`;h.classList.add("cov")}}};
+const PIX="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+function gpImg(id,slot,alt,cls){const src=photoUrl(id,slot);return`<img class="${cls||""}" data-ps="${esc(slot)}" src="${src||PIX}" alt="${esc(alt||"")}" loading="lazy">`}
+function gpRender(){
+  if(!GP)return;const w=find(GP.id);if(!w)return closeGoldPage();
+  const id=w.id,p=pageOf(w),ph=w.photos||{},cover=ph.cover?photoUrl(id,"cover"):"",on=openState(w),st=STYLES[w.style]||STYLES.red;
+  const web=/^https?:\/\//i.test(w.website||"")?w.website:"",tel=String(w.phone||"").replace(/[^\d+]/g,""),mail=/^[^\s@]+@[^\s@]+$/.test(w.email||"")?w.email:"";
+  const dir=`https://www.google.com/maps/dir/?api=1&destination=${+w.lat},${+w.lng}`;
+  const en=String(w.story||"").trim(),el=String(w.story_el||"").trim(),both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en"),story=lang==="el"?el:en;
+  const paras=t=>String(t||"").split(/\n+/).filter(x=>x.trim()).map(x=>`<p>${esc(x)}</p>`).join("");
+  const gal=p.gallery.filter(g=>g&&g.s&&ph[g.s]),vids=p.videos.map(v=>({...v,i:vidInfo(v.url)})).filter(v=>v.i);
+  const offers=p.offers.filter(o=>o.title&&(!o.until||o.until>=todayISO()));
+  const evs=(w.events||[]).filter(e=>e&&e.start&&new Date(e.end||e.start)>=NOW).sort((a,b)=>new Date(a.start)-new Date(b.start));
+  const news=S.news.filter(n=>n.wineryId===id).sort((a,b)=>newsMs(b)-newsMs(a)).slice(0,10);
+  const wines=w.wines||[],fol=isFollowing(id),soc=SOCIAL.filter(([k])=>httpsUrl(p.social[k]));
+  const fac=FACILITIES.filter(([k])=>p.facilities.includes(k));
+  const nav=[["about","Story"],gal.length&&["gallery","Gallery"],vids.length&&["videos","Videos"],wines.length&&["wines","Wines"],offers.length&&["offers","Offers"],evs.length&&["events","Events"],news.length&&["news","News"],p.awards.length&&["awards","Awards"],["visit","Visit"]].filter(Boolean);
+  const book=w.managed&&w.bookable!==false?`<button type="button" class="btn goldbtn" data-book="${esc(id)}">📅 Book a visit</button>`:"";
+  const html=`<div class="gp-top"><button type="button" class="gp-back">← Map</button><b>${esc(w.name)}</b><span class="sp"></span><button type="button" data-gshare>Share</button>${canEdit(id)?`<button type="button" data-gedit>✎ Edit</button>`:""}</div>
+  ${GP.preview?`<div class="gp-prev"><span><b>Preview.</b> Visitors see this page once ${esc(w.name)} is a Gold member.</span>${isManager(id)||isAdminUser(S.fbUser)?`<button type="button" class="btn goldbtn" data-gjoin>★ Become a Gold member</button>`:""}</div>`:""}
+  <header class="gp-hero${cover?" cov":""}"${cover?` style="background-image:linear-gradient(180deg,#0003 0%,#0007 55%,#000c),url('${cover}')"`:""}><div class="gp-hin">
+    ${ph.logo?gpImg(id,"logo","","gp-logo"):""}<span class="gp-badge">✦ Gold winery</span>
+    <h1>${esc(w.name)}</h1><p class="gp-loc">${esc([w.region,w.country].filter(Boolean).join(" · "))}${w.founded?` · since ${esc(w.founded)}`:""} · ${esc(st[0])} specialist</p>
+    ${p.tagline?`<p class="gp-tag">${esc(p.tagline)}</p>`:""}
+    ${on?`<span class="gp-open ${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}
+    <div class="gp-acts">${book}<a class="btn" href="${esc(dir)}" target="_blank" rel="noopener" data-track="directions">🧭 Directions</a><button type="button" class="btn${fol?" on":""}" data-gfollow aria-pressed="${fol}">${fol?"✓ Following":"🔔 Follow"}</button>${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener" data-track="website">Website ↗</a>`:""}${tel?`<a class="btn" href="tel:${esc(tel)}" data-track="calls">📞 Call</a>`:""}</div>
+  </div></header>
+  <nav class="gp-nav" aria-label="Sections">${nav.map(([k,l])=>`<a href="#gp-${k}" data-gnav="${k}">${l}</a>`).join("")}</nav>
+  <main class="gp-main">
+    <section id="gp-about" class="gp-s"><h2>Our story</h2>
+      ${both?`<div class="lang" role="group" aria-label="Language"><button type="button" data-glang="en" aria-pressed="${lang==="en"}">English</button><button type="button" data-glang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}
+      <div class="gp-story" lang="${lang}">${paras(story)||'<p class="note">The winery hasn\'t written its story yet.</p>'}</div>
+      ${p.sections.filter(x=>x.title||x.text).map(x=>`<div class="gp-sec">${x.title?`<h3>${esc(x.title)}</h3>`:""}${paras(x.text)}</div>`).join("")}
+      ${fac.length?`<h3>At the winery</h3><div class="gp-chips">${fac.map(([,l])=>`<span>${esc(l)}</span>`).join("")}</div>`:""}
+      ${p.languages?`<p class="gp-lang">🗣 We speak: ${esc(p.languages)}</p>`:""}
+    </section>
+    ${gal.length?`<section id="gp-gallery" class="gp-s"><h2>Gallery</h2><div class="gp-gal">${gal.map((g,i)=>`<figure class="gp-ph${photoUrl(id,g.s)?"":" ld"}"><button type="button" data-gz="${esc(g.s)}" aria-label="Bigger photo${g.c?": "+esc(g.c):""}">${gpImg(id,g.s,g.c)}</button>${g.c?`<figcaption>${esc(g.c)}</figcaption>`:""}</figure>`).join("")}</div></section>`:""}
+    ${vids.length?`<section id="gp-videos" class="gp-s"><h2>Videos</h2><div class="gp-vids">${vids.map((v,k)=>`<figure class="gp-vid"><div class="gp-vf"><button type="button" data-gv="${k}"${v.i.thumb?` style="background-image:url('${esc(v.i.thumb)}')"`:""} aria-label="Play video${v.title?": "+esc(v.title):""}"><span>▶</span></button></div><figcaption>${esc(v.title||v.i.kind+" video")}</figcaption></figure>`).join("")}</div></section>`:""}
+    ${wines.length?`<section id="gp-wines" class="gp-s"><h2>Our wines</h2><div class="gp-wines">${wines.map(x=>{const sl=x.wid&&ph["w_"+x.wid]?"w_"+x.wid:"";const u=httpsUrl(x.url)||(x.prices&&x.prices[0]&&httpsUrl(x.prices[0].url));
+      return`<div class="gp-wine">${sl?`<button type="button" class="gp-bt" data-gz="${esc(sl)}" aria-label="Bigger photo of ${esc(x.name)}">${gpImg(id,sl,x.name)}</button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b><span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}${x.price!==""&&x.price!=null?" · "+esc(money(x.price,x.cur)):""}</span>${x.notes?`<p>${esc(x.notes)}</p>`:""}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Buy ↗</a>`:""}</div></div>`}).join("")}</div></section>`:""}
+    ${offers.length?`<section id="gp-offers" class="gp-s"><h2>Special offers</h2><div class="gp-offs">${offers.map(o=>`<div class="gp-off"><b>${esc(o.title)}</b>${o.text?`<p>${esc(o.text)}</p>`:""}${o.code?`<div class="gp-code"><code>${esc(o.code)}</code><button type="button" class="btn" data-gcopy="${esc(o.code)}">Copy code</button></div>`:""}${o.until?`<small>Valid until ${esc(new Date(o.until+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}))}</small>`:""}</div>`).join("")}</div></section>`:""}
+    ${evs.length?`<section id="gp-events" class="gp-s"><h2>Events</h2><div class="gp-evs">${evs.map(e=>`<div class="gp-ev"><div class="gp-evd">${esc(when(e))}${isLive(e)?' · <b>Happening now</b>':""}</div><b>${esc(e.title)}</b>${e.desc?`<p>${esc(e.desc)}</p>`:""}<div class="nw-a">${e.price!==""&&e.price!=null?`<span class="note">${esc(money(e.price,"EUR"))}</span>`:""}${w.managed?`<button type="button" class="btn goldbtn" data-book="${esc(id)}|${esc(e.id)}">✋ Sign up</button>`:""}<a class="btn" href="${esc(gcal(w,e))}" target="_blank" rel="noopener">Add to Google Calendar</a></div></div>`).join("")}</div></section>`:""}
+    ${news.length?`<section id="gp-news" class="gp-s"><h2>News</h2>${news.map(n=>newsItem(n,false)).join("")}</section>`:""}
+    ${p.awards.length?`<section id="gp-awards" class="gp-s"><h2>Awards</h2><ul class="gp-aw">${p.awards.slice().sort((a,b)=>String(b.year).localeCompare(String(a.year))).map(a=>`<li><span>${esc(a.year)}</span>${esc(a.name)}</li>`).join("")}</ul></section>`:""}
+    <section id="gp-visit" class="gp-s"><h2>Visit us</h2><div class="gp-visit"><div>${hoursBlock(w)||'<p class="note">Contact the winery for opening hours.</p>'}${w.address?`<p>📍 ${esc(w.address)}</p>`:""}
+      <div class="gp-acts in">${book}<a class="btn" href="${esc(dir)}" target="_blank" rel="noopener" data-track="directions">🧭 Directions</a>${tel?`<a class="btn" href="tel:${esc(tel)}" data-track="calls">📞 ${esc(w.phone)}</a>`:""}${mail?`<a class="btn" href="mailto:${esc(mail)}">✉ ${esc(mail)}</a>`:""}</div>
+      ${soc.length?`<div class="gp-soc">${soc.map(([k,l])=>`<a href="${esc(httpsUrl(p.social[k]))}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`:""}</div>
+      <div id="gpMap" class="gp-map" role="img" aria-label="Map showing ${esc(w.name)}"></div></div></section>
+  </main>
+  <footer class="gp-foot"><button type="button" class="btn" data-gback>← Find more wineries on the map</button><small>Winear.me · drink responsibly, do not drink and drive</small></footer>`;
+  const top=gp.scrollTop;if(GP_MAP){try{GP_MAP.remove()}catch{}GP_MAP=null}
+  gp.innerHTML=html;gp.scrollTop=top;
+  setTimeout(()=>{const el=$("#gpMap");if(!el||el._leaflet_id||!GP||GP.id!==id||!okLL(w))return;if(GP_MAP){try{GP_MAP.remove()}catch{}}
+    GP_MAP=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:!L.Browser.mobile,attributionControl:true}).setView([+w.lat,+w.lng],13);
+    L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,attribution:'&copy; OpenStreetMap, OpenTopoMap'}).addTo(GP_MAP);
+    L.marker([+w.lat,+w.lng],{icon:goldIcons[w.style]||goldIcons.red}).addTo(GP_MAP)},50);
+}
+gp.addEventListener("click",async e=>{
+  if(!GP)return;const id=GP.id,w=find(id);
+  const a=e.target.closest("a[data-gnav]");if(a){e.preventDefault();gp.querySelector("#gp-"+a.dataset.gnav)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+  const tr=e.target.closest("[data-track]");if(tr)track(id,tr.dataset.track);
+  const b=e.target.closest("button");if(!b)return;
+  if(b.classList.contains("gp-back")||b.dataset.gback!==undefined)return closeGoldPage();
+  if(b.dataset.book){const[x,y]=b.dataset.book.split("|");openBooking(x,y);return}
+  if(b.dataset.gz){zoomPhoto(photoUrl(id,b.dataset.gz),"");return}
+  if(b.dataset.gv!==undefined){const p=pageOf(w),v=p.videos.map(v=>({...v,i:vidInfo(v.url)})).filter(v=>v.i)[+b.dataset.gv];if(!v)return;
+    const f=document.createElement("iframe");f.src=v.i.embed;f.title=v.title||"Video";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";b.replaceWith(f);return}
+  if(b.dataset.glang){S.lang=b.dataset.glang;gpRender();return}
+  if(b.dataset.gcopy){try{await navigator.clipboard.writeText(b.dataset.gcopy);toast("Code copied: "+b.dataset.gcopy)}catch{toast("Code: "+b.dataset.gcopy)}return}
+  if(b.dataset.gfollow!==undefined){b.disabled=true;await toggleFollow(id);return}
+  if(b.dataset.gshare!==undefined){const url=location.origin+"/?w="+encodeURIComponent(id);
+    try{if(navigator.share){await navigator.share({title:w.name+" · Winear.me",url});return}await navigator.clipboard.writeText(url);toast("Link copied: "+url)}catch(err){if(err&&err.name!=="AbortError")toast(url)}return}
+  if(b.dataset.gedit!==undefined){const x=id;closeGoldPage();openGoldTab(x,isGold(x)?"gold":"gold");return}
+  if(b.dataset.gjoin!==undefined){const x=id;closeGoldPage();openGoldTab(x,"gold");return}
+});
+gp.addEventListener("keydown",e=>{if(e.key==="Escape"&&lb.hidden)closeGoldPage()});
+
+/* ---------- editor: ★ Gold, Gallery & videos, News & newsletter ---------- */
+async function openGoldTab(id,tab){await openEditor(id);if(E&&E.id===id){E.tab=tab||"gold";renderEd()}}
+function newsUsed(id){const since=Date.now()-30*864e5;return S.news.filter(n=>n.wineryId===id&&newsMs(n)>=since).length}
+const GOLD_BENEFITS=[["🏛","Your own winery page","A full page at winear.me/?w=… to share on your labels, menus and social media"],["🖼",`Photo gallery`,`Up to ${GOLD_PHOTOS} photos of your vineyards, cellar and people`],["🎬","Videos","YouTube or Vimeo films of your harvest, cellar tours and interviews"],["📣",`News & push messages`,`Up to ${GOLD_NEWS_PER_MONTH} a month to people within ${GOLD_RADIUS} km and to your followers`],["✉","Newsletter","Followers share their email with you; send news from your own email"],["🎟","Special offers","Promo codes and seasonal deals on your page"],["🏆","Awards, facilities & languages","Show medals, restaurant, rooms, parking, the languages you speak"],["✦","Gold pin on the map","A gold-starred bottle that stands out, plus a Gold badge on your card"],["📊","More stats","Full-page views and new followers"]];
+function goldTab(){
+  const id=E.id,d=E.d,g=S.gold[id],gold=isGold(id),adm=isAdminUser(S.fbUser);
+  if(!d.page)d.page=pageOf(d);const p=d.page;
+  if(E.tab==="gold"){
+    if(S.goldReq[id]===undefined&&S.fs){S.goldReq[id]=null;S.fs.collection("goldRequests").doc(id).get().then(s=>{S.goldReq[id]=s.exists?s.data():false;if(E&&E.id===id&&E.tab==="gold")renderEd()}).catch(()=>{S.goldReq[id]=false})}
+    const rq=S.goldReq[id];
+    const admBox=adm?`<div class="gadm"><b>Administrator</b><span>${gold?"Gold is on for this winery.":"Gold is off for this winery."}</span><button type="button" class="btn ${gold?"":"goldbtn"}" id="${gold?"goldOff":"goldOn"}">${gold?"End Gold":"Turn Gold on"}</button></div>`:"";
+    if(!gold)return`<div class="ghero"><div class="gstar" aria-hidden="true">✦</div><h3>Winear.me Gold</h3><p>Your listing stays free: story, wines and events. Gold turns it into your own winery website inside Winear.me, and lets you reach wine lovers near you.</p></div>
+      <ul class="gben">${GOLD_BENEFITS.map(([i,t,s])=>`<li><span aria-hidden="true">${i}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></li>`).join("")}</ul>
+      <p class="gprice">${esc(GOLD_PRICE)}</p>
+      ${rq&&rq.status==="new"?`<div class="gstat">✓ Request sent${rq.createdAt?" on "+esc(dShort(rq.createdAt)):""}. The Winear.me team will contact you at <b>${esc(rq.email||"")}</b> to start your Gold membership.</div>`
+        :rq&&rq.status==="declined"?`<div class="gstat">Your last request was not accepted. You can send a new one.</div>`:""}
+      <div class="gacts">${rq&&rq.status==="new"?"":`<button type="button" class="btn goldbtn big" id="goldReq">★ Become a Gold member</button>`}<button type="button" class="btn" data-gprev>Preview my Gold page</button></div>
+      <p class="note">No payment is taken yet. After you send the request we'll get in touch, and once your membership starts all Gold tools appear here.</p>${admBox}`;
+    const used=newsUsed(id);
+    return`<div class="ghero on"><div class="gstar" aria-hidden="true">✦</div><h3>You're a Gold member</h3><p>${g.since?"Since "+esc(dShort(g.since))+" · ":""}Your page: <a href="/?w=${encodeURIComponent(id)}" target="_blank" rel="noopener">winear.me/?w=${esc(id)}</a></p>
+      <div class="gacts"><button type="button" class="btn" data-gprev>Open my Gold page</button><button type="button" class="btn" id="gCopyLink">Copy page link</button></div></div>
+      <p class="note">News this month: ${used} of ${GOLD_NEWS_PER_MONTH} · Photos: ${p.gallery.length} of ${GOLD_PHOTOS} · Videos: ${p.videos.length} of ${GOLD_VIDEOS}</p>
+      <label for="g-tagline">Tagline (one line under your name)</label><input type="text" id="g-tagline" data-g="tagline" maxlength="140" value="${esc(p.tagline)}" placeholder="e.g. Volcanic Assyrtiko from 200-year-old vines">
+      <h4 class="gh">Extra sections</h4><p class="note">Add sections to your story: the vineyards, the family, the cellar, food at the winery…</p>
+      ${p.sections.map((x,i)=>`<div class="box"><div class="bxa"><button type="button" data-gdel="sections,${i}">Remove</button></div><label for="gs${i}t">Title</label><input type="text" id="gs${i}t" data-gl="sections,${i},title" maxlength="80" value="${esc(x.title)}"><label for="gs${i}x">Text</label><textarea id="gs${i}x" data-gl="sections,${i},text" maxlength="3000">${esc(x.text)}</textarea></div>`).join("")}
+      ${p.sections.length<8?`<p><button type="button" class="btn" data-gadd="sections">＋ Add a section</button></p>`:""}
+      <h4 class="gh">Special offers</h4>
+      ${p.offers.map((x,i)=>`<div class="box"><div class="bxa"><button type="button" data-gdel="offers,${i}">Remove</button></div><label for="go${i}t">Offer</label><input type="text" id="go${i}t" data-gl="offers,${i},title" maxlength="100" value="${esc(x.title)}" placeholder="e.g. 10% off a 6-bottle case"><label for="go${i}x">Details</label><textarea id="go${i}x" data-gl="offers,${i},text" maxlength="600" style="min-height:70px">${esc(x.text)}</textarea>
+        <div class="row"><div><label for="go${i}c">Promo code (optional)</label><input type="text" id="go${i}c" data-gl="offers,${i},code" maxlength="30" value="${esc(x.code)}"></div><div><label for="go${i}u">Valid until (optional)</label><input type="date" id="go${i}u" data-gl="offers,${i},until" value="${esc(x.until)}"></div></div></div>`).join("")}
+      ${p.offers.length<10?`<p><button type="button" class="btn" data-gadd="offers">＋ Add an offer</button></p>`:""}
+      <h4 class="gh">Awards</h4>
+      ${p.awards.map((x,i)=>`<div class="row gaw"><div style="flex:0 0 90px"><label for="ga${i}y">Year</label><input type="text" id="ga${i}y" data-gl="awards,${i},year" maxlength="4" inputmode="numeric" value="${esc(x.year)}"></div><div><label for="ga${i}n">Award</label><input type="text" id="ga${i}n" data-gl="awards,${i},name" maxlength="140" value="${esc(x.name)}" placeholder="e.g. Decanter WWA Gold – Assyrtiko 2022"></div><div style="flex:0 0 auto;align-self:end"><button type="button" class="btn" data-gdel="awards,${i}" aria-label="Remove award">×</button></div></div>`).join("")}
+      ${p.awards.length<30?`<p><button type="button" class="btn" data-gadd="awards">＋ Add an award</button></p>`:""}
+      <h4 class="gh">At the winery</h4><div class="gfac">${FACILITIES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-gf="${k}" ${p.facilities.includes(k)?"checked":""}> ${esc(l)}</label>`).join("")}</div>
+      <label for="g-languages">Languages you speak</label><input type="text" id="g-languages" data-g="languages" maxlength="120" value="${esc(p.languages)}" placeholder="e.g. Greek, English, German">
+      <h4 class="gh">Social media</h4><div class="gsoc">${SOCIAL.map(([k,l])=>`<div><label for="gso-${k}">${esc(l)}</label><input type="text" id="gso-${k}" data-gso="${k}" maxlength="200" value="${esc(p.social[k]||"")}" placeholder="https://"></div>`).join("")}</div>
+      <p class="note" style="margin-top:14px">Press <b>Save</b> to publish these changes on your Gold page.</p>${admBox}`;
+  }
+  if(E.tab==="gallery")return`<h4 class="gh" style="margin-top:6px">Gallery <span class="note">${p.gallery.length} of ${GOLD_PHOTOS} photos</span></h4>
+    <p class="note">Photos are resized automatically and appear on your Gold page right away. Add a short caption, and use the arrows to change the order.</p>
+    <div class="ggal">${p.gallery.map((x,i)=>{const src=photoUrl(id,x.s);return`<div class="gph"><div class="pprev">${src?`<img src="${src}" alt="">`:'<span class="note">Loading…</span>'}</div>
+      <input type="text" data-gl="gallery,${i},c" maxlength="140" value="${esc(x.c||"")}" placeholder="Caption" aria-label="Caption for photo ${i+1}">
+      <div class="bxa"><button type="button" data-gmv="${i},-1" ${i?"":"disabled"} aria-label="Move earlier">←</button><button type="button" data-gmv="${i},1" ${i<p.gallery.length-1?"":"disabled"} aria-label="Move later">→</button><button type="button" data-grm="${i}">Remove</button></div></div>`}).join("")}</div>
+    ${p.gallery.length<GOLD_PHOTOS?`<p><label class="btn goldbtn"><input type="file" accept="image/*" multiple data-gup hidden>＋ Add photos</label></p>`:""}
+    <h4 class="gh">Videos <span class="note">${p.videos.length} of ${GOLD_VIDEOS}</span></h4>
+    <p class="note">Upload your film to YouTube or Vimeo (free), then paste its link here. Visitors watch it on your page.</p>
+    ${p.videos.map((x,i)=>{const v=vidInfo(x.url);return`<div class="box gvid"><div class="bxa"><button type="button" data-gdel="videos,${i}">Remove</button></div>${v&&v.thumb?`<img src="${esc(v.thumb)}" alt="" class="gthumb">`:""}
+      <label for="gv${i}u">Video link</label><input type="text" id="gv${i}u" data-gl="videos,${i},url" maxlength="300" value="${esc(x.url)}" placeholder="https://www.youtube.com/watch?v=…">
+      ${x.url&&!v?'<p class="note" style="color:#B3141F">This doesn\'t look like a YouTube or Vimeo link.</p>':""}
+      <label for="gv${i}t">Title</label><input type="text" id="gv${i}t" data-gl="videos,${i},title" maxlength="100" value="${esc(x.title)}" placeholder="e.g. Harvest 2026"></div>`}).join("")}
+    ${p.videos.length<GOLD_VIDEOS?`<p><button type="button" class="btn" data-gadd="videos">＋ Add a video</button></p>`:""}
+    <p class="note">Press <b>Save</b> to publish captions and videos. New photos are saved at once.</p>`;
+  if(E.tab==="news"){
+    const used=newsUsed(id),left=Math.max(0,GOLD_NEWS_PER_MONTH-used),mine=S.news.filter(n=>n.wineryId===id).sort((a,b)=>newsMs(b)-newsMs(a));
+    if(E.fol===undefined&&S.fs){E.fol=null;S.fs.collection("wineries").doc(id).collection("followers").get().then(s=>{if(E&&E.id===id){E.fol=s.docs.map(x=>x.data());if(E.tab==="news")renderEd()}}).catch(err=>{console.warn(err);if(E&&E.id===id){E.fol={err:1};if(E.tab==="news")renderEd()}})}
+    const fol=Array.isArray(E.fol)?E.fol:[],mails=fol.filter(f=>/^[^\s@]+@[^\s@]+$/.test(f.email||""));
+    return`<h4 class="gh" style="margin-top:6px">📣 Send news</h4>
+    <p class="note">Shown on your Gold page and in “📣 News” for visitors within ${GOLD_RADIUS} km of your winery and your followers. With push on, they also get a notification on their phone or computer (if they turned notifications on). ${left} of ${GOLD_NEWS_PER_MONTH} left this month.</p>
+    <div class="row"><div><label for="gn-kind">Type</label><select id="gn-kind">${NEWS_KINDS.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("")}</select></div><div><label for="gn-link">Link (optional)</label><input type="text" id="gn-link" maxlength="300" placeholder="https://"></div></div>
+    <label for="gn-title">Title</label><input type="text" id="gn-title" maxlength="120" placeholder="e.g. Harvest open day this Saturday">
+    <label for="gn-text">Message</label><textarea id="gn-text" maxlength="1000" placeholder="What's new? Keep it short and friendly." style="min-height:90px"></textarea>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="gn-push" checked> Also send a push notification</label>
+    <p style="margin-top:10px"><button type="button" class="btn goldbtn" id="gnPost" ${left||isAdminUser(S.fbUser)?"":"disabled"}>📣 Publish news</button></p>
+    ${mine.length?`<h4 class="gh">Your recent news</h4>${mine.map(n=>`<div class="box"><div class="bxa"><button type="button" data-gndel="${esc(n.id)}">Delete</button></div><small class="note">${esc(kindLbl(n.kind))} · ${esc(newsDate(n))}${n.push?" · push sent":""}</small><b style="display:block">${esc(n.title)}</b><p style="margin:4px 0 0;white-space:pre-wrap">${esc(n.text)}</p></div>`).join("")}`:""}
+    <h4 class="gh">✉ Newsletter</h4>
+    ${E.fol===null?'<p class="note">Loading followers…</p>':E.fol&&E.fol.err?'<p class="note">Followers are not available yet. Publish the latest firestore.rules in the Firebase console.</p>':
+    `<p class="note"><b>${fol.length}</b> ${fol.length===1?"person follows":"people follow"} your winery; <b>${mails.length}</b> shared an email for your newsletter. Visitors follow you with the 🔔 Follow button on your Gold page.</p>
+    ${mails.length?`<div class="gacts"><button type="button" class="btn" id="nlCopy">Copy all emails</button><button type="button" class="btn" id="nlCsv">Download list (CSV)</button></div>
+    <label for="nl-sub">Subject</label><input type="text" id="nl-sub" maxlength="150" value="News from ${esc(d.name||"")}">
+    <label for="nl-text">Newsletter text</label><textarea id="nl-text" maxlength="4000" placeholder="Dear friends of our winery…"></textarea>
+    <p style="margin-top:10px"><button type="button" class="btn goldbtn" id="nlSend">✉ Open in my email app</button></p>
+    <p class="note">Your email app opens with the followers in BCC, so they don't see each other's addresses. Sending straight from Winear.me will come with the payment system.</p>`:""}`}`;
+  }
+  return"";
+}
+function goldInput(t){
+  if(!E||!E.d.page)return false;const p=E.d.page;
+  if(/^(gn-|nl-)/.test(t.id))return true;
+  if(t.dataset.g){p[t.dataset.g]=t.value;E.dirty=true;return true}
+  if(t.dataset.gl){const[k,i,f]=t.dataset.gl.split(",");if(p[k][+i]){p[k][+i][f]=t.value;E.dirty=true}return true}
+  if(t.dataset.gso){p.social[t.dataset.gso]=t.value;E.dirty=true;return true}
+  if(t.dataset.gf!==undefined||t.dataset.gup!==undefined)return true;
+  return false;
+}
+function goldChange(t){
+  if(!E||!E.d.page)return false;const p=E.d.page;
+  if(t.dataset.gf){const k=t.dataset.gf;p.facilities=p.facilities.filter(x=>x!==k);if(t.checked)p.facilities.push(k);E.dirty=true;return true}
+  if(t.dataset.gup!==undefined&&t.files&&t.files.length){galleryUpload([...t.files]);return true}
+  if(t.dataset.gl&&/,until$/.test(t.dataset.gl)){goldInput(t);return true}
+  return /^(gn-|nl-)/.test(t.id);
+}
+async function galleryUpload(files){
+  const id=E.id,p=E.d.page;let n=0;
+  for(const f of files){if(!E||E.id!==id)break;if(p.gallery.length>=GOLD_PHOTOS){toast(`Up to ${GOLD_PHOTOS} photos.`);break}
+    const slot="g_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);toast(`Uploading photo ${n+1} of ${files.length}…`);
+    if(await uploadPhoto(id,slot,f)){p.gallery.push({s:slot,c:""});n++;await saveGallery(id)}}
+  if(E&&E.id===id)renderEd();if(n)toast(n===1?"Photo added to your gallery.":`${n} photos added to your gallery.`);
+}
+async function saveGallery(id){
+  const gal=cleanPage(E.d.page).gallery;
+  try{await S.fs.collection("wineries").doc(id).set({page:{gallery:gal},updatedAt:TS()},{merge:true});if(S.live[id])S.live[id].page={...(S.live[id].page||{}),gallery:gal};return true}
+  catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules, and check that Gold is on.":"Couldn't save the gallery. Please try again.");return false}
+}
+function goldClick(b){
+  if(!E)return false;const id=E.id,d=E.d;if(!d.page)d.page=pageOf(d);const p=d.page;
+  if(b.dataset.gprev!==undefined){openGoldPage(id);return true}
+  if(b.id==="goldReq"){requestGold(id,b);return true}
+  if(b.id==="goldOn"||b.id==="goldOff"){if(b.id==="goldOff"&&!confirm("End Gold for this winery? Its Gold page and tools are hidden, the content is kept."))return true;setGold(id,b.id==="goldOn").then(()=>E&&renderEd());return true}
+  if(b.id==="gCopyLink"){const url=location.origin+"/?w="+encodeURIComponent(id);navigator.clipboard?.writeText(url).then(()=>toast("Link copied: "+url),()=>toast(url));return true}
+  if(b.dataset.gadd){const k=b.dataset.gadd,blank={sections:{title:"",text:""},offers:{title:"",text:"",code:"",until:""},awards:{year:"",name:""},videos:{url:"",title:""}}[k];
+    p[k].push(blank);E.dirty=true;renderEd();const bx=ed.querySelectorAll(`[data-gl^="${k},${p[k].length-1},"]`);bx[0]?.focus();return true}
+  if(b.dataset.gdel){const[k,i]=b.dataset.gdel.split(",");p[k].splice(+i,1);E.dirty=true;renderEd();return true}
+  if(b.dataset.gmv){const[i,dir]=b.dataset.gmv.split(",").map(Number),j=i+dir;if(j<0||j>=p.gallery.length)return true;[p.gallery[i],p.gallery[j]]=[p.gallery[j],p.gallery[i]];saveGallery(id);renderEd();return true}
+  if(b.dataset.grm){const i=+b.dataset.grm,x=p.gallery[i];if(!x||!confirm("Remove this photo from your gallery?"))return true;
+    p.gallery.splice(i,1);saveGallery(id).then(()=>removePhoto(id,x.s)).then(()=>E&&renderEd());return true}
+  if(b.id==="gnPost"){postNews(b);return true}
+  if(b.dataset.gndel){if(confirm("Delete this news? It disappears from your page and the news list."))S.fs.collection("news").doc(b.dataset.gndel).delete().then(()=>{toast("News deleted.");loadNews()}).catch(()=>toast("Couldn't delete it."));return true}
+  if(b.id==="nlCopy"||b.id==="nlCsv"||b.id==="nlSend"){const fol=(Array.isArray(E.fol)?E.fol:[]).filter(f=>/^[^\s@]+@[^\s@]+$/.test(f.email||"")),mails=fol.map(f=>f.email);
+    if(b.id==="nlCopy"){navigator.clipboard?.writeText(mails.join(", ")).then(()=>toast(mails.length+" emails copied."),()=>toast("Couldn't copy."));return true}
+    if(b.id==="nlCsv"){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const csv="name,email,since\n"+fol.map(f=>[q(f.name),q(f.email),q(f.createdAt&&f.createdAt.toDate?f.createdAt.toDate().toISOString().slice(0,10):"")].join(",")).join("\n");
+      const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download=(d.name||"winery").replace(/[^\w-]+/g,"-")+"-followers.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}
+    const sub=$("#nl-sub").value.trim(),txt=$("#nl-text").value.trim();if(!txt){toast("Write the newsletter text first.");return true}
+    const url=`mailto:?bcc=${encodeURIComponent(mails.join(","))}&subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(txt+"\n\n—\n"+(d.name||"")+" · "+location.origin+"/?w="+id+"\nYou get this because you follow us on Winear.me.")}`;
+    if(url.length>7500){navigator.clipboard?.writeText(mails.join(", ")).catch(()=>{});toast("Too many addresses for one email link: the emails are copied, paste them into BCC.");location.href=`mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(txt)}`}
+    else location.href=url;return true}
+  return false;
+}
+async function requestGold(id,btn){
+  const u=S.fbUser;if(!u||!S.fs)return toast("Please sign in first.");const w=find(id)||E.d;btn.disabled=true;
+  const req={wineryId:id,wineryName:String(w.name||"").slice(0,120),uid:u.uid,email:u.email||"",name:String((S.profile&&S.profile.name)||u.displayName||"").slice(0,100),plan:"monthly",status:"new",createdAt:TS()};
+  try{await S.fs.collection("goldRequests").doc(id).set(req);S.goldReq[id]={...req,createdAt:{toMillis:()=>Date.now()}};toast("Thank you! Your Gold request is sent. We'll contact you soon.");if(E&&E.id===id)renderEd()}
+  catch(err){console.warn(err);btn.disabled=false;toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules in the Firebase console.":"Couldn't send right now. Please try again.")}
+}
+async function setGold(id,on){
+  const w=find(id)||S.live[id]||{};
+  try{await S.fs.collection("gold").doc(id).set(on?{active:true,plan:"monthly",since:TS(),wineryName:String(w.name||""),by:myEmail()}:{active:false,endedAt:TS()},{merge:true});
+    S.fs.collection("goldRequests").doc(id).get().then(s=>{if(s.exists&&s.data().status==="new")s.ref.update({status:on?"active":"ended",decidedAt:TS()})}).catch(()=>{});
+    if(S.goldReq[id])S.goldReq[id]=undefined;
+    toast(on?`✦ Gold is on for ${w.name||id}.`:`Gold ended for ${w.name||id}.`);return true}
+  catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules.":"Couldn't change Gold right now.");return false}
+}
+async function postNews(btn){
+  const id=E.id,d=E.d,w=find(id)||{...d,id};
+  const title=$("#gn-title").value.trim(),text=$("#gn-text").value.trim(),kind=$("#gn-kind").value,push=$("#gn-push").checked;
+  let link=httpsUrl($("#gn-link").value);
+  if(!title||!text)return toast("Add a title and a message.");
+  if(newsUsed(id)>=GOLD_NEWS_PER_MONTH&&!isAdminUser(S.fbUser))return toast(`You've sent ${GOLD_NEWS_PER_MONTH} news in the last 30 days.`);
+  const lat=okLL(d)?d.lat:+w.lat,lng=okLL(d)?d.lng:+w.lng;if(!isFinite(lat)||!isFinite(lng))return toast("Set your winery's location first.");
+  btn.disabled=true;btn.textContent="Publishing…";
+  try{
+    const ref=await S.fs.collection("news").add({wineryId:id,wineryName:String(d.name||w.name||"").slice(0,120),lat:+lat,lng:+lng,kind,title,text,link,push,radius:GOLD_RADIUS,uid:S.fbUser.uid,createdAt:TS()});
+    let msg="Published on your Gold page and in 📣 News.";
+    if(push){try{const r=await fetch("/api/push/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({newsId:ref.id})}),j=await r.json().catch(()=>({}));
+      msg=r.ok?`Published. Push notification sent to ${j.sent||0} ${j.sent===1?"device":"devices"} (${j.near||0} near you, ${j.followers||0} followers).`:`Published. Push not sent: ${j.error||"server error"}.`}catch{msg="Published. Push notifications aren't available right now."}}
+    ["gn-title","gn-text","gn-link"].forEach(k=>{const x=$("#"+k);if(x)x.value=""});toast(msg);await loadNews();
+  }catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: Gold must be on, and the latest firestore.rules published.":"Couldn't publish right now.")}
+  finally{if(btn.isConnected){btn.disabled=false;btn.textContent="📣 Publish news"}}
+}
+
+/* ---------- admin page: Gold requests and members ---------- */
+async function goldAdmin(body){
+  if(!S.fs)return;let reqs=[];
+  try{const s=await S.fs.collection("goldRequests").get();reqs=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt))}catch(e){console.warn("goldRequests",e.code||e)}
+  const waiting=reqs.filter(r=>r.status==="new"),mem=Object.entries(S.gold).filter(([,g])=>g.active);
+  const box=document.createElement("div");box.className="adm-gold";
+  box.innerHTML=`<h2 class="adm-h">✦ Gold requests <span class="badge">${waiting.length}</span></h2>
+    ${waiting.map(r=>`<div class="req"><b>${esc(r.wineryName||r.id)}</b><small>${esc(r.name||"")} · <a href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Winear.me Gold for "+(r.wineryName||""))}">${esc(r.email||"")}</a> · sent ${esc(dShort(r.createdAt))}</small>
+      <div class="acts" style="margin-top:10px"><button class="btn goldbtn" data-gon="${esc(r.id)}">Turn Gold on</button><button class="btn" data-gno="${esc(r.id)}">Decline</button><button class="btn" data-view="${esc(r.id)}">View on map</button></div></div>`).join("")||'<p class="note">No Gold requests waiting.</p>'}
+    <p class="note">Payment isn't built yet: contact the winery, agree the fee, then press “Turn Gold on”.</p>
+    <h2 class="adm-h">✦ Gold members <span class="badge">${mem.length}</span></h2>
+    ${mem.map(([id,g])=>`<div class="req orow"><div><b>${esc((find(id)||{}).name||g.wineryName||id)}</b><small>Gold since ${esc(dShort(g.since))}</small></div><div class="acts"><button class="btn" data-gpg="${esc(id)}">Open Gold page</button><button class="btn" data-edit="${esc(id)}">✎ Edit</button><button class="btn" data-goff="${esc(id)}">End Gold</button></div></div>`).join("")||'<p class="note">No Gold members yet. To try it, open any winery → ✎ Edit page → ★ Gold → Turn Gold on.</p>'}`;
+  const before=body.querySelector(".adm-done");if(before)body.insertBefore(box,before);else body.appendChild(box);
+}
+async function adminGoldClick(b){
+  if(b.dataset.gpg){closeAdmin();openGoldPage(b.dataset.gpg);return true}
+  if(b.dataset.gon){b.disabled=true;await setGold(b.dataset.gon,true);renderAdminPage();return true}
+  if(b.dataset.goff){if(!confirm("End Gold for this winery?"))return true;b.disabled=true;await setGold(b.dataset.goff,false);renderAdminPage();return true}
+  if(b.dataset.gno){if(!confirm("Decline this Gold request?"))return true;b.disabled=true;
+    try{await S.fs.collection("goldRequests").doc(b.dataset.gno).update({status:"declined",decidedAt:TS()});toast("Gold request declined.")}catch(e){toast("Couldn't update.")}renderAdminPage();return true}
+  return false;
+}
+
+/* ---------- top bar: 📣 News ---------- */
+$("#newsBtn").addEventListener("click",()=>{S.view==="news"?closePanel():renderNews()});
+
 if(!window.claude&&FB&&FB.apiKey){
   (async()=>{
     try{
       await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
       await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js");
       firebase.initializeApp(FB);S.fb=firebase.auth();
-      try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();liveSub()}catch{S.fs=null}
+      try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();liveSub();goldInit()}catch{S.fs=null}
       S.fb.onAuthStateChanged(async u=>{S.fbUser=u;S.id=u?u.uid:null;renderAuth();
         if(u){await loadRole(u);if(location.hash==="#admin"&&isAdminUser(u))openAdmin()}else{if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
       $("#gBtn").hidden=false;
@@ -2056,6 +2630,7 @@ const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label=
 /* ---------- welcome by Dionysus (every visit) ---------- */
 (function(){
   const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+  if(/[?&]w=/.test(location.search))return; // shared Gold page link: no welcome over it
   const again=/[?&]welcome\b/.test(location.search);
   // shown on every visit (welcome, then the "you are here" Dionysus)
   const LINES=[`<b>Χαίρε!</b> Welcome to Winear.me, friend!`,`One rule from the god of wine: <b>do not drink and drive.</b>`,`Now, please enjoy the wonderful world of wine!`,`I'm always here to help. Tap <b>Ask Dionysus</b> any time.`];
@@ -2071,7 +2646,7 @@ const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label=
     else{acts.innerHTML=`<button class="pri" data-dz="enjoy">Enjoy!</button><button data-dz="ask">Ask Dionysus</button>`;acts.querySelector("button").focus()}}
   function close(openAsk){clearTimeout(timer);clearTimeout(talk);lsSet("winear-welcome","1");el.remove();
     setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},3000);
-    try{if(openAsk)openChat();else{fab.classList.add("dz-hint");setTimeout(()=>fab.classList.remove("dz-hint"),3200);fab.focus()}}catch(e){console.error(e)}}
+    try{if(openAsk)window.openChat();else{const fb=document.getElementById("chatBtn");if(fb){fb.classList.add("dz-hint");setTimeout(()=>fb.classList.remove("dz-hint"),3200);fb.focus()}}}catch(e){console.error(e)}}
   el.addEventListener("click",e=>{const b=e.target.closest("[data-dz],.dz-skip");if(!b)return;
     if(b.classList.contains("dz-skip"))return close(false);
     const a=b.dataset.dz;if(a==="next")line(Math.min(i+1,LINES.length-1));else close(a==="ask")});

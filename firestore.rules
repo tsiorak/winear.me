@@ -80,7 +80,7 @@ service cloud.firestore {
     function wineryOk(d) {
       return d.keys().hasOnly(['name', 'region', 'country', 'lat', 'lng', 'founded', 'style', 'story',
           'story_el', 'hours', 'openHours', 'bookable', 'address', 'website', 'phone', 'email',
-          'wines', 'events', 'real', 'published', 'ownerUid', 'team', 'photos', 'createdAt', 'updatedAt'])
+          'wines', 'events', 'real', 'published', 'ownerUid', 'team', 'photos', 'page', 'createdAt', 'updatedAt'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 120
         && optStr(d, 'region', 120) && optStr(d, 'country', 60) && optStr(d, 'founded', 10)
         && optStr(d, 'story', 6000) && optStr(d, 'story_el', 6000) && optStr(d, 'hours', 120)
@@ -91,8 +91,19 @@ service cloud.firestore {
         && (!('team' in d) || (d.team is list && d.team.size() <= 10))
         && (!('photos' in d) || (d.photos is map && d.photos.size() <= 110))
         && (!('openHours' in d) || d.openHours is map)
+        && (!('page' in d) || d.page is map)
         && (!('lat' in d) || (d.lat is number && d.lat >= -90 && d.lat <= 90))
         && (!('lng' in d) || (d.lng is number && d.lng >= -180 && d.lng <= 180));
+    }
+    // Gold membership: only the administrator turns it on/off (gold/{wineryId}.active)
+    function isGold(id) {
+      return exists(/databases/$(database)/documents/gold/$(id))
+        && get(/databases/$(database)/documents/gold/$(id)).data.get('active', false) == true;
+    }
+    // the Gold page content ("page") may only change while the winery is Gold
+    function pageOk(id) {
+      return request.resource.data.get('page', null) == (resource == null ? null : resource.data.get('page', null))
+        || isGold(id);
     }
     function sameOwnerAndTeam() {
       return request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
@@ -102,12 +113,64 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isAdmin()
         || (ownsWinery(id) && request.resource.data.ownerUid == request.auth.uid
-            && wineryOk(request.resource.data));
+            && wineryOk(request.resource.data) && pageOk(id));
       allow update: if isAdmin()
         || (ownsWinery(id) && request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
-            && wineryOk(request.resource.data))
-        || (inTeamOf(resource.data) && sameOwnerAndTeam() && wineryOk(request.resource.data));
+            && wineryOk(request.resource.data) && pageOk(id))
+        || (inTeamOf(resource.data) && sameOwnerAndTeam() && wineryOk(request.resource.data) && pageOk(id));
       allow delete: if isAdmin();
+
+      // Followers of a winery (for its newsletter). A signed-in visitor adds/removes only themself;
+      // the winery's managers can read the list (name + email the visitor agreed to share).
+      match /followers/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || canManage(id));
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'createdAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.email == request.auth.token.email
+          && optStr(request.resource.data, 'name', 100);
+        allow delete: if signedIn() && (request.auth.uid == uid || canManage(id));
+      }
+    }
+
+    // Gold members: public list; only the administrator writes it (payment comes later)
+    match /gold/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // "Become a Gold member" requests, one per winery, sent by its owner or team
+    match /goldRequests/{id} {
+      allow read: if isAdmin() || (signedIn() && canManage(id));
+      allow create, update: if isAdmin()
+        || (signedIn() && canManage(id)
+            && request.resource.data.keys().hasOnly(['wineryId', 'wineryName', 'uid', 'email', 'name', 'plan', 'status', 'createdAt'])
+            && request.resource.data.wineryId == id
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'new'
+            && optStr(request.resource.data, 'wineryName', 120) && optStr(request.resource.data, 'name', 100)
+            && optStr(request.resource.data, 'email', 120) && optStr(request.resource.data, 'plan', 20));
+      allow delete: if isAdmin();
+    }
+
+    // News from Gold wineries (shown within 300 km and to followers; push sent by server.js)
+    match /news/{nid} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['wineryId', 'wineryName', 'lat', 'lng', 'kind', 'title', 'text',
+            'link', 'push', 'radius', 'uid', 'createdAt'])
+        && request.resource.data.wineryId is string
+        && (isAdmin() || (canManage(request.resource.data.wineryId) && isGold(request.resource.data.wineryId)))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && optStr(request.resource.data, 'link', 300) && optStr(request.resource.data, 'wineryName', 120)
+        && request.resource.data.kind in ['news', 'offer', 'event', 'release']
+        && request.resource.data.push is bool
+        && request.resource.data.radius is number && request.resource.data.radius > 0 && request.resource.data.radius <= 300
+        && request.resource.data.lat is number && request.resource.data.lng is number;
+      allow delete: if isAdmin() || (signedIn() && canManage(resource.data.wineryId));
     }
 
     // Photos (small JPEGs as data URLs), one document per photo: "{wineryId}__{slot}"
@@ -158,10 +221,10 @@ service cloud.firestore {
     }
     match /stats/{id} {
       allow read: if signedIn() && canManage(id);
-      allow create: if request.resource.data.keys().hasOnly(['views', 'saves', 'directions', 'website', 'calls', 'bookings'])
-        && cntNew('views') && cntNew('saves') && cntNew('directions') && cntNew('website') && cntNew('calls') && cntNew('bookings');
-      allow update: if request.resource.data.keys().hasOnly(['views', 'saves', 'directions', 'website', 'calls', 'bookings'])
-        && cntUp('views') && cntUp('saves') && cntUp('directions') && cntUp('website') && cntUp('calls') && cntUp('bookings');
+      allow create: if request.resource.data.keys().hasOnly(['views', 'saves', 'directions', 'website', 'calls', 'bookings', 'page', 'follows'])
+        && cntNew('views') && cntNew('saves') && cntNew('directions') && cntNew('website') && cntNew('calls') && cntNew('bookings') && cntNew('page') && cntNew('follows');
+      allow update: if request.resource.data.keys().hasOnly(['views', 'saves', 'directions', 'website', 'calls', 'bookings', 'page', 'follows'])
+        && cntUp('views') && cntUp('saves') && cntUp('directions') && cntUp('website') && cntUp('calls') && cntUp('bookings') && cntUp('page') && cntUp('follows');
       allow delete: if isAdmin();
     }
   }

@@ -578,6 +578,25 @@ path.leaflet-interactive:focus{outline:none}
 .gp-foot{max-width:1100px;margin:40px auto 0;padding:24px max(4vw,16px) calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:var(--mute)}
 @media(max-width:700px){.gp-hero{min-height:64vh}.gp-hin{padding-bottom:24px}.gp-logo{width:72px;height:72px}.gp-top b{font-size:17px}.gp-top button{padding:0 11px}.gp-nav{top:calc(58px + env(safe-area-inset-top))}}
 @media(prefers-reduced-motion:reduce){.gp-gal img{transition:none}}
+/* ---------- admin "View as" ---------- */
+.vabar{position:fixed;z-index:1700;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);padding:6px 6px 6px 14px;border-radius:999px;background:#1d3f72;color:#fff;box-shadow:0 6px 20px #0004;font-size:14px}
+.vabar[hidden]{display:none}
+.vabar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vabar button{flex:none;min-height:34px;border-radius:999px;border:1px solid #ffffff66;background:#ffffff1f;color:#fff;padding:0 12px;font-weight:500;white-space:nowrap}
+.vabar button[data-va=exit]{background:#fff;color:#1d3f72;border-color:#fff}
+@media(max-width:600px){.vabar{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));font-size:13px;flex-wrap:wrap;justify-content:center;border-radius:16px;padding:8px 10px;width:calc(100vw - 24px)}.vabar span{flex:1 1 100%;text-align:center;white-space:normal}.vabar button{padding:0 14px}}
+.va-wrap{position:fixed;inset:0;z-index:2200;background:#0007;display:grid;place-items:center;padding:16px}
+.va-wrap[hidden]{display:none}
+.va{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:22px;box-shadow:0 20px 60px #0006}
+.va h2{font-size:30px;margin:0 0 4px}.va h3{font-size:22px;margin:18px 0 2px}
+.va .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px}
+.va-opts,.va-list{display:grid;gap:8px;margin-top:10px}
+.va-opts button,.va-list button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;color:var(--ink);font:inherit}
+.va-opts button:hover,.va-list button:hover{border-color:var(--wine)}
+.va-opts button[aria-pressed=true],.va-list button[aria-pressed=true]{border:2px solid var(--wine);background:var(--soft)}
+.va b{display:block}.va small{display:block;color:var(--mute);font-size:13px}
+.va input[type=search]{width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit;background:var(--card);color:var(--ink)}
+.vag{color:#9a7422;font-weight:700}
 </style>
 <script>
 // installed app / service worker
@@ -1007,11 +1026,12 @@ document.addEventListener("click",e=>{if(!e.target.closest("#menu"))hideMenu()})
 async function renderMenu(){
   if(S.fbUser){
     const u=S.fbUser;
-    const adm=isAdminUser(u),win=S.role==="winery";
+    const adm=isAdminUser(u),win=S.viewAs?S.viewAs.mode==="winery":S.role==="winery";
     const n=svList("savedWineries").length+svList("savedWines").length+svList("savedEvents").length;
     const items=[`<button role="menuitem" data-m="account">Account${n?` <span class="badge">${n}</span>`:""}</button>`];
     if(myWineryId()){const nb=inboxNew();items.push(`<button role="menuitem" data-m="mywinery">My winery${nb?` <span class="badge" title="New booking requests">${nb}</span>`:""}</button>`)}
     if(adm)items.push(`<button role="menuitem" data-m="fbadmin">Administrator</button>`);
+    if(realAdmin(u))items.push(`<button role="menuitem" data-m="viewas">👁 View as…${S.viewAs?` <span class="badge">test</span>`:""}</button>`);
     $("#menu").innerHTML=`<div class="who"><b></b>${adm?'<span class="role">Admin</span>':win?'<span class="role">Winery</span>':""}<small></small></div>${items.join("")}<button role="menuitem" data-m="signout">Sign out</button>`;
     $("#menu .who b").textContent=(S.profile&&S.profile.name)||u.displayName||"Signed in";$("#menu .who small").textContent=u.email||"";return;
   }
@@ -1029,7 +1049,7 @@ async function renderMenu(){
   $("#menu .who small").textContent=me?.email||(S.owner?"Administrator":S.id?"":"Not signed in");
 }
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;hideMenu();
-  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,account:openAccount,mywinery:()=>openEditor(myWineryId()),signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
+  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,account:openAccount,mywinery:()=>openEditor(myWineryId()),viewas:openViewAs,signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
 
 /* ---------- winery request & editor ---------- */
 function renderWineryArea(){
@@ -1458,7 +1478,9 @@ const giveUp=setTimeout(()=>{if(!S.id){$("#gTxt").textContent="Sign-in unavailab
 const FB=window.WINEAR_FIREBASE;
 // Administrator accounts (also enforced in the Firestore security rules)
 const ADMIN_EMAILS=["tsiorak@gmail.com"];
-const isAdminUser=u=>!!(u&&u.emailVerified&&ADMIN_EMAILS.includes(String(u.email||"").toLowerCase()));
+const realAdmin=u=>!!(u&&u.emailVerified&&ADMIN_EMAILS.includes(String(u.email||"").toLowerCase()));
+S.viewAs=null;S.realUser=null; // admin test view: null or {mode:"guest"|"user"|"winery",wid}
+const isAdminUser=u=>realAdmin(u)&&!S.viewAs;
 S.role=null;S.profile=null;
 const FV=()=>firebase.firestore.FieldValue;
 async function loadRole(u){
@@ -1534,7 +1556,7 @@ function renderWinerySection(){
   btn.hidden=false;
   const mid=myWineryId();
   if(mid){const w=find(mid)||S.live[mid];st.textContent=(S.role==="winery"?"Winery account ✓":"Winery team ✓")+(w?` · ${w.name}`:"");btn.textContent="✎ Edit my winery";return}
-  if(S.role==="winery"){st.textContent="Winery account ✓";btn.hidden=true;return}
+  if(S.role==="winery"&&!S.viewAs){st.textContent="Winery account ✓";btn.hidden=true;return}
   if(r&&r.status==="new"){st.textContent=`Request sent for “${r.wineryName||"your winery"}”. The administrator will link your account soon.`;btn.textContent="Edit request"}
   else if(r&&r.status==="rejected"){st.textContent="Your last winery request was not approved. You can send a new one.";btn.textContent="I’m a winery"}
   else{st.textContent="Do you make wine? Ask the administrator to link your account to your winery.";btn.textContent="I’m a winery"}
@@ -1604,7 +1626,7 @@ $("#acctForm").onsubmit=async e=>{
   const jl=k=>{try{return localStorage.getItem(k)}catch{return null}},js=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
   const card=$("#join"),fig=$("#joinFig");
   const setMin=m=>{card.classList.toggle("min",m);fig.tabIndex=m?0:-1;fig.setAttribute("aria-label",m?"Are you a winery? Join Winear.me":"Winemaker");js("winear.joinMin",m?"1":"")};
-  window.joinSync=()=>{const has=!!(S.fbUser&&(myWineryId()||S.role==="winery"));card.hidden=has};
+  window.joinSync=()=>{const has=!!(S.fbUser&&(myWineryId()||(!S.viewAs&&S.role==="winery")));card.hidden=has};
   setMin(jl("winear.joinMin")==="1");window.joinSync();
   $("#joinX").onclick=()=>setMin(true);
   fig.onclick=()=>{if(card.classList.contains("min"))setMin(false)};
@@ -1837,11 +1859,12 @@ const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 const myEmail=()=>String(S.fbUser&&S.fbUser.emailVerified&&S.fbUser.email||"").toLowerCase();
 function myWineryIds(){
   const out=[];if(!S.fbUser)return out;
+  if(S.viewAs&&realAdmin(S.fbUser))return S.viewAs.mode==="winery"&&S.viewAs.wid?[S.viewAs.wid]:out;
   if(S.role==="winery"&&S.profile&&S.profile.wineryId)out.push(S.profile.wineryId);
   const em=myEmail();if(em)for(const[id,w]of Object.entries(S.live||{}))if(Array.isArray(w.team)&&w.team.includes(em)&&!out.includes(id))out.push(id);
   return out;
 }
-const isTeamOnly=id=>!isAdminUser(S.fbUser)&&!(S.role==="winery"&&S.profile&&S.profile.wineryId===id);
+const isTeamOnly=id=>!isAdminUser(S.fbUser)&&!(S.viewAs&&S.viewAs.mode==="winery"&&S.viewAs.wid===id)&&!(!S.viewAs&&S.role==="winery"&&S.profile&&S.profile.wineryId===id);
 
 /* ---------- photos (stored as small JPEGs in Firestore "photos") ---------- */
 S.photoCache={};
@@ -2607,6 +2630,60 @@ async function adminGoldClick(b){
 /* ---------- top bar: 📣 News ---------- */
 $("#newsBtn").addEventListener("click",()=>{S.view==="news"?closePanel():renderNews()});
 
+
+/* ---------- Administrator "View as" (29 Nov 2026) ----------
+   The administrator can look at the site as a visitor (not signed in), a signed-in user
+   without a winery, or the owner of any winery. Only the screen changes: the real Google
+   account stays signed in, so anything saved in test mode is saved with administrator rights. */
+function vaLabel(v){if(!v)return"Administrator";if(v.mode==="guest")return"Visitor (not signed in)";if(v.mode==="user")return"Signed-in user";const w=find(v.wid);return"Winery owner · "+(w?w.name:v.wid)}
+const vaBar=document.createElement("div");vaBar.className="vabar";vaBar.hidden=true;vaBar.setAttribute("role","status");document.body.appendChild(vaBar);
+function viewBar(){
+  const v=S.viewAs;vaBar.hidden=!v;if(!v)return;
+  vaBar.innerHTML=`<span>👁 Test view: <b>${esc(vaLabel(v))}</b></span><button type="button" data-va="switch">Switch</button><button type="button" data-va="exit">Back to admin</button>`;
+}
+function setViewAs(v){
+  const u=S.realUser||S.fbUser;if(!realAdmin(u))return;
+  if(E){closeEditor();if(E)return}
+  closeAdmin();closeAccount();closeBooking();closeWd();if(GP)closeGoldPage(false);closePanel();hideMenu();
+  if(qsW())history.replaceState(null,"",location.pathname);
+  S.viewAs=v||null;lsJS("winear.viewAs",S.viewAs);
+  S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;
+  watchInbox();renderAuth();viewBar();window.joinSync?.();
+  toast(S.viewAs?"👁 You now see the site as: "+vaLabel(S.viewAs):"Back to your administrator view.");
+  if(S.viewAs&&S.viewAs.mode==="winery"&&find(S.viewAs.wid))openWinery(S.viewAs.wid,true);
+}
+const vaDlg=document.createElement("div");vaDlg.className="va-wrap";vaDlg.hidden=true;document.body.appendChild(vaDlg);
+function openViewAs(){
+  hideMenu();const v=S.viewAs;
+  const picks=all().filter(w=>w.gold||(S.live[w.id]&&S.live[w.id].ownerUid)).slice(0,8);
+  vaDlg.innerHTML=`<div class="va" role="dialog" aria-modal="true" aria-labelledby="vaT"><button type="button" class="x" data-va="close" aria-label="Close">×</button>
+    <h2 id="vaT">View the site as…</h2><p class="note">For testing. Your Google account stays signed in, so anything you save is saved for real.</p>
+    <div class="va-opts">
+      <button type="button" data-va="admin" aria-pressed="${!v}"><b>🛡 Administrator</b><small>Your normal view: everything, plus the Administrator page</small></button>
+      <button type="button" data-va="guest" aria-pressed="${!!(v&&v.mode==="guest")}"><b>🌍 Visitor</b><small>Not signed in: what a first-time visitor sees</small></button>
+      <button type="button" data-va="user" aria-pressed="${!!(v&&v.mode==="user")}"><b>🙂 Signed-in user</b><small>A wine lover with an account but no winery</small></button>
+    </div>
+    <h3>🍇 Winery owner</h3><p class="note">Search for a winery to see the site as its owner: My winery, ★ Become Gold, the Gold tools.</p>
+    <input type="search" id="vaQ" placeholder="Winery name, region or country" autocomplete="off" aria-label="Search wineries">
+    <div class="va-list" id="vaL"></div></div>`;
+  const list=q=>{q=String(q||"").trim().toLowerCase();
+    const ws=q?all().filter(w=>(w.name+" "+(w.region||"")+" "+(w.country||"")).toLowerCase().includes(q)).sort((a,b)=>(b.gold-a.gold)||a.name.localeCompare(b.name)).slice(0,8):picks;
+    $("#vaL").innerHTML=ws.map(w=>`<button type="button" data-vaw="${esc(w.id)}" aria-pressed="${!!(v&&v.mode==="winery"&&v.wid===w.id)}"><b>${esc(w.name)}</b><small>${esc([w.region,w.country].filter(Boolean).join(" · "))}${w.gold?' · <span class="vag">✦ Gold</span>':""}${S.live[w.id]&&S.live[w.id].ownerUid?" · has an owner":""}</small></button>`).join("")
+      ||`<p class="note">${q?"No winery found.":"Type to search all wineries."}</p>`};
+  list("");$("#vaQ").oninput=e=>list(e.target.value);
+  vaDlg.hidden=false;setTimeout(()=>$("#vaQ").focus(),50);
+}
+const closeViewAs=()=>{vaDlg.hidden=true;vaDlg.innerHTML=""};
+vaDlg.addEventListener("click",e=>{
+  if(e.target===vaDlg)return closeViewAs();
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.vaw){closeViewAs();setViewAs({mode:"winery",wid:b.dataset.vaw});return}
+  const a=b.dataset.va;if(a==="close")return closeViewAs();
+  if(a==="admin"||a==="guest"||a==="user"){closeViewAs();setViewAs(a==="admin"?null:{mode:a})}
+});
+vaDlg.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewAs()});
+vaBar.addEventListener("click",e=>{const b=e.target.closest("[data-va]");if(!b)return;if(b.dataset.va==="exit")setViewAs(null);else openViewAs()});
+
 if(!window.claude&&FB&&FB.apiKey){
   (async()=>{
     try{
@@ -2614,10 +2691,10 @@ if(!window.claude&&FB&&FB.apiKey){
       await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js");
       firebase.initializeApp(FB);S.fb=firebase.auth();
       try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();liveSub();goldInit()}catch{S.fs=null}
-      S.fb.onAuthStateChanged(async u=>{S.fbUser=u;S.id=u?u.uid:null;renderAuth();
-        if(u){await loadRole(u);if(location.hash==="#admin"&&isAdminUser(u))openAdmin()}else{if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
+      S.fb.onAuthStateChanged(async u=>{S.realUser=u;S.viewAs=u&&realAdmin(u)?lsJ("winear.viewAs",null):null;S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;renderAuth();viewBar();
+        if(u){await loadRole(u);if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender()}else{if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
       $("#gBtn").hidden=false;
-      $("#gBtn").onclick=()=>S.fb.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+      $("#gBtn").onclick=()=>S.viewAs?setViewAs(null):S.fb.signInWithPopup(new firebase.auth.GoogleAuthProvider())
         .then(r=>toast("Welcome"+(r.user.displayName?", "+r.user.displayName.split(" ")[0]:"")+"!"))
         .catch(e=>{if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;
           toast(e.code==="auth/unauthorized-domain"?"This address isn't allowed in Firebase yet.":e.code==="auth/popup-blocked"?"Allow pop-ups for this site to sign in.":"Sign-in failed, please try again.")});

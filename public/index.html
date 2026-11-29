@@ -1685,10 +1685,48 @@ $("#wdForm").onsubmit=async e=>{
   finally{btn.disabled=false}
 };
 /* ---------- live wineries (Firestore "wineries", edited by owners and the admin) ---------- */
-function liveSub(){
-  if(!S.fs||liveSub.on)return;liveSub.on=1;
-  S.fs.collection("wineries").onSnapshot(s=>{S.live={};s.docs.forEach(d=>S.live[d.id]=d.data());watchInbox();drawMarkers();rerender();if(!ac.hidden)renderSaved()},e=>console.warn("wineries",e.code||e));
+/* Visitors no longer read the whole Firestore collections: the server keeps one shared copy of
+   "wineries" + "gold" and serves it at /api/live (cached ~1 min). That keeps database cost flat however
+   many people visit. If the feed is unavailable, fall back to a one-time database read. */
+const tsObj=ms=>({seconds:Math.floor(ms/1000),nanoseconds:(ms%1000)*1e6,toMillis:()=>ms,toDate:()=>new Date(ms)});
+const reviveTs=v=>Array.isArray(v)?v.map(reviveTs):v&&typeof v==="object"?(typeof v.$ts==="number"&&Object.keys(v).length===1?tsObj(v.$ts):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,reviveTs(x)]))):v;
+S.liveLocal={};
+// remember the owner's own just-saved version for a few minutes, so an older cached feed doesn't undo it on screen
+function liveTouched(id){if(!id||!S.live[id])return;S.liveLocal[id]={d:S.live[id],at:Date.now()};fetch("/api/live/refresh",{method:"POST"}).catch(()=>{})}
+function applyLive(wins,gold){
+  const now=Date.now();S.live=wins||{};
+  for(const[id,o]of Object.entries(S.liveLocal))if(now-o.at<5*60e3)S.live[id]={...(S.live[id]||{}),...o.d};else delete S.liveLocal[id];
+  if(S.myTeamDocs)for(const[id,d]of Object.entries(S.myTeamDocs))if(S.live[id])S.live[id].team=d.team;
+  if(gold){S.gold=gold;S.goldLoaded=true;for(const[id,o]of Object.entries(S.goldLocal||{}))if(now-o.at<15*60e3)S.gold[id]={...(S.gold[id]||{}),...o.d};else delete S.goldLocal[id]}
+  watchInbox();drawMarkers();rerender();if(!ac.hidden)renderSaved();
+  if(gold&&E&&["gold","gallery","news"].includes(E.tab))renderEd();
 }
+async function liveFetch(){
+  try{
+    const r=await fetch("/api/live",{cache:"no-cache"});if(!r.ok)throw new Error("feed "+r.status);
+    const j=reviveTs(await r.json());if(!j||!j.wineries)throw new Error("feed empty");
+    liveFetch.ok=1;if(Array.isArray(j.news))setNews(j.news);applyLive(j.wineries,j.gold||{});
+  }catch(e){
+    console.warn("live feed",e.message||e);
+    if(!liveFetch.ok&&!liveFetch.fellBack&&S.fs){liveFetch.fellBack=1;
+      try{const[w,g]=await Promise.all([S.fs.collection("wineries").get(),S.fs.collection("gold").get()]);
+        const W={},G={};w.docs.forEach(d=>W[d.id]=d.data());g.docs.forEach(d=>G[d.id]=d.data());applyLive(W,G)}
+      catch(err){console.warn("wineries",err.code||err);S.goldLoaded=true;gpRefresh()}}
+  }
+}
+function liveSub(){
+  if(liveSub.on)return;liveSub.on=1;liveFetch();
+  setInterval(()=>{if(!document.hidden)liveFetch()},3*60e3);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-(liveSub.last||0)>60e3){liveSub.last=Date.now();liveFetch()}});
+}
+// wineries where I'm on the team: a small query for my e-mail (team lists are not in the public feed)
+async function loadMyTeam(){
+  S.myTeam=[];S.myTeamDocs={};const em=myEmail();if(!em||!S.fs)return;
+  try{const s=await S.fs.collection("wineries").where("team","array-contains",em).get();
+    s.docs.forEach(d=>{S.myTeam.push(d.id);S.myTeamDocs[d.id]=d.data();if(S.live[d.id])S.live[d.id].team=d.data().team});
+    watchInbox();rerender()}catch(e){console.warn("team",e.code||e)}
+}
+liveSub();
 const W_KEEP=["name","region","country","lat","lng","founded","style","story","story_el","hours","openHours","bookable","address","website","phone","email","wines","events","real","published","ownerUid","team","photos","page"];
 const pickW=c=>{const o={};for(const k of W_KEEP)if(c[k]!==undefined)o[k]=c[k];return JSON.parse(JSON.stringify(o))};
 const myWineryId=()=>myWineryIds()[0]||"";
@@ -1846,7 +1884,7 @@ ed.addEventListener("submit",async e=>{
   if(okLL(d)){doc.lat=d.lat;doc.lng=d.lng}
   const btn=$("#edSave");btn.disabled=true;btn.textContent="Saving…";
   try{await S.fs.collection("wineries").doc(E.id).set(doc,{merge:true});
-    const id=E.id;S.live[id]={...(S.live[id]||{}),...doc};closeEditor(true);drawMarkers();
+    const id=E.id;S.live[id]={...(S.live[id]||{}),...doc};liveTouched(id);closeEditor(true);drawMarkers();
     if(doc.published&&okLL(doc)){openWinery(id,true);toast("Saved. Your page is live on the map.")}else toast("Saved. Your winery is hidden from the map for now.");
   }catch(err){console.warn(err);btn.disabled=false;btn.textContent="Save";toast(err&&err.code==="permission-denied"?"Not allowed. Ask the administrator to check your winery access.":"Couldn't save right now. Please try again.")}
 });
@@ -1861,7 +1899,7 @@ function myWineryIds(){
   const out=[];if(!S.fbUser)return out;
   if(S.viewAs&&realAdmin(S.fbUser))return S.viewAs.mode==="winery"&&S.viewAs.wid?[S.viewAs.wid]:out;
   if(S.role==="winery"&&S.profile&&S.profile.wineryId)out.push(S.profile.wineryId);
-  const em=myEmail();if(em)for(const[id,w]of Object.entries(S.live||{}))if(Array.isArray(w.team)&&w.team.includes(em)&&!out.includes(id))out.push(id);
+  for(const id of S.myTeam||[])if(!out.includes(id))out.push(id);
   return out;
 }
 const isTeamOnly=id=>!isAdminUser(S.fbUser)&&!(S.viewAs&&S.viewAs.mode==="winery"&&S.viewAs.wid===id)&&!(!S.viewAs&&S.role==="winery"&&S.profile&&S.profile.wineryId===id);
@@ -1906,7 +1944,7 @@ async function uploadPhoto(id,slot,file){
     await S.fs.collection("photos").doc(photoKey(id,slot)).set({wineryId:id,slot,data,updatedAt:TS()});
     await S.fs.collection("wineries").doc(id).set({photos:{[slot]:v},updatedAt:TS()},{merge:true});
     S.photoCache[photoKey(id,slot)]={v,data};if(E&&E.id===id){E.d.photos={...(E.d.photos||{}),[slot]:v}}
-    if(S.live[id])S.live[id].photos={...(S.live[id].photos||{}),[slot]:v};
+    if(S.live[id]){S.live[id].photos={...(S.live[id].photos||{}),[slot]:v};liveTouched(id)}
     toast("Photo saved.");return true;
   }catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed to add photos to this winery.":"Couldn't upload the photo. Please try again.");return false}
 }
@@ -1915,7 +1953,7 @@ async function removePhoto(id,slot){
     await S.fs.collection("wineries").doc(id).update({["photos."+slot]:firebase.firestore.FieldValue.delete(),updatedAt:TS()});
     await S.fs.collection("photos").doc(photoKey(id,slot)).delete().catch(()=>{});
     delete S.photoCache[photoKey(id,slot)];if(E&&E.id===id&&E.d.photos)delete E.d.photos[slot];
-    if(S.live[id]&&S.live[id].photos)delete S.live[id].photos[slot];toast("Photo removed.");
+    if(S.live[id]&&S.live[id].photos){delete S.live[id].photos[slot];liveTouched(id)}toast("Photo removed.");
   }catch(err){console.warn(err);toast("Couldn't remove the photo.")}
 }
 // lightbox for photos
@@ -2160,7 +2198,7 @@ $("#adminPage").addEventListener("click",async e=>{
         batch.set(wref,{...seed,ownerUid:r.id,createdAt:ts,updatedAt:ts})}
       batch.set(S.fs.collection("users").doc(r.id),{role:"winery",wineryId:wid,updatedAt:ts},{merge:true});
       batch.update(S.fs.collection("wineryRequests").doc(r.id),{status:"approved",wineryId:wid,decidedAt:ts});
-      await batch.commit();toast(`Approved: ${r.name||r.email} now manages ${r.wineryName}.`);
+      await batch.commit();fetch("/api/live/refresh",{method:"POST"}).catch(()=>{});toast(`Approved: ${r.name||r.email} now manages ${r.wineryName}.`);
     }else if(b.dataset.reject){
       if(!confirm("Reject this winery request?"))return;
       await S.fs.collection("wineryRequests").doc(b.dataset.reject).update({status:"rejected",decidedAt:ts});toast("Request rejected.");
@@ -2169,7 +2207,7 @@ $("#adminPage").addEventListener("click",async e=>{
       const batch=S.fs.batch();
       batch.set(S.fs.collection("users").doc(o.id),{role:"user",wineryId:firebase.firestore.FieldValue.delete(),updatedAt:ts},{merge:true});
       if(o.wineryId)batch.set(S.fs.collection("wineries").doc(o.wineryId),{ownerUid:"",updatedAt:ts},{merge:true});
-      await batch.commit();toast("Winery access removed.");
+      await batch.commit();fetch("/api/live/refresh",{method:"POST"}).catch(()=>{});toast("Winery access removed.");
     }else return;
     renderAdminPage();
   }catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules.":"Couldn't update. Please try again.")}
@@ -2237,12 +2275,18 @@ const newsMs=n=>tsMs(n.createdAt)||Date.now();
 /* ---------- data: Gold list (public) and recent news (public) ---------- */
 function goldInit(){
   if(!S.fs||goldInit.on)return;goldInit.on=1;
-  S.fs.collection("gold").onSnapshot(s=>{S.gold={};s.docs.forEach(d=>S.gold[d.id]=d.data());S.goldLoaded=true;drawMarkers();rerender();if(E&&["gold","gallery","news"].includes(E.tab))renderEd()},
-    e=>{console.warn("gold",e.code||e);S.goldLoaded=true;gpRefresh()});
+  // the Gold list now arrives with the shared live feed (see liveSub)
   loadNews();
 }
+// news normally arrives with the shared live feed; the database query below is only a fallback
+function setNews(list){
+  const gone=S.gone||{};list=list.filter(n=>!(gone[n.id]&&Date.now()-gone[n.id]<15*60e3));
+  const local=(S.news||[]).filter(n=>n._local&&Date.now()-n._local<15*60e3&&!list.some(x=>x.id===n.id));
+  S.news=[...local,...list];loadNews.done=1;
+  newsBadge();if(S.view==="news")renderNews();if(GP)gpRender();if(E&&E.tab==="news")renderEd();
+}
 async function loadNews(){
-  if(!S.fs)return;
+  if(!S.fs||liveFetch.ok)return;
   try{const since=firebase.firestore.Timestamp.fromMillis(Date.now()-30*864e5);
     const s=await S.fs.collection("news").where("createdAt",">=",since).orderBy("createdAt","desc").limit(300).get();
     S.news=s.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.warn("news",e.code||e)}
@@ -2545,7 +2589,7 @@ async function galleryUpload(files){
 }
 async function saveGallery(id){
   const gal=cleanPage(E.d.page).gallery;
-  try{await S.fs.collection("wineries").doc(id).set({page:{gallery:gal},updatedAt:TS()},{merge:true});if(S.live[id])S.live[id].page={...(S.live[id].page||{}),gallery:gal};return true}
+  try{await S.fs.collection("wineries").doc(id).set({page:{gallery:gal},updatedAt:TS()},{merge:true});if(S.live[id]){S.live[id].page={...(S.live[id].page||{}),gallery:gal};liveTouched(id)}return true}
   catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules, and check that Gold is on.":"Couldn't save the gallery. Please try again.");return false}
 }
 function goldClick(b){
@@ -2561,7 +2605,8 @@ function goldClick(b){
   if(b.dataset.grm){const i=+b.dataset.grm,x=p.gallery[i];if(!x||!confirm("Remove this photo from your gallery?"))return true;
     p.gallery.splice(i,1);saveGallery(id).then(()=>removePhoto(id,x.s)).then(()=>E&&renderEd());return true}
   if(b.id==="gnPost"){postNews(b);return true}
-  if(b.dataset.gndel){if(confirm("Delete this news? It disappears from your page and the news list."))S.fs.collection("news").doc(b.dataset.gndel).delete().then(()=>{toast("News deleted.");loadNews()}).catch(()=>toast("Couldn't delete it."));return true}
+  if(b.dataset.gndel){if(confirm("Delete this news? It disappears from your page and the news list."))S.fs.collection("news").doc(b.dataset.gndel).delete().then(()=>{toast("News deleted.");const del=b.dataset.gndel;S.gone=S.gone||{};S.gone[del]=Date.now();
+      if(liveFetch.ok){setNews((S.news||[]).filter(n=>n.id!==del&&!n._local));fetch("/api/live/refresh?news=1",{method:"POST"}).catch(()=>{})}else loadNews()}).catch(()=>toast("Couldn't delete it."));return true}
   if(b.id==="nlCopy"||b.id==="nlCsv"||b.id==="nlSend"){const fol=(Array.isArray(E.fol)?E.fol:[]).filter(f=>/^[^\s@]+@[^\s@]+$/.test(f.email||"")),mails=fol.map(f=>f.email);
     if(b.id==="nlCopy"){navigator.clipboard?.writeText(mails.join(", ")).then(()=>toast(mails.length+" emails copied."),()=>toast("Couldn't copy."));return true}
     if(b.id==="nlCsv"){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const csv="name,email,since\n"+fol.map(f=>[q(f.name),q(f.email),q(f.createdAt&&f.createdAt.toDate?f.createdAt.toDate().toISOString().slice(0,10):"")].join(",")).join("\n");
@@ -2583,6 +2628,8 @@ async function setGold(id,on){
   try{await S.fs.collection("gold").doc(id).set(on?{active:true,plan:"monthly",since:TS(),wineryName:String(w.name||""),by:myEmail()}:{active:false,endedAt:TS()},{merge:true});
     S.fs.collection("goldRequests").doc(id).get().then(s=>{if(s.exists&&s.data().status==="new")s.ref.update({status:on?"active":"ended",decidedAt:TS()})}).catch(()=>{});
     if(S.goldReq[id])S.goldReq[id]=undefined;
+    S.gold[id]={...(S.gold[id]||{}),active:!!on};S.goldLocal=S.goldLocal||{};S.goldLocal[id]={d:S.gold[id],at:Date.now()};
+    fetch("/api/live/refresh?gold=1",{method:"POST"}).catch(()=>{});drawMarkers();rerender();
     toast(on?`✦ Gold is on for ${w.name||id}.`:`Gold ended for ${w.name||id}.`);return true}
   catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules.":"Couldn't change Gold right now.");return false}
 }
@@ -2599,7 +2646,9 @@ async function postNews(btn){
     let msg="Published on your Gold page and in 📣 News.";
     if(push){try{const r=await fetch("/api/push/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({newsId:ref.id})}),j=await r.json().catch(()=>({}));
       msg=r.ok?`Published. Push notification sent to ${j.sent||0} ${j.sent===1?"device":"devices"} (${j.near||0} near you, ${j.followers||0} followers).`:`Published. Push not sent: ${j.error||"server error"}.`}catch{msg="Published. Push notifications aren't available right now."}}
-    ["gn-title","gn-text","gn-link"].forEach(k=>{const x=$("#"+k);if(x)x.value=""});toast(msg);await loadNews();
+    ["gn-title","gn-text","gn-link"].forEach(k=>{const x=$("#"+k);if(x)x.value=""});toast(msg);
+    if(liveFetch.ok){const now=Date.now();setNews([{id:ref.id,wineryId:id,wineryName:String(d.name||w.name||"").slice(0,120),lat:+lat,lng:+lng,kind,title,text,link,push,radius:GOLD_RADIUS,createdAt:tsObj(now),_local:now},...(S.news||[]).filter(n=>!n._local)]);fetch("/api/live/refresh?news=1",{method:"POST"}).catch(()=>{})}
+    else await loadNews();
   }catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: Gold must be on, and the latest firestore.rules published.":"Couldn't publish right now.")}
   finally{if(btn.isConnected){btn.disabled=false;btn.textContent="📣 Publish news"}}
 }
@@ -2690,9 +2739,9 @@ if(!window.claude&&FB&&FB.apiKey){
       await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
       await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js");
       firebase.initializeApp(FB);S.fb=firebase.auth();
-      try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();liveSub();goldInit()}catch{S.fs=null}
+      try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();goldInit()}catch{S.fs=null}
       S.fb.onAuthStateChanged(async u=>{S.realUser=u;S.viewAs=u&&realAdmin(u)?lsJ("winear.viewAs",null):null;S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;renderAuth();viewBar();
-        if(u){await loadRole(u);if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender()}else{if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
+        if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
       $("#gBtn").hidden=false;
       $("#gBtn").onclick=()=>S.viewAs?setViewAs(null):S.fb.signInWithPopup(new firebase.auth.GoogleAuthProvider())
         .then(r=>toast("Welcome"+(r.user.displayName?", "+r.user.displayName.split(" ")[0]:"")+"!"))

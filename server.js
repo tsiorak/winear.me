@@ -297,7 +297,143 @@ async function api(req, res, p) {
     if (!FEEDBACK_KEY || key !== FEEDBACK_KEY) return sendJson(res, 404, { error: "Not found" });
     return sendJson(res, 200, { count: readFeedback().length, feedback: readFeedback() });
   }
+  if (p === "/api/live" && req.method === "GET") return serveLive(req, res);
+  if (p === "/api/live/refresh" && req.method === "POST") {
+    if (limited(req, "lref", 20, 10 * 60 * 1000)) return sendJson(res, 429, { error: "Too many requests" });
+    if (/[?&](gold|news)=1/.test(req.url)) live.goldAt = 0; // Gold or news changed: re-read them on the next tick
+    if (Date.now() - live.incAt > 10e3) await liveRun(liveInc);
+    else live.incAt = 0; // just checked: look again on the next 30-second tick
+    return sendJson(res, 200, { ok: live.ok, builtAt: live.builtAt });
+  }
   return sendJson(res, 404, { error: "Not found" });
+}
+
+/* ---------- live feed: wineries + Gold list for every visitor ----------
+   Instead of each browser reading the whole Firestore "wineries" and "gold" collections (billed per
+   document, per visitor), the server keeps one copy and serves it as /api/live (gzip + ETag, cacheable
+   for 60 s by browsers and the CDN). Firestore cost then no longer grows with visitors:
+   - full re-read of both collections every 6 h (and at start-up),
+   - every 2 min only wineries whose updatedAt changed (1 read when nothing changed),
+   - Gold list (small) and the last 30 days of news every 10 min,
+   - POST /api/live/refresh after an owner saves, so edits show within about a minute.
+   Both collections are public-read in firestore.rules, so no credentials are needed.
+   Private fields (team e-mails) are left out. Timestamps travel as {"$ts": ms}. */
+const LIVE_FULL_MS = 6 * 3600e3, LIVE_INC_MS = 2 * 60e3, LIVE_GOLD_MS = 10 * 60e3;
+const LIVE_DROP = new Set(["team"]);
+const NEWS_DROP = new Set(["uid"]);
+const live = { w: new Map(), g: new Map(), news: [], maxRaw: "", fullAt: 0, incAt: 0, goldAt: 0, raw: null, gz: null, etag: "", builtAt: 0, ok: false, busy: null };
+const FS_BASE = () => process.env.FIRESTORE_BASE || `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+function fsValT(v) {
+  if (!v) return null;
+  if ("timestampValue" in v) return { $ts: Date.parse(v.timestampValue) };
+  if ("mapValue" in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, fsValT(x)]));
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(fsValT);
+  return fsVal(v);
+}
+const docId = d => decodeURIComponent(d.name.split("/").pop());
+function docData(d, drop) {
+  const o = {};
+  for (const [k, v] of Object.entries(d.fields || {})) if (!drop || !drop.has(k)) o[k] = fsValT(v);
+  return o;
+}
+async function fsList(col) {
+  const out = new Map(); let token = "";
+  do {
+    const r = await fetch(`${FS_BASE()}/${col}?pageSize=300${token ? "&pageToken=" + encodeURIComponent(token) : ""}`);
+    if (!r.ok) throw new Error(`firestore list ${col} ${r.status}`);
+    const j = await r.json();
+    for (const d of j.documents || []) out.set(docId(d), d);
+    token = j.nextPageToken || "";
+  } while (token);
+  return out;
+}
+function noteMax(d) {
+  const t = d.fields && d.fields.updatedAt && d.fields.updatedAt.timestampValue;
+  if (t && (!live.maxRaw || Date.parse(t) > Date.parse(live.maxRaw))) live.maxRaw = t;
+}
+function liveBuild() {
+  const out = { v: 1, builtAt: Date.now(), wineries: {}, gold: {} };
+  for (const [id, d] of live.w) out.wineries[id] = docData(d, LIVE_DROP);
+  for (const [id, d] of live.g) out.gold[id] = docData(d);
+  out.news = live.news.map(d => ({ id: docId(d), ...docData(d, NEWS_DROP) }));
+  live.raw = Buffer.from(JSON.stringify(out));
+  live.gz = zlib.gzipSync(live.raw);
+  live.etag = '"' + crypto.createHash("sha1").update(live.raw).digest("base64url").slice(0, 20) + '"';
+  live.builtAt = out.builtAt; live.ok = true;
+}
+// news of the last 30 days, newest first (max 300), refreshed with the Gold list
+async function fsNews() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const r = await fetch(`${FS_BASE()}:runQuery`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "news" }],
+      where: { fieldFilter: { field: { fieldPath: "createdAt" }, op: "GREATER_THAN_OR_EQUAL", value: { timestampValue: since } } },
+      orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }], limit: 300 } })
+  });
+  if (!r.ok) throw new Error("firestore news " + r.status);
+  return (await r.json()).filter(x => x.document).map(x => x.document);
+}
+async function liveFull() {
+  const [w, g, n] = await Promise.all([fsList("wineries"), fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news))]);
+  live.w = w; live.g = g; live.news = n; live.maxRaw = "";
+  for (const d of w.values()) noteMax(d);
+  live.fullAt = live.incAt = live.goldAt = Date.now();
+  liveBuild();
+  console.log(`live feed: ${w.size} wineries, ${g.size} gold (full)`);
+}
+async function liveInc() {
+  live.incAt = Date.now();
+  if (!live.maxRaw) return liveFull();
+  const r = await fetch(`${FS_BASE()}:runQuery`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "wineries" }],
+      where: { fieldFilter: { field: { fieldPath: "updatedAt" }, op: "GREATER_THAN", value: { timestampValue: live.maxRaw } } },
+      orderBy: [{ field: { fieldPath: "updatedAt" }, direction: "ASCENDING" }], limit: 500 } })
+  });
+  if (!r.ok) throw new Error("firestore query " + r.status);
+  let n = 0;
+  for (const x of await r.json()) if (x.document) { live.w.set(docId(x.document), x.document); noteMax(x.document); n++; }
+  if (n) { liveBuild(); console.log(`live feed: ${n} changed wineries`); }
+  if (n === 500) live.incAt = 0; // more waiting: fetch again on the next tick
+}
+async function liveGold() {
+  live.goldAt = Date.now();
+  const [g, n] = await Promise.all([fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news))]);
+  const sig = (gm, nl) => JSON.stringify([[...gm.values()].map(d => [d.name, d.updateTime]), nl.map(d => [d.name, d.updateTime])]);
+  const before = sig(live.g, live.news);
+  live.g = g; live.news = n;
+  if (sig(g, n) !== before) liveBuild();
+}
+function liveRun(fn) {
+  if (live.busy) return live.busy;
+  return (live.busy = fn().catch(e => console.error("live feed:", e.message)).finally(() => { live.busy = null; }));
+}
+function liveTick() {
+  if (!PROJECT) return;
+  const now = Date.now();
+  if (!live.ok || now - live.fullAt > LIVE_FULL_MS) return liveRun(liveFull);
+  if (now - live.incAt > LIVE_INC_MS) return liveRun(liveInc);
+  if (now - live.goldAt > LIVE_GOLD_MS) return liveRun(liveGold);
+}
+if (PROJECT) { liveTick(); setInterval(liveTick, 30e3).unref(); }
+async function serveLive(req, res) {
+  if (!live.ok) await liveTick();
+  if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });
+  const h = { "Content-Type": TYPES[".json"], "Cache-Control": "public, max-age=60, stale-while-revalidate=300", ETag: live.etag, Vary: "Accept-Encoding" };
+  if (req.headers["if-none-match"] === live.etag) { res.writeHead(304, h); return res.end(); }
+  if (/\bgzip\b/.test(req.headers["accept-encoding"] || "")) { h["Content-Encoding"] = "gzip"; res.writeHead(200, h); return res.end(live.gz); }
+  res.writeHead(200, h); res.end(live.raw);
+}
+
+/* ---------- static files: compress each file once, not on every request ---------- */
+const gzCache = new Map();
+function gzipOnce(file, data) {
+  let st; try { st = fs.statSync(file); } catch { return zlib.gzipSync(data); }
+  const c = gzCache.get(file);
+  if (c && c.m === st.mtimeMs && c.n === data.length) return c.gz;
+  const gz = zlib.gzipSync(data); gzCache.set(file, { m: st.mtimeMs, n: data.length, gz }); return gz;
 }
 
 /* ---------- server ---------- */
@@ -324,7 +460,7 @@ http.createServer((req, res) => {
     const headers = { "Content-Type": type, "Cache-Control": longCache ? "public, max-age=86400" : "no-cache" };
     if (/\bgzip\b/.test(req.headers["accept-encoding"] || "") && /json|javascript|css|html|svg/.test(type)) {
       headers["Content-Encoding"] = "gzip";
-      res.writeHead(200, headers); return res.end(zlib.gzipSync(data));
+      res.writeHead(200, headers); return res.end(gzipOnce(file, data));
     }
     res.writeHead(200, headers); res.end(data);
   });

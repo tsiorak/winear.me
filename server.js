@@ -81,6 +81,62 @@ async function readFeedback() {
   catch { return []; }
 }
 
+/* ---------- wineries by map square (so a visitor downloads only the area they look at) ----------
+   wineries.json is split in memory into squares of TILE_DEG degrees (2° ≈ 220 × 160 km in Europe),
+   rebuilt automatically whenever the file changes (no build step).
+   GET /api/wineries/index          → { v, deg, total, tiles: [[key, count, lat, lng, country], …] }
+   GET /api/wineries/tiles?k=a,b,…  → { v, tiles: { key: [winery, …], … } }   (max 40 squares per call)
+   The browser adds ?v= (the file version) so answers can be cached for a day. */
+const TILE_DEG = 2;
+let tiles = { mtime: -1, v: "", map: new Map(), index: null, gz: new Map() };
+function tileKey(lat, lng) { return Math.floor(lat / TILE_DEG) * TILE_DEG + "_" + Math.floor(lng / TILE_DEG) * TILE_DEG; }
+function getTiles() {
+  const file = path.join(ROOT, "wineries.json");
+  try {
+    const mt = fs.statSync(file).mtimeMs;
+    if (mt === tiles.mtime) return tiles;
+    const list = JSON.parse(fs.readFileSync(file, "utf8")), m = new Map();
+    for (const w of list) {
+      const lat = +w.lat, lng = +w.lng;
+      if (!isFinite(lat) || !isFinite(lng)) continue;
+      const k = tileKey(lat, lng); if (!m.has(k)) m.set(k, []); m.get(k).push(w);
+    }
+    const idx = [...m].map(([k, ws]) => {
+      const lat = ws.reduce((a, w) => a + +w.lat, 0) / ws.length, lng = ws.reduce((a, w) => a + +w.lng, 0) / ws.length;
+      const cc = {}; for (const w of ws) cc[w.country] = (cc[w.country] || 0) + 1;
+      return [k, ws.length, +lat.toFixed(4), +lng.toFixed(4), Object.keys(cc).sort((a, b) => cc[b] - cc[a])[0] || ""];
+    });
+    const v = Math.round(mt).toString(36);
+    tiles = { mtime: mt, v, map: m, gz: new Map(), index: zlib.gzipSync(JSON.stringify({ v, deg: TILE_DEG, total: list.length, tiles: idx })) };
+  } catch (e) { console.error("tiles build failed", e.message); }
+  return tiles;
+}
+function serveTiles(req, res, keys) {
+  const t = getTiles();
+  if (!t.index) return sendJson(res, 503, { error: "Wineries not available" });
+  const asked = new URL(req.url, "http://x").searchParams.get("v");
+  let gz, tag;
+  if (keys === null) { gz = t.index; tag = `"i-${t.v}"`; }
+  else {
+    const ks = [...new Set(keys.split(",").filter(k => /^-?\d+_-?\d+$/.test(k)))].sort().slice(0, 40);
+    const id = ks.join(",");
+    gz = t.gz.get(id);
+    if (!gz) {
+      const out = {}; for (const k of ks) out[k] = t.map.get(k) || [];
+      gz = zlib.gzipSync(JSON.stringify({ v: t.v, tiles: out }));
+      if (t.gz.size > 2000) t.gz.clear();
+      t.gz.set(id, gz);
+    }
+    tag = `"t-${t.v}-${zlib.crc32 ? zlib.crc32(id) : id.length}"`;
+  }
+  // with the right ?v= the answer never changes, so the browser may keep it; otherwise re-check every time
+  const headers = { "Content-Type": TYPES[".json"], "ETag": tag, "Vary": "Accept-Encoding",
+    "Cache-Control": keys !== null && asked === t.v ? "public, max-age=86400" : "no-cache" };
+  if (req.headers["if-none-match"] === tag) { res.writeHead(304, headers); return res.end(); }
+  if (/\bgzip\b/.test(req.headers["accept-encoding"] || "")) { headers["Content-Encoding"] = "gzip"; res.writeHead(200, headers); return res.end(gz); }
+  res.writeHead(200, headers); res.end(zlib.gunzipSync(gz));
+}
+
 /* ---------- wine catalog for the AI ---------- */
 let catalog = { mtime: 0, text: "", ids: new Set() };
 function getCatalog() {
@@ -396,6 +452,8 @@ async function api(req, res, p) {
     if (!FEEDBACK_KEY || key !== FEEDBACK_KEY) return sendJson(res, 404, { error: "Not found" });
     const fb = await readFeedback(); return sendJson(res, 200, { count: fb.length, feedback: fb });
   }
+  if (p === "/api/wineries/index" && req.method === "GET") return serveTiles(req, res, null);
+  if (p === "/api/wineries/tiles" && req.method === "GET") return serveTiles(req, res, new URL(req.url, "http://x").searchParams.get("k") || "");
   if (p === "/api/live" && req.method === "GET") return serveLive(req, res);
   if (p === "/api/live/refresh" && req.method === "POST") {
     if (limited(req, "lref", 20, 10 * 60 * 1000)) return sendJson(res, 429, { error: "Too many requests" });

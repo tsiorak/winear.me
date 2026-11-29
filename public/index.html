@@ -731,6 +731,7 @@ function bottleSvg(c,cap="#2a0d18"){return `<svg class="bottle" width="26" heigh
 const icons={};
 for(const k in STYLES)icons[k]=L.divIcon({className:"",html:bottleSvg(STYLES[k][1],k==="champagne"?"#d7ae4e":undefined),iconSize:[26,44],iconAnchor:[13,43],tooltipAnchor:[0,-42]});
 const markers=L.layerGroup().addTo(map);
+const TILES={idx:null,loaded:new Set(),loading:new Map(),cat:new Set(),all:null},TILE_MINZ=7;
 
 const okLL=w=>!!w&&typeof w.lat==="number"&&typeof w.lng==="number"&&Math.abs(w.lat)<=90&&Math.abs(w.lng)<=180;
 function all(){
@@ -744,28 +745,38 @@ function all(){
   const out=base.concat(mine),G=S.gold||{};for(const w of out)w.gold=!!(G[w.id]&&G[w.id].active);
   return out;
 }
+/* Draws only what is on screen (plus a margin) and groups nearby wineries on a grid: fast at any number of wineries.
+   Before an area's wineries are downloaded, its circle comes from the small summary (count per map square). */
 function drawMarkers(){
   markers.clearLayers();
-  const list=all().filter(matches),z=map.getZoom(),cell=z<6?56:0,groups=[];
-  for(const w of list){
-    const p=map.latLngToLayerPoint([+w.lat,+w.lng]);
-    let g=cell?groups.find(g=>Math.abs(g.p.x-p.x)<cell&&Math.abs(g.p.y-p.y)<cell):null;
-    if(g)g.items.push(w);else groups.push({p,items:[w]});
+  const z=map.getZoom(),pb=map.getBounds().pad(.3),T=TILES,pts=[];
+  const summary=!S.allLoaded&&T.idx&&(z<TILE_MINZ)&&!nActive();
+  if(summary){
+    for(const t of T.idx.tiles){if(T.loaded.has(t[0]))continue;if(pb.contains([t[2],t[3]]))pts.push({lat:t[2],lng:t[3],n:t[1],c:t[4]})}
+    for(const w of all())if(T.loaded.has(tileOf(+w.lat,+w.lng))||!T.cat.has(w.id)){if(pb.contains([+w.lat,+w.lng])&&matches(w))pts.push({lat:+w.lat,lng:+w.lng,n:1,w})}
+  }else for(const w of all()){if(!isFinite(+w.lat)||!isFinite(+w.lng)||!pb.contains([+w.lat,+w.lng]))continue;if(matches(w))pts.push({lat:+w.lat,lng:+w.lng,n:1,w})}
+  const cell=z>=14?0:z>=11?40:z>=8?48:56,groups=new Map(),singles=[];
+  for(const q of pts){
+    if(q.w&&(!cell||(q.w.gold&&z>=8))){singles.push(q);continue}
+    const p=map.latLngToLayerPoint([q.lat,q.lng]),k=Math.floor(p.x/cell)+":"+Math.floor(p.y/cell);
+    const g=groups.get(k);if(g)g.push(q);else groups.set(k,[q]);
   }
-  for(const g of groups){
-    if(g.items.length===1){
-      const w=g.items[0];
-      L.marker([+w.lat,+w.lng],{icon:w.gold?(goldIcons[w.style]||goldIcons.red):(icons[w.style]||icons.red),zIndexOffset:w.gold?500:0,keyboard:true,title:w.name+(w.gold?" (Gold)":"")}).bindTooltip(esc(w.name),{direction:"top"}).on("click",()=>openWinery(w.id)).addTo(markers);
-    }else{
-      const n=g.items.length,sz=34+Math.min(20,n*3);
-      const b=L.latLngBounds(g.items.map(w=>[+w.lat,+w.lng]));
-      L.marker(b.getCenter(),{icon:L.divIcon({className:"",html:`<div class="cluster" style="width:${sz}px;height:${sz}px">${n}</div>`,iconSize:[sz,sz]}),title:n+" wineries"})
-        .bindTooltip(esc([...new Set(g.items.map(w=>w.region.split(/[–,]/)[0].trim()))].slice(0,3).join(", ")),{direction:"top"})
-        .on("click",()=>map.flyToBounds(b.pad(.6),{maxZoom:Math.max(z+2.5,7),duration:.8})).addTo(markers);
-    }
-  }
+  for(const g of groups.values()){if(g.length===1&&g[0].w)singles.push(g[0]);else drawGroup(g,z)}
+  for(const q of singles){const w=q.w;
+    L.marker([q.lat,q.lng],{icon:w.gold?(goldIcons[w.style]||goldIcons.red):(icons[w.style]||icons.red),zIndexOffset:w.gold?500:0,keyboard:true,title:w.name+(w.gold?" (Gold)":"")}).bindTooltip(esc(w.name),{direction:"top"}).on("click",()=>openWinery(w.id)).addTo(markers)}
 }
-map.on("zoomend",drawMarkers);
+function drawGroup(g,z){
+  const n=g.reduce((a,q)=>a+q.n,0),sz=34+Math.min(20,Math.round(Math.sqrt(n)*3));
+  const lat=g.reduce((a,q)=>a+q.lat*q.n,0)/n,lng=g.reduce((a,q)=>a+q.lng*q.n,0)/n;
+  const b=L.latLngBounds(g.map(q=>[q.lat,q.lng]));
+  const names=[...new Set(g.map(q=>q.w?String(q.w.region).split(/[–,]/)[0].trim():q.c).filter(Boolean))].slice(0,3).join(", ");
+  L.marker([lat,lng],{icon:L.divIcon({className:"",html:`<div class="cluster" style="width:${sz}px;height:${sz}px">${n}</div>`,iconSize:[sz,sz]}),title:n+" wineries"})
+    .bindTooltip(esc(names),{direction:"top"})
+    .on("click",()=>{const tiny=b.getNorthEast().distanceTo(b.getSouthWest())<3000;
+      if(tiny)map.flyTo([lat,lng],Math.min(17,Math.max(z+3,TILE_MINZ+1)),{duration:.8});else map.flyToBounds(b.pad(.6),{maxZoom:Math.max(z+2.5,TILE_MINZ),duration:.8})}).addTo(markers);
+}
+let drawT=0;
+map.on("moveend",()=>{clearTimeout(drawT);drawT=setTimeout(()=>{drawMarkers();loadView()},120)});
 const find=id=>all().find(w=>w.id===id);
 
 /* ---------- wine areas (PDO) & filters ---------- */
@@ -1174,6 +1185,7 @@ function updateBadge(){const n=Object.values(S.requests).filter(r=>r.status==="p
 
 /* ---------- search ---------- */
 const q=$("#q"),res=$("#results");
+q.addEventListener("focus",()=>{if(!S.allLoaded)ensureAll().catch(()=>{})}); // search covers every winery: fetch them when the box is used
 q.addEventListener("input",()=>{const t=q.value.trim().toLowerCase();if(!t){res.style.display="none";return}
   const hits=all().filter(w=>[w.name,w.region,w.country].join(" ").toLowerCase().includes(t)).slice(0,7);
   res.innerHTML=hits.map(w=>`<button data-open="${esc(w.id)}">${esc(w.name)}<small>${esc(w.region)}, ${esc(w.country)}</small></button>`).join("")||'<div class="empty" style="padding:14px">No matches</div>';res.style.display="block"});
@@ -1431,8 +1443,9 @@ async function dzLocate(){
     html:`<div class="dz-here"><img src="/icons/dionysus-face.svg" alt=""><span>You are here</span></div>`})}).addTo(map);
   dzHere.on("click",()=>dzAsk(loc,true));
   closePanel();
+  const near=loadAround(loc,200).catch(()=>{}); // only the wineries within 200 km, downloaded while the map flies there
   map.flyTo(loc,10,{duration:2.2});
-  map.once("moveend",()=>{setTimeout(()=>dzAsk(loc,false),300);setTimeout(()=>window.newsCheck?.(loc),2600);window.goldNews?.(loc)});
+  map.once("moveend",async()=>{await near;setTimeout(()=>dzAsk(loc,false),300);setTimeout(()=>window.newsCheck?.(loc),2600);window.goldNews?.(loc)});
 }
 function dzAsk(loc,again){
     if(dzHere){const i=dzHere.getElement();if(i){i.classList.remove("dz-talking");void i.offsetWidth;i.classList.add("dz-talking");setTimeout(()=>i.classList.remove("dz-talking"),1800)}}
@@ -1462,7 +1475,56 @@ function recommendNear(loc,near){
 window.dzLocate=dzLocate;window.openChat=openChat;
 
 /* ---------- data ---------- */
-fetch("wineries.json?v=202611261518",{cache:"no-cache"}).then(r=>r.json()).then(d=>{S.catalog=d;drawMarkers();window.gpRefresh?.()}).catch(()=>toast("Sample wineries could not load."));
+/* Wineries load by area: first a tiny summary (how many wineries per map square, for the circles),
+   then the real wineries of the squares the visitor looks at: 200 km around them once Dionysus knows where they are,
+   more when they scroll or zoom. Chat, filters, calendar, shared links, account and admin load everything first. */
+const WFILE="wineries.json?v=202611261518";
+function addWineries(list){let n=0;for(const w of list)if(!TILES.cat.has(w.id)){TILES.cat.add(w.id);S.catalog.push(w);n++}return n}
+function afterLoad(){drawMarkers();window.gpRefresh?.();if(!$("#fsheet").hidden)renderFilters();if(q.value.trim())q.dispatchEvent(new Event("input"))}
+function ensureAll(){
+  if(S.allLoaded)return Promise.resolve();
+  if(TILES.all)return TILES.all;
+  const slow=setTimeout(()=>toast("Fetching all wineries…"),700);
+  return TILES.all=fetch(WFILE,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+    clearTimeout(slow);S.catalog=[];TILES.cat=new Set();addWineries(d);S.allLoaded=true;afterLoad()})
+    .catch(e=>{clearTimeout(slow);TILES.all=null;toast("Wineries could not load. Check your connection.");throw e});
+}
+async function loadTiles(keys){
+  const T=TILES;if(S.allLoaded||!T.idx)return;
+  const have=new Set(T.idx.tiles.map(t=>t[0]));
+  const need=[...new Set(keys)].filter(k=>have.has(k)&&!T.loaded.has(k)&&!T.loading.has(k));
+  if(!need.length)return Promise.all(keys.map(k=>T.loading.get(k)).filter(Boolean));
+  const jobs=[];
+  for(let i=0;i<need.length;i+=40){const part=need.slice(i,i+40);
+    const job=fetch(`/api/wineries/tiles?v=${T.idx.v}&k=${part.join(",")}`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+      for(const k of part){addWineries(d.tiles[k]||[]);T.loaded.add(k)}
+    }).finally(()=>part.forEach(k=>T.loading.delete(k)));
+    part.forEach(k=>T.loading.set(k,job));jobs.push(job)}
+  try{await Promise.all(jobs)}catch(e){return ensureAll()}
+  if(T.loaded.size>=T.idx.tiles.length)S.allLoaded=true;
+  afterLoad();
+}
+function keysIn(b){const d=TILES.idx.deg,out=[];
+  const s=Math.floor(b.getSouth()/d)*d,n=Math.floor(b.getNorth()/d)*d,w=Math.floor(Math.max(-180,b.getWest())/d)*d,e=Math.floor(Math.min(180,b.getEast())/d)*d;
+  for(let la=s;la<=n;la+=d)for(let lo=w;lo<=e;lo+=d)out.push(la+"_"+lo);return out}
+function tileOf(lat,lng){const d=TILES.idx?TILES.idx.deg:2;return Math.floor(lat/d)*d+"_"+Math.floor(lng/d)*d}
+function loadView(){if(S.allLoaded||!TILES.idx)return;
+  if(nActive())return ensureAll();
+  if(map.getZoom()<TILE_MINZ)return;
+  loadTiles(keysIn(map.getBounds().pad(.25)))}
+function loadAround(loc,km=200){if(S.allLoaded||!TILES.idx)return Promise.resolve();
+  const dLat=km/111,dLng=km/(111*Math.max(.2,Math.cos(loc[0]*Math.PI/180)));
+  return loadTiles(keysIn(L.latLngBounds([loc[0]-dLat,loc[1]-dLng],[loc[0]+dLat,loc[1]+dLng])))}
+window.loadAround=loadAround;window.ensureAll=ensureAll;window.__wn={S,TILES,map}; // for debugging in the browser console
+// features that search every winery wait for the full list (downloaded once, only when needed)
+const needAll=fn=>function(...a){if(S.allLoaded)return fn.apply(this,a);return ensureAll().then(()=>fn.apply(this,a),()=>{})};
+openFilters=needAll(openFilters);renderEvents=needAll(renderEvents);ask=needAll(ask);
+{const ow=openWinery;openWinery=function(id,fly){if(!find(id)&&!S.allLoaded)return ensureAll().then(()=>ow(id,fly),()=>{});return ow(id,fly)}}
+{const oc=openChat;openChat=function(...a){oc.apply(this,a);ensureAll().catch(()=>{})}}
+if(new URLSearchParams(location.search).get("w"))ensureAll().catch(()=>{}); // shared winery link: load everything at once
+fetch("/api/wineries/index",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  if(!d||!Array.isArray(d.tiles))throw new Error("bad index");TILES.idx=d;drawMarkers();loadView();
+}).catch(e=>{console.warn("area loading off:",e);ensureAll().catch(()=>{})}); // no area service (e.g. the Claude prototype page): load the whole file as before
 
 /* ---------- sign-in ---------- */
 let entered=false;try{entered=sessionStorage.getItem("winear-in")==="1"}catch{}
@@ -1513,6 +1575,7 @@ async function loadRole(u){
   rerender();
 }
 function openAdmin(){
+  if(!S.allLoaded)return ensureAll().then(openAdmin,()=>{});
   if(!isAdminUser(S.fbUser))return toast("Administrators only.");
   $("#adminPage").hidden=false;$("#admClose").focus();renderAdminPage();
   if(location.hash!=="#admin")history.replaceState(null,"","#admin");
@@ -1540,6 +1603,7 @@ async function toggleSaved(field,key){
 const ac=$("#acctDlg");
 const AC_FIELDS={acName:"name",acFirst:"firstName",acLast:"lastName",acOrg:"organization",acPhone:"phone",acPlace:"place",acAbout:"about"};
 function openAccount(){
+  if(!S.allLoaded)return ensureAll().then(openAccount,()=>{});
   const u=S.fbUser;if(!u)return;const p=S.profile||{};
   const parts=String(u.displayName||"").trim().split(/\s+/);
   $("#acImg").src=/^https:\/\//.test(u.photoURL||"")?u.photoURL:"/icons/favicon.svg";
@@ -1665,6 +1729,7 @@ const wdKind=()=>wd.querySelector("input[name=wdKind]:checked").value;
 function wdSync(){const ex=wdKind()==="existing";$("#wdExisting").hidden=!ex;$("#wdNew").hidden=ex}
 wd.querySelectorAll("input[name=wdKind]").forEach(r=>r.onchange=()=>{wdSync();(wdKind()==="existing"?$("#wdPick"):$("#wdName")).focus()});
 function openWineryDlg(){
+  if(!S.allLoaded)return ensureAll().then(openWineryDlg,()=>{});
   if(!S.fbUser)return;const r=S.fbReq;
   $("#wdList").innerHTML=all().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(w=>`<option value="${esc(w.name)}">${esc(w.region)} · ${esc(w.country)}</option>`).join("");
   const k=r&&r.status==="new"?r.kind:"existing";
@@ -1758,6 +1823,7 @@ const ed=document.createElement("div");ed.className="dlg";ed.id="edDlg";ed.hidde
 ed.setAttribute("role","dialog");ed.setAttribute("aria-modal","true");ed.setAttribute("aria-labelledby","edTitle");document.body.appendChild(ed);
 let E=null;
 async function openEditor(id){
+  if(!S.allLoaded)await ensureAll().catch(()=>{});
   if(!canEdit(id))return toast("Only the winery's owner can edit this page.");
   let d=null,exists=false;
   try{const s=await S.fs.collection("wineries").doc(id).get();if(s.exists){d=s.data();exists=true}}catch(e){console.warn(e)}
@@ -2405,6 +2471,7 @@ let GP=null,GP_MAP=null;
 const gp=document.createElement("section");gp.className="gp";gp.id="goldPage";gp.hidden=true;gp.setAttribute("aria-label","Winery page");document.body.appendChild(gp);
 const qsW=()=>new URLSearchParams(location.search).get("w");
 function openGoldPage(id,push){
+  if(!find(id)&&!S.allLoaded)return ensureAll().then(()=>openGoldPage(id,push),()=>{});
   const w=find(id);if(!w)return toast("This winery isn't on the map right now.");
   const preview=!isGold(id);if(preview&&!canEdit(id)){openWinery(id,true);return}
   if(E){closeEditor();if(E)return}
@@ -2424,7 +2491,7 @@ function gpRefresh(){
   if(gpPending&&S.catalog.length&&S.goldLoaded&&find(gpPending)){const id=gpPending;gpPending=null;
     if(isGold(id)||canEdit(id)){openGoldPage(id,false);if(gpNews)setTimeout(()=>{const n=$("#nw-"+CSS.escape(gpNews));if(n){n.scrollIntoView({block:"center"});n.classList.add("hl")}},400)}
     else{history.replaceState(null,"",location.pathname);openWinery(id,true)}}
-  else if(gpPending&&S.catalog.length&&S.goldLoaded&&!find(gpPending)){gpPending=null;history.replaceState(null,"",location.pathname)}
+  else if(gpPending&&S.allLoaded&&S.goldLoaded&&!find(gpPending)){gpPending=null;history.replaceState(null,"",location.pathname)}
   if(GP&&!gp.querySelector("iframe"))gpRender(); // don't stop a playing video
 }
 window.gpRefresh=gpRefresh;

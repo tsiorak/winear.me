@@ -137,8 +137,35 @@ function serveTiles(req, res, keys) {
   res.writeHead(200, headers); res.end(zlib.gunzipSync(gz));
 }
 
-/* ---------- wine catalog for the AI ---------- */
-let catalog = { mtime: 0, text: "", ids: new Set() };
+/* ---------- wine catalog for the AI ----------
+   The main list (hand-made entries, ~2,000) goes into every prompt and is cached by the API.
+   Bulk-imported wineries (src "winerymap": 4,700 in the USA) would make the prompt too big, so only the
+   ones that match the conversation (state, wine region, winery name, grape) are added per question. */
+let catalog = { mtime: 0, text: "", ids: new Set(), extra: [] };
+const US_WORDS = /\b(usa|u\.s\.a?|united states|america|american|us wines?|us wineries)\b/;
+// Well-known wine areas and the smaller US wine regions (AVAs) inside them
+const US_GROUPS = {
+  "napa": ["napa valley", "oakville", "rutherford", "st. helena", "st helena", "calistoga", "stags leap district", "yountville", "oak knoll district of napa valley", "howell mountain", "spring mountain district", "mt. veeder", "atlas peak", "diamond mountain district", "coombsville", "chiles valley", "los carneros"],
+  "sonoma": ["sonoma valley", "sonoma coast", "west sonoma coast", "sonoma mountain", "russian river valley", "green valley of russian river valley", "dry creek valley", "alexander valley", "chalk hill", "knights valley", "bennett valley", "fort ross-seaview", "petaluma gap", "rockpile", "fountaingrove district", "moon mountain district sonoma county", "los carneros", "pine mountain-cloverdale peak"],
+  "willamette": ["willamette valley", "dundee hills", "yamhill-carlton", "eola-amity hills", "chehalem mountains", "ribbon ridge", "mcminnville", "van duzer corridor", "tualatin hills", "laurelwood district", "lower long tom", "mt. pisgah polk county ore"],
+  "paso robles": ["paso robles", "adelaida district", "creston district", "el pomar district", "paso robles estrella district", "paso robles geneseo district", "paso robles highlands district", "paso robles willow creek district", "san miguel district", "santa margarita ranch", "templeton gap district", "san juan creek", "york mountain"],
+  "santa barbara": ["santa ynez valley", "sta. rita hills", "ballard canyon", "los olivos district", "happy canyon of santa barbara", "santa maria valley", "alisos canyon"],
+  "finger lakes": ["finger lakes", "seneca lake", "cayuga lake"],
+  "long island": ["long island", "north fork of long island", "the hamptons"],
+  "columbia valley": ["columbia valley", "yakima valley", "red mountain", "horse heaven hills", "rattlesnake hills", "wahluke slope", "walla walla valley", "ancient lakes of columbia valley", "naches heights", "candy mountain", "goose gap", "royal slope", "white bluffs", "rocky reach", "snipes mountain", "lake chelan"],
+  "lodi": ["lodi", "mokelumne river", "clements hills", "alta mesa", "cosumnes river", "jahant", "sloughhouse"],
+  "sierra foothills": ["sierra foothills", "el dorado", "fair play", "california shenandoah valley", "fiddletown", "north yuba"],
+  "central coast": ["central coast", "monterey", "santa lucia highlands", "arroyo seco", "carmel valley", "edna valley", "arroyo grande valley", "san luis obispo", "santa cruz mountains", "paso robles", "santa ynez valley", "santa maria valley"],
+  "texas hill country": ["texas hill country", "fredericksburg in the texas hill country"],
+  "mendocino": ["mendocino", "anderson valley", "mendocino ridge", "redwood valley", "potter valley", "yorkville highlands", "mcdowell valley", "cole ranch", "eagle peak mendocino county"]
+};
+const GENERIC_NAMES = new Set(["american", "best", "the", "grand", "great", "old", "new", "north", "south", "east", "west", "red", "white", "wine", "vino", "local", "valley", "hill", "hills", "river", "lake", "mountain", "family", "estate", "home", "good", "fine", "classic", "premier", "first", "golden", "royal", "urban", "city", "country", "santorini", "napa", "sonoma"]);
+function catLine(w, today) {
+  const wines = (w.wines || []).map(x => `${x.name} (${x.type}${x.price !== "" && x.price != null ? ", " + x.price + " " + (x.cur || "EUR") : ""})`).join("; ");
+  const ev = (w.events || []).filter(e => String(e.end || e.start || "") >= today).map(e => `${e.title} ${String(e.start || "").slice(0, 10)}`).join("; ");
+  const story = String(w.story || "").split(/(?<=\.)\s/).slice(0, w.src ? 2 : 1).join(" ").slice(0, 220);
+  return `${w.id} | ${w.name} | ${w.region}, ${w.country} | style ${w.style}${w.real ? "" : " | SAMPLE (fictional)"} | ${story} | wines: ${wines || "-"}${ev ? " | events: " + ev : ""}`;
+}
 function getCatalog() {
   const file = path.join(ROOT, "wineries.json");
   try {
@@ -146,21 +173,55 @@ function getCatalog() {
     if (mt === catalog.mtime) return catalog;
     const list = JSON.parse(fs.readFileSync(file, "utf8"));
     const today = new Date().toISOString().slice(0, 10);
-    const lines = list.map(w => {
-      const wines = (w.wines || []).map(x => `${x.name} (${x.type}${x.price !== "" && x.price != null ? ", " + x.price + " " + (x.cur || "EUR") : ""})`).join("; ");
-      const ev = (w.events || []).filter(e => String(e.end || e.start || "") >= today).map(e => `${e.title} ${String(e.start || "").slice(0, 10)}`).join("; ");
-      const story = String(w.story || "").split(/(?<=\.)\s/)[0].slice(0, 220);
-      return `${w.id} | ${w.name} | ${w.region}, ${w.country} | style ${w.style}${w.real ? "" : " | SAMPLE (fictional)"} | ${story} | wines: ${wines || "-"}${ev ? " | events: " + ev : ""}`;
-    });
-    catalog = { mtime: mt, text: lines.join("\n"), ids: new Set(list.map(w => w.id)) };
+    const main = list.filter(w => !w.src), extra = list.filter(w => w.src);
+    const low = s => String(s || "").toLowerCase();
+    const places = new Map(); // region / state name -> wineries
+    for (const w of extra) {
+      w._name = low(w.name).replace(/\b(winery|wineries|vineyards?|wines?|cellars?|estate|the)\b/g, " ").replace(/\s+/g, " ").trim();
+      w._text = low(w.story);
+      for (const part of String(w.region || "").split(",").map(x => low(x).trim()).filter(x => x.length > 3)) {
+        if (!places.has(part)) places.set(part, []);
+        places.get(part).push(w);
+      }
+    }
+    catalog = { mtime: mt, text: main.map(w => catLine(w, today)).join("\n"), ids: new Set(list.map(w => w.id)), extra, places, today };
   } catch (e) { console.error("catalog load failed", e.message); }
   return catalog;
 }
+// Bulk-imported wineries that fit the recent conversation (max 150, ≈7,000 tokens)
+function extraFor(cat, messages) {
+  if (!cat.extra || !cat.extra.length) return [];
+  const text = " " + messages.slice(-4).map(m => String(m.content || "")).join(" ").toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, " ") + " ";
+  const score = new Map(), add = (w, n) => score.set(w, (score.get(w) || 0) + n);
+  let placeHit = false;
+  const asked = new Set();
+  for (const place of cat.places.keys()) if (text.includes(" " + place + " ")) asked.add(place);
+  for (const [k, list] of Object.entries(US_GROUPS)) if (text.includes(" " + k + " ")) list.forEach(x => asked.add(x));
+  for (const place of asked) { const ws = cat.places.get(place); if (ws) { placeHit = true; for (const w of ws) add(w, 3); } }
+  for (const w of cat.extra) { // a winery named in the question: its full name, or a distinctive part of 2+ words
+    const full = String(w.name).toLowerCase();
+    if (full.length > 5 && text.includes(" " + full + " ")) add(w, 10);
+    else if (w._name.includes(" ") && w._name.length > 6 && !GENERIC_NAMES.has(w._name) && text.includes(" " + w._name + " ")) add(w, 10);
+    else if (!w._name.includes(" ") && w._name.length > 7 && !GENERIC_NAMES.has(w._name) && text.includes(" " + w._name + " ")) add(w, 6);
+  }
+  if (placeHit) { // within the places asked about, prefer wineries whose grapes were mentioned
+    const words = new Set(text.split(" ").filter(x => x.length > 4));
+    for (const w of score.keys()) for (const g of w._text.split(/[^a-zà-ÿ]+/)) if (g.length > 4 && words.has(g)) { add(w, 1); }
+  }
+  let out = [...score.entries()].sort((a, b) => b[1] - a[1] || b[0]._text.length - a[0]._text.length).map(([w]) => w);
+  if (!out.length && US_WORDS.test(text)) { // general question about US wine: a few per state, those with known grapes first
+    const by = new Map();
+    for (const w of cat.extra) { const st = String(w.region).split(",").pop().trim(); if (!by.has(st)) by.set(st, []); by.get(st).push(w); }
+    for (const ws of by.values()) out.push(...ws.sort((a, b) => b._text.length - a._text.length).slice(0, 5));
+  }
+  return out.slice(0, 150);
+}
 
-const PERSONA = `You are Dionysus, the Greek god of wine, acting as the friendly guide of Winear.me, a map of wineries (mostly Greek, some elsewhere in Europe) with their wines, shop prices and events.
+const PERSONA = `You are Dionysus, the Greek god of wine, acting as the friendly guide of Winear.me, a map of wineries in Greece, the rest of Europe and the USA (about 4,700 US wineries) with their wines, shop prices and events.
 Voice: warm, witty, a little theatrical but brief. Plain everyday English (or the visitor's language if they write in another one, e.g. Greek). At most about 110 words. Use **bold** sparingly, no headings, no emoji.
 Help with: choosing wines and wineries, food pairing, grapes and regions, planning visits, explaining the site (map, Filters button, winery cards with Story/Wines/Events, events calendar, "Save to my plans", "I'm a winery" form).
 Rules:
+- US wineries are not all in the CATALOG: only those matching the conversation are listed under "US WINERIES FOR THIS QUESTION". If none fit, ask which state or wine region (e.g. Napa Valley, Willamette Valley, Finger Lakes) they have in mind. Most US entries have no wine list yet: don't invent wines for them.
 - Recommend only wineries and wines from the CATALOG below and never invent prices, wines, events or facts about them. Wineries marked SAMPLE are fictional examples: say so if you mention one. General wine knowledge is fine.
 - If you recommend or mention wineries from the catalog, end your answer with one line exactly like: SHOW: id1, id2 (up to 6 ids from the catalog, best first).
 - If the visitor gives an opinion about the site, reports a problem, suggests a feature, or suggests a winery to add, thank them and end your answer with one line: FEEDBACK: <their point in one short sentence>.
@@ -170,6 +231,9 @@ Rules:
 async function chat(messages) {
   const cat = getCatalog();
   const today = new Date().toDateString();
+  const extra = extraFor(cat, messages);
+  const extraText = extra.length ? "US WINERIES FOR THIS QUESTION (same format):\n" + extra.map(w => catLine(w, cat.today)).join("\n")
+    : "US WINERIES FOR THIS QUESTION: none matched; ask for a state or wine region if the visitor wants US wineries.";
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": API_KEY, "anthropic-version": "2023-06-01" },
@@ -178,6 +242,7 @@ async function chat(messages) {
       system: [
         { type: "text", text: PERSONA },
         { type: "text", text: "CATALOG (id | name | place | style | about | wines | upcoming events):\n" + cat.text, cache_control: { type: "ephemeral" } },
+        { type: "text", text: extraText },
         { type: "text", text: "Today is " + today + "." }
       ],
       messages

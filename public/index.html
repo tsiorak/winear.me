@@ -984,7 +984,7 @@ Promise.all(["pdo.json?v=20261125a","areas-europe.json?v=20261125a"].map(u=>fetc
 }).catch(()=>{});
 
 /* ---------- legend ---------- */
-$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p>Bottle colour = the wine each estate is best known for. Wineries outside Europe are fictional samples.</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
+$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -1064,7 +1064,7 @@ function renderWinery(){
     const en=String(w.story||"").trim(),el=String(w.story_el||"").trim(),both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
     const txt=lang==="el"?w.story_el:w.story;
     const gfull=w.gold?`<button type="button" class="gfull" data-gpage="${esc(w.id)}"><span aria-hidden="true" style="font-size:22px">✦</span><span><b>Open the full winery page</b><small>Photos, videos, offers and news</small></span><span class="ar" aria-hidden="true">→</span></button>`:"";
-    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
+    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>). Is this your winery? Sign in and tap Account → I’m a winery to add your story, wines and events.</p>':w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
   }
   if(S.tab==="wines")body=(w.wines||[]).length?(w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
     return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b><span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
@@ -1259,7 +1259,10 @@ function updateBadge(){const n=Object.values(S.requests).filter(r=>r.status==="p
 const q=$("#q"),res=$("#results");
 q.addEventListener("focus",()=>{if(!S.allLoaded)ensureAll().catch(()=>{})}); // search covers every winery: fetch them when the box is used
 q.addEventListener("input",()=>{const t=q.value.trim().toLowerCase();if(!t){res.style.display="none";return}
-  const hits=all().filter(w=>[w.name,w.region,w.country].join(" ").toLowerCase().includes(t)).slice(0,7);
+  // best matches first: exact name, name starts with it, a word in the name starts with it, name contains it, then place
+  const fold=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),ft=fold(t);
+  const rank=w=>{const n=fold(w.name);if(n===ft)return 0;if(n.startsWith(ft))return 1;if((" "+n).includes(" "+ft))return 2;if(n.includes(ft))return 3;return fold(w.region+" "+w.country).includes(ft)?4:9};
+  const hits=all().map(w=>[rank(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].name.length-b[1].name.length).slice(0,8).map(x=>x[1]);
   res.innerHTML=hits.map(w=>`<button data-open="${esc(w.id)}">${esc(w.name)}<small>${esc(w.region)}, ${esc(w.country)}</small></button>`).join("")||'<div class="empty" style="padding:14px">No matches</div>';res.style.display="block"});
 res.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;res.style.display="none";q.value="";openWinery(b.dataset.open,true)});
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){res.querySelector("button")?.click()}});
@@ -1550,7 +1553,7 @@ window.dzLocate=dzLocate;window.openChat=openChat;
 /* Wineries load by area: first a tiny summary (how many wineries per map square, for the circles),
    then the real wineries of the squares the visitor looks at: 200 km around them once Dionysus knows where they are,
    more when they scroll or zoom. Chat, filters, calendar, shared links, account and admin load everything first. */
-const WFILE="wineries.json?v=202611261518";
+const WFILE="wineries.json?v=202611301300";
 function addWineries(list){let n=0;for(const w of list)if(!TILES.cat.has(w.id)){TILES.cat.add(w.id);S.catalog.push(w);n++}return n}
 function afterLoad(){drawMarkers();window.gpRefresh?.();if(!$("#fsheet").hidden)renderFilters();if(q.value.trim())q.dispatchEvent(new Event("input"))}
 function ensureAll(){

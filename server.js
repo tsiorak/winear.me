@@ -457,7 +457,8 @@ async function api(req, res, p) {
   if (p === "/api/live" && req.method === "GET") return serveLive(req, res);
   if (p === "/api/live/refresh" && req.method === "POST") {
     if (limited(req, "lref", 20, 10 * 60 * 1000)) return sendJson(res, 429, { error: "Too many requests" });
-    if (/[?&](gold|news)=1/.test(req.url)) live.goldAt = 0; // Gold or news changed: re-read them on the next tick
+    if (/[?&](gold|news|tours)=1/.test(req.url)) live.goldAt = 0; // Gold, news or tours changed: re-read them on the next tick
+    if (/[?&]tours=1/.test(req.url)) { await liveRun(liveGold); return sendJson(res, 200, { ok: live.ok, builtAt: live.builtAt }); } // seats booked: show it now
     if (Date.now() - live.incAt > 10e3) await liveRun(liveInc);
     else live.incAt = 0; // just checked: look again on the next 30-second tick
     return sendJson(res, 200, { ok: live.ok, builtAt: live.builtAt });
@@ -471,14 +472,15 @@ async function api(req, res, p) {
    for 60 s by browsers and the CDN). Firestore cost then no longer grows with visitors:
    - full re-read of both collections every 6 h (and at start-up),
    - every 2 min only wineries whose updatedAt changed (1 read when nothing changed),
-   - Gold list (small) and the last 30 days of news every 10 min,
+   - Gold list (small), the last 30 days of news and the public wine tours every 10 min,
    - POST /api/live/refresh after an owner saves, so edits show within about a minute.
    Both collections are public-read in firestore.rules, so no credentials are needed.
    Private fields (team e-mails) are left out. Timestamps travel as {"$ts": ms}. */
 const LIVE_FULL_MS = 6 * 3600e3, LIVE_INC_MS = 2 * 60e3, LIVE_GOLD_MS = 10 * 60e3;
 const LIVE_DROP = new Set(["team"]);
 const NEWS_DROP = new Set(["uid"]);
-const live = { w: new Map(), g: new Map(), news: [], maxRaw: "", fullAt: 0, incAt: 0, goldAt: 0, raw: null, gz: null, etag: "", builtAt: 0, ok: false, busy: null };
+const TOUR_DROP = new Set(["by"]);
+const live = { w: new Map(), g: new Map(), news: [], tours: [], maxRaw: "", fullAt: 0, incAt: 0, goldAt: 0, raw: null, gz: null, etag: "", builtAt: 0, ok: false, busy: null };
 function fsValT(v) {
   if (!v) return null;
   if ("timestampValue" in v) return { $ts: Date.parse(v.timestampValue) };
@@ -511,6 +513,8 @@ function liveBuild() {
   for (const [id, d] of live.w) out.wineries[id] = docData(d, LIVE_DROP);
   for (const [id, d] of live.g) out.gold[id] = docData(d);
   out.news = live.news.map(d => ({ id: docId(d), ...docData(d, NEWS_DROP) }));
+  const since = Date.now() - 2 * 864e5; // wine tours: open or cancelled, not over more than 2 days ago
+  out.tours = live.tours.map(d => ({ id: docId(d), ...docData(d, TOUR_DROP) })).filter(t => !(Date.parse(t.end || t.start) < since));
   live.raw = Buffer.from(JSON.stringify(out));
   live.gz = zlib.gzipSync(live.raw);
   live.etag = '"' + crypto.createHash("sha1").update(live.raw).digest("base64url").slice(0, 20) + '"';
@@ -529,9 +533,21 @@ async function fsNews() {
   if (!r.ok) throw new Error("firestore news " + r.status);
   return (await r.json()).filter(x => x.document).map(x => x.document);
 }
+// wine tours the public may see (status open or cancelled; drafts stay private), refreshed with the Gold list
+async function fsTours() {
+  const r = await fetch(`${FS_BASE()}:runQuery`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "tours" }],
+      where: { fieldFilter: { field: { fieldPath: "status" }, op: "IN", value: { arrayValue: { values: [{ stringValue: "open" }, { stringValue: "cancelled" }] } } } },
+      limit: 200 } })
+  });
+  if (!r.ok) throw new Error("firestore tours " + r.status);
+  return (await r.json()).filter(x => x.document).map(x => x.document);
+}
 async function liveFull() {
-  const [w, g, n] = await Promise.all([fsList("wineries"), fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news))]);
-  live.w = w; live.g = g; live.news = n; live.maxRaw = "";
+  const [w, g, n, t] = await Promise.all([fsList("wineries"), fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news)), fsTours().catch(e => (console.error("tours:", e.message), live.tours))]);
+  live.w = w; live.g = g; live.news = n; live.tours = t; live.maxRaw = "";
   for (const d of w.values()) noteMax(d);
   live.fullAt = live.incAt = live.goldAt = Date.now();
   liveBuild();
@@ -555,11 +571,11 @@ async function liveInc() {
 }
 async function liveGold() {
   live.goldAt = Date.now();
-  const [g, n] = await Promise.all([fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news))]);
-  const sig = (gm, nl) => JSON.stringify([[...gm.values()].map(d => [d.name, d.updateTime]), nl.map(d => [d.name, d.updateTime])]);
-  const before = sig(live.g, live.news);
-  live.g = g; live.news = n;
-  if (sig(g, n) !== before) liveBuild();
+  const [g, n, t] = await Promise.all([fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news)), fsTours().catch(e => (console.error("tours:", e.message), live.tours))]);
+  const sig = (gm, nl, tl) => JSON.stringify([[...gm.values()].map(d => [d.name, d.updateTime]), nl.map(d => [d.name, d.updateTime]), tl.map(d => [d.name, d.updateTime])]);
+  const before = sig(live.g, live.news, live.tours);
+  live.g = g; live.news = n; live.tours = t;
+  if (sig(g, n, t) !== before) liveBuild();
 }
 function liveRun(fn) {
   if (live.busy) return live.busy;

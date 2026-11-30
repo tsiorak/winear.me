@@ -194,6 +194,63 @@ service cloud.firestore {
       allow delete: if canManage(resource.data.wineryId);
     }
 
+    // Wine tours announced by the administrator (30 Nov 2026).
+    // status: "draft" (admin only) | "open" | "cancelled". booked = seats taken.
+    // A signed-in person may change only "booked", and only by exactly the seats of their own
+    // tourBookings document written in the same transaction (see tourBookings below).
+    function tbSeats(d) { return d.status == 'booked' ? d.seats : 0; }
+    function tbPath(tid) { return /databases/$(database)/documents/tourBookings/$(tid + '_' + request.auth.uid); }
+    function seatsBefore(tid) { return exists(tbPath(tid)) ? tbSeats(get(tbPath(tid)).data) : 0; }
+    function seatsAfter(tid) { return existsAfter(tbPath(tid)) ? tbSeats(getAfter(tbPath(tid)).data) : 0; }
+    match /tours/{tid} {
+      allow read: if isAdmin() || resource.data.status in ['open', 'cancelled'];
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['booked'])
+            && request.resource.data.booked is int && request.resource.data.booked >= 0
+            && request.resource.data.booked == resource.data.booked + seatsAfter(tid) - seatsBefore(tid)
+            && (seatsAfter(tid) <= seatsBefore(tid)
+                || (resource.data.status == 'open' && request.resource.data.booked <= resource.data.seats)));
+    }
+
+    // Seats on a tour: one document per person and tour, id "<tourId>_<uid>".
+    // Written together with tours/{tourId}.booked in one transaction.
+    function tourOf(d) { return /databases/$(database)/documents/tours/$(d.tourId); }
+    function tbOk(d) {
+      return d.keys().hasOnly(['tourId', 'tourTitle', 'tourStart', 'uid', 'email', 'name', 'phone',
+          'seats', 'message', 'status', 'createdAt', 'updatedAt'])
+        && d.seats is int && d.seats >= 1 && d.seats <= 10
+        && d.status in ['booked', 'cancelled']
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && optStr(d, 'phone', 40) && optStr(d, 'message', 1000)
+        && optStr(d, 'tourTitle', 150) && optStr(d, 'tourStart', 20);
+    }
+    function tourCountOk(before, after) {
+      return getAfter(tourOf(request.resource.data)).data.booked
+          == get(tourOf(request.resource.data)).data.booked + after - before;
+    }
+    match /tourBookings/{bid} {
+      allow get: if signedIn() && (isAdmin() || bid.matches('^[A-Za-z0-9-]+_' + request.auth.uid + '$'));
+      allow list: if signedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && bid == request.resource.data.tourId + '_' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'booked'
+        && tbOk(request.resource.data)
+        && get(tourOf(request.resource.data)).data.status == 'open'
+        && tourCountOk(0, request.resource.data.seats);
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats', 'name', 'phone', 'message', 'status', 'updatedAt'])
+            && tbOk(request.resource.data)
+            && (tbSeats(request.resource.data) <= tbSeats(resource.data)
+                || get(tourOf(request.resource.data)).data.status == 'open')
+            && tourCountOk(tbSeats(resource.data), tbSeats(request.resource.data)));
+      allow delete: if isAdmin();
+    }
+
     // Visit requests and event sign-ups
     function bookingOk(d) {
       return d.keys().hasOnly(['wineryId', 'wineryName', 'kind', 'eventId', 'eventTitle', 'date', 'time',

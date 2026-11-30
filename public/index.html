@@ -607,6 +607,74 @@ path.leaflet-interactive:focus{outline:none}
 .va b{display:block}.va small{display:block;color:var(--mute);font-size:13px}
 .va input[type=search]{width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:inherit;background:var(--card);color:var(--ink)}
 .vag{color:#9a7422;font-weight:700}
+/* ---------- wine tours (30 Nov 2026) ---------- */
+.tcard{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.tcard.off{opacity:.7}
+.tcard h3{font:700 18px "DM Sans",sans-serif;margin:2px 0 4px}
+.tcard .when{color:var(--wine);font-weight:600;font-size:14px}
+.tcard p{font-size:15px;margin:6px 0 8px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tchips span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;background:var(--soft)}
+.tchips .full{background:#c62e4a;color:#fff;border-color:#c62e4a}
+.tchips .mine{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.tstops{font-size:13px;color:var(--mute);margin:0 0 10px}
+.titin{list-style:none;margin:8px 0 16px;padding:0;position:relative}
+.titin li{position:relative;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:0 0 14px}
+.titin li::before{content:"";position:absolute;left:16px;top:30px;bottom:-2px;border-left:2px dashed var(--line)}
+.titin li:last-child::before{display:none}
+.titin .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:#2F4F6B;border:2px solid #fff;box-shadow:0 2px 6px #0003;z-index:1}
+.titin .n.winery{background:#B3141F;border-color:#E0BC62}.titin .n.meet{background:#C9A34E;color:#2a1a00}
+.titin button.go{all:unset;cursor:pointer;display:block}
+.titin button.go:focus-visible{outline:3px solid var(--gold)}
+.titin b{display:block}.titin small{display:block;color:var(--mute);font-size:13px}
+.titin .tm{color:var(--wine);font-weight:600;font-size:13px}
+.titin .wl{font-size:13px;color:var(--wine);text-decoration:underline;background:none;border:0;padding:0;margin-top:2px}
+.tbox{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.tbox b{display:block;margin-bottom:2px}
+.tpin{position:relative;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#2F4F6B;border:2px solid #fff;box-shadow:0 4px 10px #0005;display:grid;place-items:center}
+.tpin b{transform:rotate(45deg);color:#fff;font:700 14px "DM Sans",sans-serif}
+.tpin i{position:absolute;right:-14px;top:-12px;transform:rotate(45deg);font-style:normal;font-size:15px;background:var(--card);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;box-shadow:0 2px 6px #0004}
+.tpin.winery{background:#B3141F;border-color:#E0BC62}.tpin.meet{background:#C9A34E}.tpin.meet b{color:#2a1a00}
+.tpin.hl{animation:tpin 1s ease 2}
+@keyframes tpin{50%{transform:rotate(-45deg) scale(1.3)}}
+body.touring .leaflet-marker-pane .bottle,body.touring .leaflet-marker-pane .cluster{opacity:.35}
+body.touring .join{display:none}
+.tbar{position:fixed;z-index:990;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:var(--wine-d);color:#fff;border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 8px 22px #0005;max-width:calc(100vw - 24px)}
+.tbar[hidden]{display:none}
+.tbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.tbar button{flex:none;min-height:36px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;padding:0 12px;font-weight:500}
+.tbar button:hover{background:#ffffff33}
+@media(min-width:701px){.panel.open~.tbar{left:calc((100vw - min(430px,100vw - 24px) - 24px)/2)}}
+@media(max-width:700px){.tbar{left:12px;right:12px;transform:none;padding-left:12px}.tbar span{flex:1;font-size:14px}}
+/* tour editor (admin) */
+.dlg form.tedf{max-width:760px;width:100%;max-height:calc(100dvh - 32px);overflow:auto}
+.tedf .row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tedf .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+@media(max-width:560px){.tedf .row,.tedf .row3{grid-template-columns:1fr}}
+.tedf textarea{min-height:90px}
+.tedmap{height:260px;border-radius:14px;border:1px solid var(--line);margin:10px 0}
+.tstop{display:grid;grid-template-columns:30px 1fr auto;gap:6px 10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+.tstop.arm{border:2px solid var(--gold)}
+.tstop .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:#2F4F6B}
+.tstop .n.winery{background:#B3141F}.tstop .n.meet{background:#C9A34E;color:#2a1a00}
+.tstop .f{display:grid;grid-template-columns:175px 1fr 135px;gap:6px}
+.tstop .f2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px;align-items:center}
+@media(max-width:560px){.tstop .f{grid-template-columns:1fr 1fr}.tstop .f input[data-sf=name]{grid-column:1/3;grid-row:1}}
+.tstop input,.tstop select{min-height:40px!important;padding:6px 10px!important;font-size:15px!important;width:100%;border-radius:10px;border:1px solid var(--border);background:var(--bg)}
+.tstop .bx{display:flex;flex-direction:column;gap:4px}
+.tstop .bx button{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.tstop .ll{font-size:12.5px;color:var(--mute)}
+.tadd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(max-width:560px){.tadd{grid-template-columns:1fr}}
+.tadd>div{border:1px dashed var(--border);border-radius:14px;padding:10px}
+.tadd .ares{display:block;width:100%;text-align:left;margin-top:6px}
+.tadm .req .acts{margin-top:8px}
+.tpax{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.tpax th,.tpax td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tpax tr.cx td{color:var(--mute);text-decoration:line-through}
+.tpaxw{overflow:auto}
+.tpax a{color:var(--wine)}
+.tadm{margin-bottom:8px}
 </style>
 <script>
 // installed app / service worker
@@ -630,6 +698,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
   <div class="sp"></div>
   <button class="pill" id="fBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fsheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span class="lbl">Filters</span><span id="fBadge" class="badge" hidden></span></button>
   <button class="pill" id="evBtn" aria-label="Events calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Events</span></button>
+  <button class="pill" id="tourBtn" hidden aria-label="Wine tours"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10"/><path d="M4 12h16M4 17h16"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/></svg><span class="lbl">Tours</span><span id="tourBadge" class="badge" hidden></span></button>
   <button class="pill" id="newsBtn" hidden aria-label="Winery news"><span aria-hidden="true" style="font-size:17px">📣</span><span class="lbl">News</span><span id="newsBadge" class="badge" hidden></span></button>
   <button class="pill gpill" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span class="lbl">Sign in with Google</span></button>
   <button class="pill me" id="meBtn" hidden aria-label="Account menu" aria-haspopup="true"><img id="meImg" alt=""><span id="adminBadge" class="badge" hidden></span></button>
@@ -660,6 +729,8 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
     <ul class="slist" id="acEv"></ul>
     <h3>My bookings <span class="badge" id="acBkN">0</span></h3>
     <ul class="slist" id="acBk"></ul>
+    <h3>My wine tours <span class="badge" id="acTrN">0</span></h3>
+    <ul class="slist" id="acTr"></ul>
     <h3>My wine taste</h3>
     <div class="wbox"><p id="acTaste"></p><button type="button" class="btn" id="acTasteBtn">Answer Dionysus's questions</button></div>
     <div class="wbox"><p id="acWStat">Do you make wine? Ask the administrator to link your account to your winery.</p><button type="button" class="btn pri" id="acWinery">I’m a winery</button></div>
@@ -696,6 +767,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
 <div class="fsheet" id="fsheet" role="dialog" aria-label="Filter the map" hidden></div>
 
 <aside class="panel" id="panel" aria-live="polite"></aside>
+<div class="tbar" id="tbar" hidden role="region" aria-label="Tour on the map"><span id="tbarT"></span><button type="button" id="tbarD">Details</button><button type="button" id="tbarX" aria-label="Leave the tour view">✕ Exit</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <div class="gate" id="gate" hidden>
@@ -992,7 +1064,7 @@ function renderWinery(){
     const en=String(w.story||"").trim(),el=String(w.story_el||"").trim(),both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
     const txt=lang==="el"?w.story_el:w.story;
     const gfull=w.gold?`<button type="button" class="gfull" data-gpage="${esc(w.id)}"><span aria-hidden="true" style="font-size:22px">✦</span><span><b>Open the full winery page</b><small>Photos, videos, offers and news</small></span><span class="ar" aria-hidden="true">→</span></button>`:"";
-    body=`${gfull}${contactBlock(w)}${hoursBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
+    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
   }
   if(S.tab==="wines")body=(w.wines||[]).length?(w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
     return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b><span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
@@ -1180,7 +1252,7 @@ async function decide(id,st){
   }catch{toast("Could not update.")}
 }
 
-function rerender(){updateBadge();window.joinSync?.();window.newsCheck?.();window.gpRefresh?.();if(typeof newsBadge==="function"&&$("#newsBtn"))newsBadge();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea()}
+function rerender(){updateBadge();window.joinSync?.();window.newsCheck?.();window.gpRefresh?.();if(typeof newsBadge==="function"&&$("#newsBtn"))newsBadge();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea();window.toursRerender?.()}
 function updateBadge(){const n=Object.values(S.requests).filter(r=>r.status==="pending").length;const b=$("#adminBadge");b.hidden=!(S.owner&&n);b.textContent=n}
 
 /* ---------- search ---------- */
@@ -1611,7 +1683,7 @@ function openAccount(){
   for(const [id,f] of Object.entries(AC_FIELDS))$("#"+id).value=p[f]??"";
   if(!$("#acName").value)$("#acName").value=u.displayName||"";
   if(!p.firstName&&!p.lastName&&parts[0]){$("#acFirst").value=parts[0];$("#acLast").value=parts.slice(1).join(" ")}
-  renderSaved();renderWinerySection();renderMyBookings();loadMyBookings();renderTaste();ac.hidden=false;$("#acName").focus();
+  renderSaved();renderWinerySection();renderMyBookings();loadMyBookings();window.loadMyTours?.();renderTaste();ac.hidden=false;$("#acName").focus();
   if(S.fs)S.fs.collection("wineryRequests").doc(u.uid).get().then(d=>{S.fbReq=d.exists?d.data():null;renderWinerySection()}).catch(()=>{});
 }
 const closeAccount=()=>{ac.hidden=true};
@@ -1788,12 +1860,12 @@ async function liveFetch(){
   try{
     const r=await fetch("/api/live",{cache:"no-cache"});if(!r.ok)throw new Error("feed "+r.status);
     const j=reviveTs(await r.json());if(!j||!j.wineries)throw new Error("feed empty");
-    liveFetch.ok=1;if(Array.isArray(j.news))setNews(j.news);applyLive(j.wineries,j.gold||{});
+    liveFetch.ok=1;if(Array.isArray(j.news))setNews(j.news);window.setTours?.(j.tours||[]);applyLive(j.wineries,j.gold||{});
   }catch(e){
     console.warn("live feed",e.message||e);
     if(!liveFetch.ok&&!liveFetch.fellBack&&S.fs){liveFetch.fellBack=1;
       try{const[w,g]=await Promise.all([S.fs.collection("wineries").get(),S.fs.collection("gold").get()]);
-        const W={},G={};w.docs.forEach(d=>W[d.id]=d.data());g.docs.forEach(d=>G[d.id]=d.data());applyLive(W,G)}
+        const W={},G={};w.docs.forEach(d=>W[d.id]=d.data());g.docs.forEach(d=>G[d.id]=d.data());applyLive(W,G);window.toursFallback?.()}
       catch(err){console.warn("wineries",err.code||err);S.goldLoaded=true;gpRefresh()}}
   }
 }
@@ -2263,7 +2335,7 @@ async function renderAdminPage(){
       <div class="acts">${o.wineryId?`<button class="btn" data-edit="${esc(o.wineryId)}">✎ Edit page</button>`:""}<button class="btn" data-revoke="${esc(o.id)}">Remove access</button></div></div>`).join("")||'<p class="note">No winery owners yet.</p>'}
     <details class="adm-done"><summary>Handled requests (${done.length})</summary>${done.map(card).join("")||'<p class="note">None yet.</p>'}</details>
     <p class="note" style="margin-top:24px">Tip: as administrator you can also edit any winery: open it on the map and tap “✎ Edit page”.</p>`;
-  goldAdmin(body);tasteAdmin(body);
+  window.toursAdmin?.(body);goldAdmin(body);tasteAdmin(body);
 }
 $("#adminPage").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||!S.fs)return;const ts=firebase.firestore.FieldValue.serverTimestamp();
@@ -2818,6 +2890,469 @@ vaDlg.addEventListener("click",e=>{
 vaDlg.addEventListener("keydown",e=>{if(e.key==="Escape")closeViewAs()});
 vaBar.addEventListener("click",e=>{const b=e.target.closest("[data-va]");if(!b)return;if(b.dataset.va==="exit")setViewAs(null);else openViewAs()});
 
+/* =====================================================================
+   Wine tours (30 Nov 2026)
+   - The administrator announces tours (Administrator page → Wine tours):
+     date, price, seats, and the stops in order: wineries plus other places
+     (meeting point, museum, town, sight, lunch, nature, hotel).
+   - Visitors: "Tours" button → list → the tour on the map (route and
+     numbered stops; other wineries fade) → "Book a seat" (signed in).
+   - tours/{id}: public when status is "open" or "cancelled"; "draft" is
+     seen only by the admin. booked = seats taken, kept in step with
+     tourBookings in one transaction (checked by firestore.rules).
+   - tourBookings/{tourId}_{uid}: one per person and tour, 1–10 seats.
+   - Shared link: winear.me/?tour=<id>. The server feed /api/live carries
+     the public tours (re-read every 10 min, or soon after ?tours=1).
+   ===================================================================== */
+const TOUR_KINDS=[["meet","Meeting point","🚌"],["winery","Winery","🍷"],["museum","Museum","🏛️"],["city","Town / village","🏘️"],["sight","Sight / landmark","📍"],["food","Lunch / restaurant","🍽️"],["nature","Nature / viewpoint","⛰️"],["hotel","Hotel","🛏️"]];
+const TK=Object.fromEntries(TOUR_KINDS.map(k=>[k[0],k]));
+const TK_PL={winery:["winery","wineries"],museum:["museum","museums"],city:["town","towns"],sight:["sight","sights"],food:["lunch stop","lunch stops"],nature:["nature stop","nature stops"],hotel:["hotel","hotels"]};
+const TOUR_MAX_SEATS=10,TOUR_CURS=["EUR","USD","GBP","CHF"];
+S.tours={};S.tourFresh={};S.adminTours={};S.myTours=[];S.tourOn=null;S.tourView=null;
+let tourPending=new URLSearchParams(location.search).get("tour"),myToursFor=null;
+const findTour=id=>{const f=S.tourFresh[id];if(f&&Date.now()-f.at<15*60e3)return f.t;return S.tours[id]||S.adminTours[id]||null};
+const tourList=()=>{const ids=new Set([...Object.keys(S.tours),...Object.keys(S.tourFresh)]);return[...ids].map(findTour).filter(t=>t&&t.start&&t.status!=="draft").sort((a,b)=>String(a.start).localeCompare(String(b.start)))};
+const tourEnd=t=>new Date(t.end||t.start);
+const tourPast=t=>tourEnd(t)<new Date();
+const seatsLeft=t=>Math.max(0,(+t.seats||0)-(+t.booked||0));
+const myTour=id=>S.myTours.find(b=>b.tourId===id&&b.status==="booked");
+const tWhen=t=>{try{return when({start:t.start,end:t.end||t.start})}catch{return String(t.start||"")}};
+const okStop=s=>s&&typeof s.lat==="number"&&typeof s.lng==="number"&&isFinite(s.lat)&&isFinite(s.lng);
+const tPrice=t=>t.price===""||t.price==null?"":money(t.price,t.cur||"EUR");
+function tourStopsLine(t){const c={};for(const s of t.stops||[])if(s.k!=="meet")c[s.k]=(c[s.k]||0)+1;
+  return TOUR_KINDS.filter(k=>c[k[0]]).map(k=>`${k[2]} ${c[k[0]]} ${(TK_PL[k[0]]||[k[1],k[1]])[c[k[0]]>1?1:0]}`).join(" · ")}
+const tourDur=t=>{if(!t.end)return"";const h=(new Date(t.end)-new Date(t.start))/36e5;if(!(h>0))return"";return h<20?`${Math.round(h*2)/2} hours`.replace(".5"," ½").replace(/^1 hours/,"1 hour"):`${Math.round(h/24)+1} days`};
+
+/* data in: feed, fallback query, single fresh reads */
+function setTours(list){
+  const T={};for(const t of list||[])if(t&&t.id)T[t.id]=t;S.tours=T;toursChanged();
+}
+window.setTours=setTours;
+window.toursFallback=async()=>{if(!S.fs||window.toursFallback.done)return;window.toursFallback.done=1;
+  try{const s=await S.fs.collection("tours").where("status","in",["open","cancelled"]).get();setTours(s.docs.map(d=>({id:d.id,...d.data()})))}catch(e){console.warn("tours",e.code||e)}};
+async function freshTour(id){
+  if(!S.fs)return;try{const d=await S.fs.collection("tours").doc(id).get();if(d.exists){S.tourFresh[id]={at:Date.now(),t:{id,...d.data()}};toursChanged()}}catch(e){/* draft or not allowed: keep what we have */}
+}
+function toursChanged(){
+  tourBtnSync();
+  if(tourPending){const t=findTour(tourPending);if(t){const id=tourPending;tourPending=null;openTour(id)}}
+  if(S.tourOn)tourDraw();
+  if(S.view==="tours")renderTours();else if(S.view==="tour"&&S.tourView)renderTour(S.tourView,true);
+}
+const toursSeen=()=>{try{return JSON.parse(localStorage.getItem("winear.toursSeen")||"[]")}catch{return[]}};
+function tourBtnSync(){
+  const up=tourList().filter(t=>!tourPast(t)&&t.status==="open");
+  const b=$("#tourBtn");if(!b)return;b.hidden=!(up.length||tourList().some(t=>!tourPast(t))||isAdminUser(S.fbUser));
+  const seen=new Set(toursSeen()),n=up.filter(t=>!seen.has(t.id)).length;
+  $("#tourBadge").hidden=!n;$("#tourBadge").textContent=n;
+}
+window.toursRerender=()=>{
+  const uid=S.fbUser?S.fbUser.uid:null;
+  if(S.fs&&!liveFetch.ok&&liveFetch.fellBack===undefined)window.toursFallback(); // no server feed (yet): read the public tours once
+  if(uid!==myToursFor){myToursFor=uid;S.myTours=[];if(uid)loadMyTours()}
+  tourBtnSync();
+  if(S.view==="tours")renderTours();else if(S.view==="tour"&&S.tourView)renderTour(S.tourView,true);
+};
+async function loadMyTours(){
+  if(!S.fbUser||!S.fs)return renderMyToursAcct();
+  try{const s=await S.fs.collection("tourBookings").where("uid","==",S.fbUser.uid).get();
+    S.myTours=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.tourStart).localeCompare(String(a.tourStart)))}catch(e){console.warn("my tours",e.code||e);S.myTours=[]}
+  renderMyToursAcct();if(S.view==="tours")renderTours();else if(S.view==="tour"&&S.tourView)renderTour(S.tourView,true);
+}
+window.loadMyTours=loadMyTours;
+
+/* panel: list and one tour */
+$("#tourBtn").addEventListener("click",()=>{S.view==="tours"?closePanel():renderTours()});
+function tourChips(t){
+  const left=seatsLeft(t),mine=myTour(t.id),c=[];
+  if(mine)c.push(`<span class="mine">✓ You're booked · ${mine.seats} seat${mine.seats>1?"s":""}</span>`);
+  if(t.status==="cancelled")c.push('<span class="full">Cancelled</span>');
+  else if(tourPast(t))c.push("<span>Took place</span>");
+  else c.push(left?`<span>${left} seat${left>1?"s":""} left</span>`:'<span class="full">Fully booked</span>');
+  const p=tPrice(t);if(p)c.push(`<span>${esc(p)} per person</span>`);
+  const d=tourDur(t);if(d)c.push(`<span>${esc(d)}</span>`);
+  if(t.languages)c.push(`<span>🗣 ${esc(t.languages)}</span>`);
+  return`<div class="tchips">${c.join("")}</div>`;
+}
+const canBook=t=>t.status==="open"&&!tourPast(t)&&seatsLeft(t)>0&&!myTour(t.id);
+function tourCard(t){
+  return`<div class="tcard${t.status==="cancelled"||tourPast(t)?" off":""}"><div class="when">${esc(tWhen(t))}</div><h3>${esc(t.title)}</h3>${t.summary?`<p>${esc(t.summary)}</p>`:""}${tourChips(t)}<div class="tstops">${tourStopsLine(t)}</div>
+   <div class="acts"><button type="button" class="btn pri" data-topen="${esc(t.id)}">See the tour and map</button>${canBook(t)?`<button type="button" class="btn" data-tbook="${esc(t.id)}">Book a seat</button>`:""}</div></div>`;
+}
+function renderTours(){
+  const all=tourList(),up=all.filter(t=>!tourPast(t)),mine=all.filter(t=>tourPast(t)&&myTour(t.id));
+  try{localStorage.setItem("winear.toursSeen",JSON.stringify([...new Set([...toursSeen(),...up.map(t=>t.id)])].slice(-200)))}catch{}
+  tourBtnSync();
+  const sc=panel.querySelector(".pb")?.scrollTop||0,same=S.view==="tours";
+  show(head("Wine tours","A day among the vineyards with Winear.me · book your seat")+`<div class="pb">
+    ${up.map(tourCard).join("")||'<p class="empty">No tours announced right now. Come back soon!</p>'}
+    ${mine.length?`<h3 style="font-size:22px;margin:18px 0 10px">Your past tours</h3>${mine.map(tourCard).join("")}`:""}
+    ${S.fbUser?"":'<p class="note">Sign in with Google (top right) to book a seat.</p>'}</div>`,"tours");
+  if(same)panel.querySelector(".pb").scrollTop=sc;
+}
+function tourGcal(t){const u=new URL("https://calendar.google.com/calendar/render");u.searchParams.set("action","TEMPLATE");u.searchParams.set("text",t.title+" – Winear.me wine tour");
+  u.searchParams.set("dates",gdate(t.start)+"/"+gdate(t.end||t.start));u.searchParams.set("details",(t.summary||"")+"\n\n"+location.origin+"/?tour="+encodeURIComponent(t.id));
+  const m=(t.stops||[])[0];if(m)u.searchParams.set("location",m.name||"");return u.toString()}
+const paras=x=>String(x||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("");
+function renderTour(id,keep){
+  const t=findTour(id);if(!t)return renderTours();
+  const mine=myTour(id),left=seatsLeft(t),past=tourPast(t);
+  let box;
+  if(t.status==="cancelled")box=`<div class="tbox"><b>This tour has been cancelled.</b>${mine?"We're sorry. We'll contact you by email about your seats.":"We're sorry. Watch this space for new dates."}</div>`;
+  else if(t.status==="draft")box=`<div class="tbox"><b>Draft</b>Only you (administrator) can see this tour. Set it to “Open for booking” to announce it.</div>`;
+  else if(mine)box=`<div class="tbox"><b>✓ You're booked: ${mine.seats} seat${mine.seats>1?"s":""}</b>${past?"Thank you for joining us!":`Booked for ${esc(mine.name)}. Details go to ${esc(mine.email)}.`}${past?"":`<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-tbook="${esc(id)}">Change seats</button><button type="button" class="btn" data-tcancel="${esc(id)}">Cancel my seats</button></div>`}</div>`;
+  else if(past)box=`<div class="tbox"><b>This tour has taken place.</b>Look in the Tours list for the next ones.</div>`;
+  else if(!left)box=`<div class="tbox"><b>Fully booked</b>Seats may free up: check again later.</div>`;
+  else box=`<div class="acts" style="margin-bottom:14px"><button type="button" class="btn pri" data-tbook="${esc(id)}" style="min-height:46px;font-size:16px;padding:0 22px">Book a seat${tPrice(t)?" · "+esc(tPrice(t)):""}</button><span class="note" style="align-self:center">${left} of ${+t.seats||0} seats left</span></div>`;
+  const stops=(t.stops||[]).map((s,i)=>{const k=TK[s.k]||TK.sight;return`<li><span class="n ${esc(s.k)}" aria-hidden="true">${i+1}</span><div><button type="button" class="go" data-tstop="${i}" aria-label="Show stop ${i+1} on the map: ${esc(s.name)}">${s.time?`<span class="tm">${esc(s.time)}</span>`:""}<b>${k[2]} ${esc(s.name||k[1])}</b><small>${esc(k[1])}${s.note?" · "+esc(s.note):""}</small></button>${s.wid?`<button type="button" class="wl" data-twin="${esc(s.wid)}">Open the winery's page →</button>`:""}</div></li>`}).join("");
+  const sc=panel.querySelector(".pb")?.scrollTop||0,same=keep&&S.view==="tour"&&S.tourView===id;
+  show(head(esc(t.title),esc(tWhen(t)))+`<div class="pb">${tourChips(t)}${box}
+    <div class="acts" style="margin-bottom:14px"><button type="button" class="btn" data-tmap="${esc(id)}">🗺 See the route on the map</button><button type="button" class="btn" data-tshare="${esc(id)}">Share</button>${past||t.status!=="open"?"":`<a class="btn" href="${esc(tourGcal(t))}" target="_blank" rel="noopener">＋ Google Calendar</a>`}</div>
+    ${t.summary?`<p><b>${esc(t.summary)}</b></p>`:""}${paras(t.desc)}
+    <h3 style="font-size:22px;margin:14px 0 4px">The day, stop by stop</h3>
+    <ol class="titin">${stops||'<li class="empty">Stops coming soon.</li>'}</ol>
+    ${t.includes?`<div class="tbox"><b>Included</b>${paras(t.includes)}</div>`:""}
+    ${t.pay?`<div class="tbox"><b>Payment and practical info</b>${paras(t.pay)}</div>`:""}
+    ${t.languages?`<p class="note">Languages: ${esc(t.languages)}</p>`:""}
+    <p class="note">Please don't drink and drive: on our tours the bus does the driving.</p>
+    <button type="button" class="lnk" data-tback="1">← All tours</button></div>`,"tour");
+  S.tourView=id;if(same)panel.querySelector(".pb").scrollTop=sc;
+}
+function openTour(id,opt={}){
+  const t=findTour(id);if(!t)return toast("This tour isn't available any more.");
+  S.tourOn=id;tourDraw();renderTour(id);if(opt.fit!==false)tourFit(true);freshTour(id);
+}
+window.openTour=openTour;
+panel.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.topen){openTour(d.topen);return}
+  if(d.tbook){openTourBooking(d.tbook);return}
+  if(d.tcancel){cancelMyTour(d.tcancel);return}
+  if(d.tback){renderTours();return}
+  if(d.tmap){if(innerWidth<=700)closePanel();S.tourOn=d.tmap;tourDraw();tourFit(innerWidth>700);return}
+  if(d.twin){openWinery(d.twin,true);return}
+  if(d.tshare){const t=findTour(d.tshare);if(!t)return;const url=location.origin+"/?tour="+encodeURIComponent(t.id);
+    if(navigator.share)navigator.share({title:t.title,text:t.title+" · "+tWhen(t),url}).catch(()=>{});else navigator.clipboard?.writeText(url).then(()=>toast("Link copied."),()=>prompt("Copy this link:",url));return}
+  if(d.tstop!=null&&S.tourView){const t=findTour(S.tourView),s=t&&(t.stops||[])[+d.tstop];if(!okStop(s))return;
+    if(S.tourOn!==t.id){S.tourOn=t.id;tourDraw()}
+    if(innerWidth<=700)closePanel();
+    map.flyTo([s.lat,s.lng],Math.max(map.getZoom(),13),{duration:.8});tourFlash(+d.tstop);return}
+});
+
+/* winery card: "this winery is on a tour" */
+window.tourBanner=wid=>{const t=tourList().find(t=>!tourPast(t)&&t.status==="open"&&(t.stops||[]).some(s=>s.wid===wid));
+  return t?`<button type="button" class="gfull" data-topen="${esc(t.id)}"><span aria-hidden="true" style="font-size:22px">🚌</span><span><b>Visit us on a Winear.me wine tour</b><small>${esc(t.title)} · ${esc(tWhen(t))}</small></span><span class="ar" aria-hidden="true">→</span></button>`:""};
+
+/* map: route, numbered stops, other wineries faded */
+map.createPane("tourPane").style.zIndex=650;
+const tourLayer=L.layerGroup().addTo(map);let tourMk=[];
+function tourDraw(){
+  tourLayer.clearLayers();tourMk=[];
+  const t=S.tourOn&&findTour(S.tourOn);
+  document.body.classList.toggle("touring",!!t);$("#tbar").hidden=!t;if(!t){S.tourOn=null;return}
+  $("#tbarT").textContent="🗺 "+t.title;
+  const st=(t.stops||[]).map((s,i)=>({s,i})).filter(x=>okStop(x.s)),ll=st.map(x=>[x.s.lat,x.s.lng]);
+  if(ll.length>1){L.polyline(ll,{pane:"tourPane",color:"#fff",weight:8,opacity:.8,interactive:false}).addTo(tourLayer);
+    L.polyline(ll,{pane:"tourPane",color:"#B3141F",weight:4,opacity:.95,dashArray:"10 8",interactive:false}).addTo(tourLayer)}
+  for(const{s,i}of st){const k=TK[s.k]||TK.sight;
+    const m=L.marker([s.lat,s.lng],{pane:"tourPane",zIndexOffset:1000-i,keyboard:true,title:`${i+1}. ${s.name||k[1]}`,
+      icon:L.divIcon({className:"",html:`<div class="tpin ${esc(s.k)}"><b>${i+1}</b><i>${k[2]}</i></div>`,iconSize:[34,34],iconAnchor:[17,41],tooltipAnchor:[0,-40]})})
+      .bindTooltip(`<b>${i+1}. ${esc(s.name||k[1])}</b>${s.time?" · "+esc(s.time):""}<br><small>${esc(k[1])}${s.note?" · "+esc(s.note):""}</small>`,{direction:"top"})
+      .on("click",()=>{if(s.wid)openWinery(s.wid);else{renderTour(t.id);setTimeout(()=>panel.querySelector(`[data-tstop="${i}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}),300)}})
+      .addTo(tourLayer);
+    tourMk[i]=m}
+}
+function tourFit(withPanel){
+  const t=S.tourOn&&findTour(S.tourOn);if(!t)return;const ll=(t.stops||[]).filter(okStop).map(s=>[s.lat,s.lng]);if(!ll.length)return;
+  const phone=innerWidth<=700,open=withPanel&&panel.classList.contains("open");
+  const br=open?(phone?[30,Math.round(innerHeight*.76)+20]:[Math.min(460,innerWidth*.5),40]):[40,phone?110:60];
+  map.flyToBounds(L.latLngBounds(ll),{paddingTopLeft:[40,phone?140:100],paddingBottomRight:br,maxZoom:13,duration:.9});
+}
+function tourFlash(i){const el=tourMk[i]&&tourMk[i].getElement();const p=el&&el.querySelector(".tpin");if(!p)return;p.classList.remove("hl");void p.offsetWidth;p.classList.add("hl");tourMk[i].openTooltip()}
+function tourExit(){S.tourOn=null;tourDraw();if(S.view==="tour")closePanel()}
+$("#tbarX").onclick=tourExit;
+$("#tbarD").onclick=()=>{if(S.tourOn)renderTour(S.tourOn)};
+
+/* booking a seat */
+const tbk=document.createElement("div");tbk.className="dlg";tbk.hidden=true;tbk.setAttribute("role","dialog");tbk.setAttribute("aria-modal","true");tbk.setAttribute("aria-labelledby","tbkTitle");document.body.appendChild(tbk);
+let TB=null;
+function openTourBooking(id){
+  const t=findTour(id);if(!t)return;
+  if(!S.fbUser)return toast("Sign in with Google (top right) to book a seat.");
+  if(!S.fs)return toast("Booking isn't available right now.");
+  if(t.status!=="open"||tourPast(t))return toast("Booking is closed for this tour.");
+  const mine=myTour(id),max=Math.min(TOUR_MAX_SEATS,seatsLeft(t)+(mine?mine.seats:0));
+  if(max<1)return toast("Sorry, this tour is fully booked.");
+  TB={t,mine};const p=S.profile||{},u=S.fbUser,pr=+t.price||0;
+  tbk.innerHTML=`<form id="tbkF">
+    <h2 id="tbkTitle">${mine?"Change your booking":"Book a seat"}</h2>
+    <p><b>${esc(t.title)}</b><br>${esc(tWhen(t))}${tPrice(t)?` · ${esc(tPrice(t))} per person`:""}</p>
+    <div class="row"><div><label for="tbkSeats">Seats (up to ${max})</label><input type="number" id="tbkSeats" min="1" max="${max}" value="${mine?Math.min(mine.seats,max):1}" required></div><div><label for="tbkPhone">Phone</label><input type="tel" id="tbkPhone" maxlength="40" value="${esc((mine&&mine.phone)||p.phone||"")}" autocomplete="tel"></div></div>
+    ${pr?`<p class="note" id="tbkTot" style="margin:6px 0 0"></p>`:""}
+    <label for="tbkName">Your name</label><input type="text" id="tbkName" maxlength="100" value="${esc((mine&&mine.name)||p.name||u.displayName||"")}" required autocomplete="name">
+    <p class="note" style="margin:4px 0 0">Details go to ${esc(u.email||"your Google email")}.</p>
+    <label for="tbkMsg">Message (optional)</label><textarea id="tbkMsg" maxlength="1000" placeholder="Names of the other guests, dietary needs, questions…">${esc((mine&&mine.message)||"")}</textarea>
+    ${t.pay?`<p class="note" style="margin-top:8px"><b>Payment:</b> ${esc(t.pay)}</p>`:""}
+    <div class="acts"><button type="button" class="btn" id="tbkCancel">Cancel</button><button type="submit" class="btn pri" id="tbkSend">${mine?"Save changes":"Book my seat"}</button></div>
+  </form>`;
+  const tot=()=>{const el=$("#tbkTot");if(el){const n=Math.max(1,Math.round(+$("#tbkSeats").value||1));el.textContent=`Total: ${money(pr*n,t.cur||"EUR")} for ${n} seat${n>1?"s":""}`}};
+  tot();$("#tbkSeats").oninput=tot;
+  tbk.hidden=false;$("#tbkSeats").focus();
+}
+const closeTourBooking=()=>{tbk.hidden=true;tbk.innerHTML="";TB=null};
+tbk.addEventListener("click",e=>{if(e.target===tbk||e.target.id==="tbkCancel")closeTourBooking()});
+tbk.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeTourBooking()}});
+tbk.addEventListener("submit",async ev=>{
+  ev.preventDefault();if(!TB)return;const{t}=TB,u=S.fbUser;if(!u)return;
+  const seats=Math.round(+$("#tbkSeats").value),name=$("#tbkName").value.trim(),phone=$("#tbkPhone").value.trim(),message=$("#tbkMsg").value.trim();
+  if(!(seats>=1&&seats<=TOUR_MAX_SEATS))return toast(`Seats: 1 to ${TOUR_MAX_SEATS}.`);
+  if(!name){toast("Add your name.");return $("#tbkName").focus()}
+  const b=$("#tbkSend");b.disabled=true;
+  const tref=S.fs.collection("tours").doc(t.id),bref=S.fs.collection("tourBookings").doc(t.id+"_"+u.uid);
+  try{
+    const r=await S.fs.runTransaction(async tx=>{
+      const ts=await tx.get(tref);if(!ts.exists)throw{tour:"gone"};const td=ts.data();
+      if(td.status!=="open")throw{tour:"closed"};
+      const bs=await tx.get(bref),bd=bs.exists?bs.data():null,old=bd&&bd.status==="booked"?(+bd.seats||0):0;
+      const booked=(+td.booked||0)-old+seats;
+      if(booked>(+td.seats||0))throw{tour:"full",left:(+td.seats||0)-(+td.booked||0)+old};
+      const f={seats,name,phone,message,status:"booked",updatedAt:TS()};
+      if(bs.exists)tx.update(bref,f);
+      else tx.set(bref,{tourId:t.id,tourTitle:String(td.title||"").slice(0,150),tourStart:String(td.start||"").slice(0,20),uid:u.uid,email:u.email||"",...f,createdAt:TS()});
+      tx.update(tref,{booked});
+      return{booked,td,was:old};
+    });
+    S.tourFresh[t.id]={at:Date.now(),t:{...r.td,id:t.id,booked:r.booked}};
+    const mine={id:t.id+"_"+u.uid,tourId:t.id,tourTitle:t.title,tourStart:t.start,uid:u.uid,email:u.email||"",seats,name,phone,message,status:"booked"};
+    S.myTours=[mine,...S.myTours.filter(x=>x.tourId!==t.id)];
+    closeTourBooking();fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});
+    toast(r.was?"Booking updated.":`Booked: ${seats} seat${seats>1?"s":""}. See Account → My wine tours.`);
+    toursChanged();renderMyToursAcct();
+  }catch(err){console.warn(err);b.disabled=false;
+    if(err&&err.tour==="full"){toast(err.left>0?`Only ${err.left} seat${err.left>1?"s":""} left.`:"Sorry, the tour just filled up.");freshTour(t.id)}
+    else if(err&&err.tour)toast("Booking is closed for this tour.");
+    else toast(err&&err.code==="permission-denied"?"Not allowed: please sign in again.":"Couldn't book. Please try again.")}
+});
+async function cancelMyTour(id){
+  const u=S.fbUser,mine=myTour(id);if(!u||!S.fs||!mine)return;
+  if(!confirm(`Cancel your ${mine.seats} seat${mine.seats>1?"s":""}? Someone else can then book them.`))return;
+  try{await tourCancelSeats(id,u.uid);S.myTours=S.myTours.map(x=>x.tourId===id?{...x,status:"cancelled"}:x);
+    fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});toast("Your seats are cancelled.");toursChanged();renderMyToursAcct()}
+  catch(e){console.warn(e);toast("Couldn't cancel. Please try again.")}
+}
+// one transaction: booking → cancelled, seats go back to the tour (used by the guest and by the admin)
+async function tourCancelSeats(tid,uid){
+  const tref=S.fs.collection("tours").doc(tid),bref=S.fs.collection("tourBookings").doc(tid+"_"+uid);
+  const r=await S.fs.runTransaction(async tx=>{
+    const ts=await tx.get(tref),bs=await tx.get(bref);if(!bs.exists||bs.data().status!=="booked")return null;
+    const seats=+bs.data().seats||0,td=ts.exists?ts.data():null;
+    tx.update(bref,{status:"cancelled",updatedAt:TS()});
+    if(td){const booked=Math.max(0,(+td.booked||0)-seats);tx.update(tref,{booked});return{...td,booked}}
+    return null;
+  });
+  if(r)S.tourFresh[tid]={at:Date.now(),t:{...r,id:tid}};
+}
+
+/* account: My wine tours */
+function renderMyToursAcct(){
+  const el=$("#acTr");if(!el)return;const list=S.myTours||[];$("#acTrN").textContent=list.filter(b=>b.status==="booked").length;
+  el.innerHTML=list.map(b=>{const t=findTour(b.tourId),past=t?tourPast(t):new Date(b.tourStart)<new Date(),cx=t&&t.status==="cancelled";
+    const st=b.status==="cancelled"?'<span class="bst cancelled">You cancelled</span>':cx?'<span class="bst cancelled">Tour cancelled</span>':past?'<span class="bst">Took place</span>':'<span class="bst confirmed">Booked ✓</span>';
+    return`<li><i style="background:#B3141F"></i><button type="button" class="go" data-gotour="${esc(b.tourId)}"><b>${esc(t?t.title:b.tourTitle)}</b><small>${esc(t?tWhen(t):String(b.tourStart).replace("T"," "))} · ${b.seats} seat${b.seats>1?"s":""} · ${st}</small></button>${b.status==="booked"&&!past&&!cx?`<button type="button" class="rm" data-trcancel="${esc(b.tourId)}" aria-label="Cancel my seats" title="Cancel my seats">×</button>`:""}</li>`}).join("")
+    ||'<li class="empty">No tours yet. Tap “Tours” at the top of the map to see what’s coming.</li>';
+}
+ac.addEventListener("click",e=>{
+  const g=e.target.closest("[data-gotour]");if(g){closeAccount();openTour(g.dataset.gotour);return}
+  const c=e.target.closest("[data-trcancel]");if(c)cancelMyTour(c.dataset.trcancel);
+});
+
+/* ---------- administrator: announce and manage tours ---------- */
+async function toursAdmin(body){
+  const box=document.createElement("div");box.className="tadm";box.id="tadm";body.insertBefore(box,body.firstChild);
+  box.innerHTML='<h2 class="adm-h">Wine tours</h2><p class="note">Loading…</p>';
+  try{const s=await S.fs.collection("tours").get();S.adminTours=Object.fromEntries(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]))}
+  catch(e){box.innerHTML=`<h2 class="adm-h">Wine tours</h2><p class="note">${e&&e.code==="permission-denied"?"Publish the latest firestore.rules in the Firebase console, then reload.":"Couldn't load the tours."}</p>`;return}
+  renderToursAdmin();
+}
+window.toursAdmin=toursAdmin;
+function renderToursAdmin(){
+  const box=$("#tadm");if(!box)return;const now=new Date();
+  const ts=Object.values(S.adminTours),up=ts.filter(t=>tourEnd(t)>=now).sort((a,b)=>String(a.start).localeCompare(String(b.start))),past=ts.filter(t=>tourEnd(t)<now).sort((a,b)=>String(b.start).localeCompare(String(a.start)));
+  const ST={draft:"Draft (only you see it)",open:"Open for booking",cancelled:"Cancelled"};
+  const card=t=>`<div class="req"><b>${esc(t.title||"Untitled tour")}</b> <span class="role" style="background:${t.status==="open"?"#2e8b57;color:#fff":t.status==="cancelled"?"#c62e4a;color:#fff":"var(--soft);color:var(--ink)"}">${esc(ST[t.status]||t.status)}</span>
+    <small>${esc(tWhen(t))} · <b>${+t.booked||0} of ${+t.seats||0} seats booked</b>${tPrice(t)?" · "+esc(tPrice(t)):""} · ${(t.stops||[]).length} stops</small>
+    <div class="acts"><button type="button" class="btn pri" data-ted="${esc(t.id)}">✎ Edit</button><button type="button" class="btn" data-tpax="${esc(t.id)}">Passengers</button><button type="button" class="btn" data-tview="${esc(t.id)}">View on map</button><button type="button" class="btn" data-tdup="${esc(t.id)}">Copy as new tour</button>${!(+t.booked)?`<button type="button" class="btn" data-tdel="${esc(t.id)}">Delete</button>`:""}</div>
+    <div class="tpaxw" id="tpax-${esc(t.id)}"></div></div>`;
+  box.innerHTML=`<h2 class="adm-h">Wine tours <span class="badge">${up.filter(t=>t.status==="open").length}</span></h2>
+    <p class="note">Announce a tour with its stops (wineries, museums, towns…). Visitors see open tours under “Tours” on the map and book seats; you see who booked under Passengers.</p>
+    <div class="acts" style="margin:8px 0 12px"><button type="button" class="btn pri" data-tnew="1">＋ New tour</button></div>
+    ${up.map(card).join("")||'<p class="note">No upcoming tours.</p>'}
+    ${past.length?`<details class="adm-done"><summary>Past tours (${past.length})</summary>${past.map(card).join("")}</details>`:""}`;
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("#tadm button");if(!b)return;const d=b.dataset;
+  if(d.tnew)return openTourEditor(null);
+  if(d.ted)return openTourEditor(d.ted);
+  if(d.tdup){const t=S.adminTours[d.tdup];if(t)openTourEditor(null,{...JSON.parse(JSON.stringify(t)),title:t.title,status:"draft"});return}
+  if(d.tview){const t=S.adminTours[d.tview];if(!t)return;closeAdmin();S.tourFresh[t.id]={at:Date.now(),t};openTour(t.id);return}
+  if(d.tpax)return tourPax(d.tpax);
+  if(d.tdel){const t=S.adminTours[d.tdel];if(!t||!confirm(`Delete “${t.title}”? This can't be undone.`))return;
+    try{await S.fs.collection("tours").doc(t.id).delete();delete S.adminTours[t.id];delete S.tours[t.id];delete S.tourFresh[t.id];renderToursAdmin();toursChanged();fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});toast("Tour deleted.")}
+    catch(err){console.warn(err);toast("Couldn't delete.")}return}
+  if(d.paxcx){const[tid,uid]=d.paxcx.split("|");if(!confirm("Cancel this passenger's seats? Let them know by email too."))return;
+    try{await tourCancelSeats(tid,uid);const f=S.tourFresh[tid];if(f&&S.adminTours[tid])S.adminTours[tid].booked=f.t.booked;fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});toast("Seats cancelled.");renderToursAdmin();tourPax(tid)}
+    catch(err){console.warn(err);toast("Couldn't cancel.")}return}
+  if(d.paxmail){const L=S.paxList||[];const em=[...new Set(L.filter(x=>x.status==="booked").map(x=>x.email).filter(Boolean))].join(", ");
+    navigator.clipboard?.writeText(em).then(()=>toast("Emails copied."),()=>prompt("Emails:",em));return}
+  if(d.paxcsv){const t=S.adminTours[d.paxcsv],L=S.paxList||[];const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+    const csv=[["Name","Email","Phone","Seats","Status","Message","Booked"].map(q).join(","),...L.map(x=>[x.name,x.email,x.phone,x.seats,x.status,x.message,x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toISOString():""].map(q).join(","))].join("\r\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download=`passengers-${(t&&t.start||"").slice(0,10)}-${String(t&&t.title||"tour").replace(/[^\w]+/g,"-").slice(0,40)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
+});
+async function tourPax(tid){
+  const el=document.getElementById("tpax-"+tid);if(!el)return;
+  if(el.dataset.open==="1"&&!tourPax.reload){el.dataset.open="";el.innerHTML="";return}
+  el.dataset.open="1";el.innerHTML='<p class="note">Loading…</p>';
+  try{const s=await S.fs.collection("tourBookings").where("tourId","==",tid).get();
+    const L=S.paxList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.status==="booked"?0:1)-(b.status==="booked"?0:1)||tsMs(a.createdAt)-tsMs(b.createdAt));
+    const n=L.filter(x=>x.status==="booked").reduce((a,x)=>a+(+x.seats||0),0);
+    el.innerHTML=L.length?`<p style="margin:10px 0 0"><b>${n} seats</b> booked by ${L.filter(x=>x.status==="booked").length} people</p>
+      <table class="tpax"><thead><tr><th>Name</th><th>Contact</th><th>Seats</th><th>Message</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="${x.status==="booked"?"":"cx"}"><td>${esc(x.name)}<br><small>${esc(dShort(x.createdAt))}</small></td><td>${x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:""}${x.phone?`<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:""}</td><td>${+x.seats||0}</td><td style="white-space:pre-wrap">${esc(x.message||"")}</td><td>${x.status==="booked"?`<button type="button" class="btn" data-paxcx="${esc(tid)}|${esc(x.uid)}">Cancel</button>`:"cancelled"}</td></tr>`).join("")}</tbody></table>
+      <div class="acts" style="margin-top:8px"><button type="button" class="btn" data-paxmail="1">Copy all emails</button><button type="button" class="btn" data-paxcsv="${esc(tid)}">Download CSV</button></div>`:'<p class="note" style="margin-top:8px">No bookings yet.</p>';
+  }catch(e){console.warn(e);el.innerHTML='<p class="note">Couldn\'t load the passengers.</p>'}
+}
+
+/* tour editor (admin) */
+const ted=document.createElement("div");ted.className="dlg";ted.hidden=true;ted.setAttribute("role","dialog");ted.setAttribute("aria-modal","true");ted.setAttribute("aria-labelledby","tedTitle");document.body.appendChild(ted);
+let TE=null,tedMap=null,tedLayer=null;
+const blankTour=()=>({title:"",summary:"",desc:"",start:"",end:"",price:"",cur:"EUR",seats:20,languages:"English, Greek",includes:"",pay:"",status:"draft",stops:[]});
+function openTourEditor(id,seed){
+  if(!isAdminUser(S.fbUser))return toast("Administrators only.");
+  const src=id?S.adminTours[id]:seed;const d={...blankTour(),...JSON.parse(JSON.stringify(src||{}))};delete d.id;delete d.booked;delete d.createdAt;delete d.updatedAt;delete d.by;
+  TE={id:id||null,d,booked:id?(+S.adminTours[id].booked||0):0,arm:null,adr:[],dirty:false};
+  const wl=all().map(w=>`<option value="${esc(w.name+" — "+[w.region,w.country].filter(Boolean).join(", "))}">`).join("");
+  ted.innerHTML=`<form class="tedf" id="tedF" novalidate>
+    <h2 id="tedTitle">${id?"Edit tour":"New tour"}</h2>
+    <label for="teTitle">Title *</label><input type="text" id="teTitle" data-tf="title" maxlength="150" placeholder="e.g. Nemea in a day: three wineries and ancient Nemea">
+    <label for="teSum">Short summary (shown in the list)</label><input type="text" id="teSum" data-tf="summary" maxlength="200">
+    <div class="row"><div><label for="teStart">Starts *</label><input type="datetime-local" id="teStart" data-tf="start"></div><div><label for="teEnd">Ends</label><input type="datetime-local" id="teEnd" data-tf="end"></div></div>
+    <div class="row3"><div><label for="tePrice">Price per person</label><input type="number" id="tePrice" data-tf="price" min="0" step="0.5" placeholder="empty = not shown, 0 = free"></div><div><label for="teCur">Currency</label><select id="teCur" data-tf="cur">${TOUR_CURS.map(c=>`<option>${c}</option>`).join("")}</select></div><div><label for="teSeats">Seats *</label><input type="number" id="teSeats" data-tf="seats" min="1" max="500"></div></div>
+    ${TE.booked?`<p class="note">${TE.booked} seats are already booked.</p>`:""}
+    <label for="teLang">Languages</label><input type="text" id="teLang" data-tf="languages" maxlength="100">
+    <label for="teDesc">Description</label><textarea id="teDesc" data-tf="desc" maxlength="3000" placeholder="What the day is like, who it's for…"></textarea>
+    <label for="teInc">Included</label><textarea id="teInc" data-tf="includes" maxlength="1000" placeholder="Bus from Athens, 3 tastings, lunch with wine, guide…"></textarea>
+    <label for="tePay">Payment and practical info</label><textarea id="tePay" data-tf="pay" maxlength="1000" placeholder="e.g. Pay on the bus in cash or by card. What to wear, what to bring…"></textarea>
+    <label>Status</label><div class="radios" role="radiogroup" aria-label="Status">${[["draft","Draft (only you see it)"],["open","Open for booking"],["cancelled","Cancelled"]].map(([v,l])=>`<label><input type="radio" name="teSt" value="${v}"> ${l}</label>`).join("")}</div>
+    <h3 style="font-size:24px;margin:18px 0 0">Stops, in order</h3>
+    <p class="note" style="margin:2px 0 0">The first stop is usually the meeting point. Visitors see a numbered route on the map. Drag a pin on this map to move a stop.</p>
+    <div class="tedmap" id="tedMap"></div>
+    <div id="tedStops"></div>
+    <div class="tadd">
+      <div><label for="teW" style="margin-top:0">＋ Add a winery</label><input type="text" id="teW" list="teWl" placeholder="Start typing a winery name" autocomplete="off"><datalist id="teWl">${wl}</datalist><div class="acts" style="margin-top:6px"><button type="button" class="btn" id="teWAdd">Add winery</button></div></div>
+      <div><label for="teP" style="margin-top:0">＋ Add another place</label><div class="row" style="gap:6px"><select id="teK">${TOUR_KINDS.filter(k=>k[0]!=="winery").map(k=>`<option value="${k[0]}">${k[2]} ${k[1]}</option>`).join("")}</select><input type="search" id="teP" placeholder="Search: museum, town, address…"></div>
+        <div class="acts" style="margin-top:6px"><button type="button" class="btn" id="tePS">Search</button><button type="button" class="btn" id="tePM">📍 Tap the map instead</button></div><div id="tePR"></div></div>
+    </div>
+    <div class="acts"><button type="button" class="btn" id="teCancel">Cancel</button>${id?`<button type="button" class="btn" id="tePrev">View on map</button>`:""}<button type="submit" class="btn pri" id="teSave">Save tour</button></div>
+  </form>`;
+  for(const el of ted.querySelectorAll("[data-tf]"))el.value=d[el.dataset.tf]??"";
+  const r=ted.querySelector(`input[name=teSt][value="${d.status}"]`);if(r)r.checked=true;
+  ted.hidden=false;renderTedStops();
+  setTimeout(()=>{
+    if(tedMap){tedMap.remove();tedMap=null}
+    tedMap=L.map("tedMap",{zoomControl:true,attributionControl:false}).setView([38.3,23.2],6);
+    L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,crossOrigin:true}).addTo(tedMap);
+    tedLayer=L.layerGroup().addTo(tedMap);tedMap.on("click",tedMapClick);tedDraw(true);
+  },60);
+  $("#teTitle").focus();
+}
+function renderTedStops(){
+  const st=TE.d.stops,box=$("#tedStops");if(!box)return;
+  box.innerHTML=st.map((s,i)=>`<div class="tstop${TE.arm===i?" arm":""}"><span class="n ${esc(s.k)}">${i+1}</span>
+    <div><div class="f"><select data-sf="k" data-si="${i}" aria-label="Kind of stop">${TOUR_KINDS.map(k=>`<option value="${k[0]}"${k[0]===s.k?" selected":""}>${k[2]} ${k[1]}</option>`).join("")}</select>
+      <input type="text" data-sf="name" data-si="${i}" maxlength="120" value="${esc(s.name)}" placeholder="Name" aria-label="Name of stop ${i+1}">
+      <input type="time" data-sf="time" data-si="${i}" value="${esc(s.time||"")}" aria-label="Time at stop ${i+1}"></div>
+    <div class="f2"><input type="text" data-sf="note" data-si="${i}" maxlength="200" value="${esc(s.note||"")}" placeholder="Note for visitors (e.g. tasting of 5 wines, 1 h)" aria-label="Note for stop ${i+1}">
+      <button type="button" class="btn" data-sarm="${i}" title="Then tap the map">${TE.arm===i?"Tap the map…":"📍 Move"}</button></div>
+    <div class="ll">${okStop(s)?`📍 ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}`:'<b style="color:var(--wine)">No location yet: tap “📍 Move”, then the map</b>'}${s.wid?" · winery page linked":""}</div></div>
+    <div class="bx"><button type="button" data-sup="${i}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button type="button" data-sdn="${i}" aria-label="Move down" ${i<st.length-1?"":"disabled"}>↓</button><button type="button" data-srm="${i}" aria-label="Remove stop">✕</button></div></div>`).join("")
+    ||'<p class="note">No stops yet. Add the meeting point, wineries and other places below.</p>';
+}
+function tedDraw(fit){
+  if(!tedMap)return;tedLayer.clearLayers();
+  const st=TE.d.stops.map((s,i)=>({s,i})).filter(x=>okStop(x.s));
+  if(st.length>1)L.polyline(st.map(x=>[x.s.lat,x.s.lng]),{color:"#B3141F",weight:3,dashArray:"8 6"}).addTo(tedLayer);
+  for(const{s,i}of st){const k=TK[s.k]||TK.sight;
+    L.marker([s.lat,s.lng],{draggable:true,icon:L.divIcon({className:"",html:`<div class="tpin ${esc(s.k)}"><b>${i+1}</b><i>${k[2]}</i></div>`,iconSize:[34,34],iconAnchor:[17,41]})})
+      .bindTooltip(esc(s.name||k[1])).on("dragend",e=>{const p=e.target.getLatLng();s.lat=+p.lat.toFixed(5);s.lng=+p.lng.toFixed(5);TE.dirty=true;renderTedStops();tedDraw()}).addTo(tedLayer)}
+  if(fit&&st.length)tedMap.fitBounds(L.latLngBounds(st.map(x=>[x.s.lat,x.s.lng])),{padding:[40,40],maxZoom:12});
+}
+function tedMapClick(e){
+  if(TE.arm==null)return;const lat=+e.latlng.lat.toFixed(5),lng=+e.latlng.lng.toFixed(5);
+  if(TE.arm==="new"){const k=$("#teK").value;TE.d.stops.push({k,name:$("#teP").value.trim()||"",time:"",note:"",lat,lng});TE.arm=null;renderTedStops();tedDraw();
+    const ins=ted.querySelectorAll('[data-sf=name]');ins[ins.length-1]?.focus();$("#tePM").textContent="📍 Tap the map instead"}
+  else{const s=TE.d.stops[TE.arm];if(s){s.lat=lat;s.lng=lng}TE.arm=null;renderTedStops();tedDraw()}
+  TE.dirty=true;$("#tedMap").style.cursor="";
+}
+async function tedPlaceSearch(){
+  const q=$("#teP").value.trim();if(!q)return $("#teP").focus();const box=$("#tePR");box.innerHTML='<p class="note">Searching…</p>';
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q="+encodeURIComponent(q)+"&accept-language="+encodeURIComponent(navigator.language||"en"));
+    const a=await r.json();TE.adr=a;
+    box.innerHTML=a.length?a.map((x,i)=>`<button type="button" class="ares" data-padr="${i}">${esc(x.display_name)}</button>`).join(""):'<p class="note">Nothing found. Try another name, or tap the map.</p>';
+  }catch{box.innerHTML='<p class="note">Search isn\'t available right now. Tap the map instead.</p>'}
+}
+const closeTourEditor=force=>{if(!force&&TE&&TE.dirty&&!confirm("Close without saving?"))return;ted.hidden=true;if(tedMap){tedMap.remove();tedMap=null}ted.innerHTML="";TE=null};
+ted.addEventListener("input",e=>{const t=e.target;if(!TE)return;
+  if(t.dataset.tf){TE.d[t.dataset.tf]=t.value;TE.dirty=true}
+  else if(t.dataset.sf){const s=TE.d.stops[+t.dataset.si];if(!s)return;s[t.dataset.sf]=t.value;TE.dirty=true;if(t.dataset.sf==="k"){renderTedStops();tedDraw()}}
+  else if(t.name==="teSt"){TE.d.status=t.value;TE.dirty=true}
+});
+ted.addEventListener("change",e=>{const t=e.target;if(t.name==="teSt"&&TE){TE.d.status=t.value;TE.dirty=true}});
+ted.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeTourEditor()}if(e.key==="Enter"&&e.target.id==="teP"){e.preventDefault();tedPlaceSearch()}if(e.key==="Enter"&&e.target.id==="teW"){e.preventDefault();$("#teWAdd").click()}});
+ted.addEventListener("click",e=>{
+  if(e.target===ted)return closeTourEditor();if(!TE)return;
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset,st=TE.d.stops;
+  if(b.id==="teCancel")return closeTourEditor();
+  if(b.id==="tePrev"){if(TE.dirty&&!confirm("Show the saved version on the map? Unsaved changes will be lost."))return;const t=S.adminTours[TE.id];closeTourEditor(true);closeAdmin();S.tourFresh[t.id]={at:Date.now(),t};openTour(t.id);return}
+  if(b.id==="teWAdd"){const v=$("#teW").value.trim();if(!v)return $("#teW").focus();
+    const w=all().find(w=>v===w.name+" — "+[w.region,w.country].filter(Boolean).join(", "))||all().find(w=>w.name.toLowerCase()===v.toLowerCase());
+    if(!w)return toast("Pick a winery from the list.");
+    st.push({k:"winery",wid:w.id,name:w.name,time:"",note:"",lat:+(+w.lat).toFixed(5),lng:+(+w.lng).toFixed(5)});$("#teW").value="";TE.dirty=true;renderTedStops();tedDraw(true);return}
+  if(b.id==="tePS")return tedPlaceSearch();
+  if(b.id==="tePM"){TE.arm=TE.arm==="new"?null:"new";b.textContent=TE.arm?"Tap the map now…":"📍 Tap the map instead";$("#tedMap").style.cursor=TE.arm?"crosshair":"";$("#tedMap").scrollIntoView({block:"center",behavior:"smooth"});renderTedStops();return}
+  if(d.padr!=null){const x=TE.adr[+d.padr];if(!x)return;const nm=String(x.name||x.display_name.split(",")[0]).trim();
+    st.push({k:$("#teK").value,name:nm,time:"",note:"",lat:+(+x.lat).toFixed(5),lng:+(+x.lon).toFixed(5)});$("#tePR").innerHTML="";$("#teP").value="";TE.dirty=true;renderTedStops();tedDraw(true);return}
+  if(d.sarm!=null){const i=+d.sarm;TE.arm=TE.arm===i?null:i;$("#tedMap").style.cursor=TE.arm!=null?"crosshair":"";renderTedStops();if(TE.arm!=null)$("#tedMap").scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(d.sup!=null){const i=+d.sup;if(i>0){[st[i-1],st[i]]=[st[i],st[i-1]];TE.dirty=true;renderTedStops();tedDraw()}return}
+  if(d.sdn!=null){const i=+d.sdn;if(i<st.length-1){[st[i+1],st[i]]=[st[i],st[i+1]];TE.dirty=true;renderTedStops();tedDraw()}return}
+  if(d.srm!=null){const i=+d.srm,s=st[i];if(s&&(s.name||s.note)&&!confirm(`Remove “${s.name||"this stop"}”?`))return;st.splice(i,1);TE.arm=null;TE.dirty=true;renderTedStops();tedDraw();return}
+});
+ted.addEventListener("submit",async ev=>{
+  ev.preventDefault();if(!TE)return;const d=TE.d;
+  const title=String(d.title||"").trim(),seats=Math.round(+d.seats);
+  if(!title){toast("Add a title.");return $("#teTitle").focus()}
+  if(!d.start){toast("Choose when the tour starts.");return $("#teStart").focus()}
+  if(d.end&&d.end<d.start){toast("The end is before the start.");return $("#teEnd").focus()}
+  if(!(seats>=1&&seats<=500)){toast("Seats: 1 to 500.");return $("#teSeats").focus()}
+  if(seats<TE.booked){toast(`${TE.booked} seats are already booked: seats can't be fewer.`);return $("#teSeats").focus()}
+  const bad=d.stops.findIndex(s=>!okStop(s)||!String(s.name||"").trim());
+  if(bad>=0){toast(`Stop ${bad+1} needs a name and a place on the map.`);return}
+  if(d.status==="open"&&!d.stops.length){toast("Add at least one stop before opening the tour.");return}
+  const stops=d.stops.map(s=>{const o={k:TK[s.k]?s.k:"sight",name:String(s.name).trim().slice(0,120),time:String(s.time||"").slice(0,5),note:String(s.note||"").trim().slice(0,200),lat:+s.lat,lng:+s.lng};if(s.wid)o.wid=s.wid;return o});
+  const doc={title:title.slice(0,150),summary:String(d.summary||"").trim().slice(0,200),desc:String(d.desc||"").trim().slice(0,3000),start:d.start,end:d.end||"",
+    price:numOr(d.price),cur:TOUR_CURS.includes(d.cur)?d.cur:"EUR",seats,languages:String(d.languages||"").trim().slice(0,100),includes:String(d.includes||"").trim().slice(0,1000),pay:String(d.pay||"").trim().slice(0,1000),
+    status:["draft","open","cancelled"].includes(d.status)?d.status:"draft",stops,updatedAt:TS(),by:S.fbUser.email||""};
+  const b=$("#teSave");b.disabled=true;
+  try{
+    const id=TE.id||"t-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ref=S.fs.collection("tours").doc(id);
+    if(TE.id)await ref.set(doc,{merge:true});else await ref.set({...doc,booked:0,createdAt:TS()});
+    const was=S.adminTours[id];S.adminTours[id]={...(was||{booked:0}),...doc,id};
+    if(doc.status!=="draft")S.tourFresh[id]={at:Date.now(),t:S.adminTours[id]};else{delete S.tours[id];delete S.tourFresh[id]}
+    fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});
+    if(was&&was.status!=="cancelled"&&doc.status==="cancelled"&&(+was.booked))toast("Tour cancelled. Use Passengers → Copy all emails to let the guests know.");
+    else toast(doc.status==="open"?"Saved: the tour is open for booking.":doc.status==="draft"?"Saved as a draft.":"Saved.");
+    closeTourEditor(true);renderToursAdmin();toursChanged();
+  }catch(err){console.warn(err);b.disabled=false;toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules.":"Couldn't save. Please try again.")}
+});
+
 if(!window.claude&&FB&&FB.apiKey){
   (async()=>{
     try{
@@ -2956,7 +3491,7 @@ window.dzWelcome=dzWelcome;
 const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label="Dionysus, god of wine, smiling and swirling a cup of wine"><ellipse cx="150" cy="420" rx="90" ry="9" fill="#2A1A1E" opacity="0.08"/><path d="M92 150 L86 416" stroke="#8A5A3A" stroke-width="5" stroke-linecap="round"/><ellipse cx="92" cy="136" rx="11" ry="18" fill="#C9A34E"/><path d="M83 128 L101 144 M83 140 L101 128 M84 150 L100 136" stroke="#A8843A" stroke-width="1.5"/><path d="M92 156 Q80 160 78 172 Q88 170 92 160 Z M92 156 Q104 160 106 172 Q96 170 92 160 Z" fill="#4E7A3A"/><path d="M128 332 L124 404 H140 L146 332 Z" fill="#D59B72"/><path d="M154 332 L160 404 H176 L172 332 Z" fill="#D59B72"/><path d="M118 402 H144 A5 5 0 0 1 144 412 H114 A5 5 0 0 1 118 402 Z" fill="#7A4E30"/><path d="M156 402 H182 A5 5 0 0 1 186 412 H156 A5 5 0 0 1 156 402 Z" fill="#7A4E30"/><path d="M126 386 L142 380 M126 394 L142 388 M158 380 L174 386 M158 388 L174 394" stroke="#7A4E30" stroke-width="2.5"/><path d="M110 188 Q150 178 190 188 L198 336 Q150 346 102 336 Z" fill="#FFFDF8" stroke="#E2D8C6" stroke-width="2"/><path d="M128 290 L124 336 M150 292 V340 M172 290 L176 336" stroke="#E2D8C6" stroke-width="2"/><path d="M108 186 Q96 240 104 304 L119 300 Q112 240 122 196 Z" fill="#8E1219"/><path d="M112 182 Q128 175 142 180 L198 300 Q192 322 176 324 L116 210 Z" fill="#B3141F"/><path d="M130 196 L178 300 M146 186 L192 286" stroke="#8E1219" stroke-width="2" opacity="0.6"/><path d="M106 262 Q150 271 196 262 L196 271 Q150 280 106 271 Z" fill="#C9A34E"/><path d="M112 196 Q94 230 92 270" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="92" cy="276" r="10" fill="#D59B72"/><path d="M188 194 Q220 180 230 138" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><g class="dz-cup"><path d="M212 92 H250 Q248 118 231 121 Q214 118 212 92 Z" fill="#C9A34E"/><ellipse cx="231" cy="93" rx="19" ry="4" fill="#8E1219"/><path d="M213 97 Q200 96 202 106 Q204 114 215 110 M249 97 Q262 96 260 106 Q258 114 247 110" stroke="#C9A34E" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="228" y="120" width="6" height="7" fill="#A8843A"/><ellipse cx="231" cy="128" rx="10" ry="3" fill="#A8843A"/></g><circle cx="231" cy="134" r="10" fill="#D59B72"/><rect x="140" y="148" width="20" height="26" fill="#C48A62"/><ellipse cx="150" cy="118" rx="30" ry="34" fill="#D59B72"/><circle cx="124" cy="100" r="12" fill="#4A2E22"/><circle cx="135" cy="86" r="12" fill="#4A2E22"/><circle cx="150" cy="82" r="13" fill="#4A2E22"/><circle cx="165" cy="86" r="12" fill="#4A2E22"/><circle cx="176" cy="100" r="12" fill="#4A2E22"/><circle cx="121" cy="116" r="9" fill="#4A2E22"/><circle cx="179" cy="116" r="9" fill="#4A2E22"/><path d="M122 122 Q123 158 150 162 Q177 158 178 122 Q170 142 150 144 Q130 142 122 122 Z" fill="#4A2E22"/><path d="M134 108 Q140 105 146 108 M154 108 Q160 105 166 108" stroke="#4A2E22" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M136 116 Q140 112 144 116 M156 116 Q160 112 164 116" stroke="#2A1A1E" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M150 116 Q147 125 152 127" stroke="#B07A54" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="133" cy="128" r="5" fill="#D9735E" opacity="0.35"/><circle cx="167" cy="128" r="5" fill="#D9735E" opacity="0.35"/><g class="dz-mouth"><ellipse cx="150" cy="139" rx="8" ry="5.5" fill="#5A1A1E"/><ellipse cx="150" cy="142" rx="4.5" ry="2" fill="#D9735E"/></g><path d="M118 94 Q150 74 182 94" stroke="#3E6B30" stroke-width="3" fill="none"/><path d="M120 92 Q112 80 120 74 Q126 84 120 92 Z" fill="#4E7A3A"/><path d="M134 82 Q128 68 138 64 Q142 76 134 82 Z" fill="#5E8C46"/><path d="M150 78 Q146 63 154 60 Q158 72 150 78 Z" fill="#4E7A3A"/><path d="M166 82 Q162 68 172 66 Q174 78 166 82 Z" fill="#5E8C46"/><path d="M180 92 Q182 78 190 76 Q190 88 180 92 Z" fill="#4E7A3A"/><circle cx="114" cy="104" r="4" fill="#5B2A6B"/><circle cx="120" cy="106" r="4" fill="#6E3A80"/><circle cx="116" cy="111" r="4" fill="#5B2A6B"/><circle cx="111" cy="98" r="4" fill="#6E3A80"/><circle cx="117" cy="99" r="4" fill="#5B2A6B"/><circle cx="184" cy="104" r="4" fill="#5B2A6B"/><circle cx="189" cy="98" r="4" fill="#6E3A80"/><circle cx="183" cy="98" r="4" fill="#5B2A6B"/><circle cx="182" cy="110" r="4" fill="#6E3A80"/></svg>`;
 
 (function(){
-  if(/[?&]w=/.test(location.search))return; // shared Gold page link: no welcome over it
+  if(/[?&](w|tour)=/.test(location.search))return; // shared Gold page or tour link: no welcome over it
   // asked until answered or skipped once on this browser; ?taste shows the questions again
   let had=null;try{had=localStorage.getItem("winear.taste")}catch{}
   const ask=/[?&]taste\b/.test(location.search)||!had;

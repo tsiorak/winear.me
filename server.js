@@ -452,7 +452,7 @@ async function pushApi(req, res, p) {
     catch (e) { console.error(e.message); return sendJson(res, 502, { error: "database not reachable" }); }
     if (!n) return sendJson(res, 404, { error: "news not found" });
     if (!n.push) return sendJson(res, 400, { error: "push not requested" });
-    if (!g || g.active !== true) return sendJson(res, 403, { error: "not a Gold winery" });
+    if (!g || g.active !== true || (g.tier && g.tier !== "gold")) return sendJson(res, 403, { error: "push messages are part of the Gold plan" });
     if (!n.createdAt || Date.now() - n.createdAt > 30 * 60 * 1000) return sendJson(res, 400, { error: "news is too old" });
     const month = Date.now() - 30 * 864e5;
     const used = Object.values(pushLog.sent).filter(x => x.w === n.wineryId && x.at > month).length;

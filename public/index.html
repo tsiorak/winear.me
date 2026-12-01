@@ -512,6 +512,51 @@ path.leaflet-interactive:focus{outline:none}
 .ggal .bxa{position:static;display:flex;gap:4px;justify-content:space-between}
 .gvid .gthumb{width:140px;border-radius:8px;display:block;margin-bottom:4px}
 .dlg input[type=date]{width:100%}
+/* ---------- membership plans ---------- */
+.ptog{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin:6px 0 14px;background:var(--card)}
+.ptog button{border:0;background:none;border-radius:999px;padding:7px 16px;font-weight:600;color:var(--mute);min-height:38px}
+.ptog button small{font-weight:500;font-size:12px;color:#2e8b57;margin-left:4px}
+.ptog button[aria-pressed=true]{background:var(--wine);color:#fff}.ptog button[aria-pressed=true] small{color:#d8f3e2}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:0 0 16px}
+.pcard{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;padding:18px 16px 16px;background:var(--card);border-top:6px solid var(--tc,#bbb)}
+.pcard.t-free{--tc:#9aa3ab}.pcard.t-bronze{--tc:#b07a45}.pcard.t-silver{--tc:#9fa8b3}.pcard.t-gold{--tc:#C9A34E;background:linear-gradient(180deg,#fff8e6,var(--card) 140px)}
+@media(prefers-color-scheme:dark){.pcard.t-gold{background:linear-gradient(180deg,#3a2f17,var(--card) 140px)}}
+.pcard.cur{box-shadow:0 0 0 3px var(--tc)}
+.pcard h3{font-size:28px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.pcard h3 i{width:16px;height:16px;border-radius:50%;background:var(--tc);display:inline-block;box-shadow:inset 0 -3px 0 #0002}
+.pprice{display:flex;align-items:baseline;gap:6px}.pprice b{font:700 34px "Cormorant Garamond",Georgia,serif}.pprice span{color:var(--mute);font-size:14px}
+.pcard>small{color:var(--mute);font-size:12.5px;min-height:18px}
+.pfor{font-size:14.5px;margin:10px 0 8px;font-weight:500}
+.pcard ul{list-style:none;margin:0 0 10px;padding:0;font-size:14px;line-height:1.4;flex:1}
+.pcard li{position:relative;padding:3px 0 3px 22px}.pcard li::before{content:"✓";position:absolute;left:2px;color:var(--tc);font-weight:700;filter:brightness(.8)}
+.pnow{font-size:13px;color:var(--mute);margin:0 0 12px}.pnow summary{cursor:pointer;font-weight:600;color:var(--ink)}.pnow p{margin:6px 0 0}
+.pcta{min-height:44px;display:flex;align-items:center}.pcta .btn{width:100%;justify-content:center}
+.pcur{font-weight:700;color:#2e8b57}.pinc{color:var(--mute);font-size:14px}
+.pvat{font-weight:600;margin:4px 0 12px}
+.pextra{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:var(--soft)}.pextra h4{margin:0 0 4px;font-size:16px}.pextra p{margin:0;font-size:14px}
+.pfine{font-size:13px;color:var(--mute)}
+.ghero.tier-bronze{background:linear-gradient(135deg,#6b4423,#b07a45)}.ghero.tier-silver{background:linear-gradient(135deg,#4d5660,#9fa8b3)}
+.lockb{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0;padding:16px;border-radius:16px;border:1px dashed var(--line);background:var(--soft)}
+.lockb .lk{font-size:26px}.lockb>div:nth-child(2){flex:1 1 220px}.lockb b{display:block}.lockb span{color:var(--mute);font-size:14px}
+.lockl{margin:4px 0 8px;color:var(--mute);font-size:14px}
+.stat.lockd{opacity:.6}.stat.lockd b{font-size:22px}
+.feat{display:inline-block;margin:0 0 2px 6px;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:700;background:linear-gradient(135deg,#E0BC62,#C9A34E);color:#2a1a00;vertical-align:2px}
+.feat-chk{margin-top:10px}
+.ph .meta span.vb{background:#2e8b57;color:#fff;font-weight:600}
+.facs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.facs span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--card)}
+.tb{display:inline-block;border-radius:999px;padding:0 9px;font-size:12px;font-weight:700;color:#fff;background:#888;vertical-align:1px}
+.tb.t-bronze{background:#b07a45}.tb.t-silver{background:#7d8792}.tb.t-gold{background:linear-gradient(135deg,#E0BC62,#C9A34E);color:#2a1a00}
+.adm-gold select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.gadm select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:auto!important}
+.join-plans{display:block;margin:6px auto 0;border:0;background:none;color:var(--wine);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:2px 6px}
+.pp{z-index:1600}.pp-in{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.pp-hero{text-align:center;max-width:760px;margin:6px auto 10px}.pp-hero h1{font-size:clamp(38px,6vw,60px);margin:4px 0 10px}.pp-hero p{font-size:16px}
+.pp-k{text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;font-weight:700;color:var(--wine);margin:0}
+.pp-cur{background:var(--soft);border-radius:12px;padding:8px 12px;display:inline-block}
+.pp .ptog{display:flex;width:max-content;margin:10px auto 18px}
+.cgal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+.cgal button{aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in}
+.cgal img{width:100%;height:100%;object-fit:cover;display:block}
 /* news (visitors) */
 .nw{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--card)}
 .nw.hl{box-shadow:0 0 0 3px #E0BC62}
@@ -733,7 +778,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
     <ul class="slist" id="acTr"></ul>
     <h3>My wine taste</h3>
     <div class="wbox"><p id="acTaste"></p><button type="button" class="btn" id="acTasteBtn">Answer Dionysus's questions</button></div>
-    <div class="wbox"><p id="acWStat">Do you make wine? Ask the administrator to link your account to your winery.</p><button type="button" class="btn pri" id="acWinery">I’m a winery</button></div>
+    <div class="wbox"><p id="acWStat">Do you make wine? Ask the administrator to link your account to your winery.</p><button type="button" class="btn pri" id="acWinery">I’m a winery</button><button type="button" class="btn" id="acPlans">Plans &amp; prices</button></div>
   </form>
 </div>
 <div class="dlg" id="wineryDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wdTitle">
@@ -761,7 +806,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
 <div class="join" id="join" hidden role="complementary" aria-label="For wineries">
   <button type="button" class="join-x" id="joinX" aria-label="Make smaller">×</button>
   <button type="button" class="join-fig" id="joinFig" tabindex="-1" aria-label="Are you a winery? Open"><svg viewBox="0 0 140 172" role="img" aria-label="Smiling winemaker waving and holding a glass of red wine"><ellipse cx="70" cy="168" rx="46" ry="4" fill="#2A1A1E" opacity=".08"/><ellipse cx="70" cy="62" rx="31" ry="33" fill="#5A2E1E"/><path d="M40 62 Q35 98 47 108 L57 101 Q49 84 51 62 Z M100 62 Q105 98 93 108 L83 101 Q91 84 89 62 Z" fill="#5A2E1E"/><path d="M36 172 Q34 118 50 105 Q70 97 90 105 Q106 118 104 172 Z" fill="#FFFDF8" stroke="#E2D8C6" stroke-width="1.5"/><path d="M54 102 L52 120 M86 102 L88 120" stroke="#B3141F" stroke-width="4" stroke-linecap="round"/><path d="M51 119 H89 L94 172 H46 Z" fill="#B3141F"/><path d="M48 150 Q70 155 92 150" stroke="#8E1219" stroke-width="2" fill="none"/><path d="M68 128 H72 V132 C72 134 76 135 76 139 V145 H64 V139 C64 135 68 134 68 132 Z" fill="#C9A34E"/><rect x="63" y="86" width="14" height="17" rx="4" fill="#D9A07A"/><g class="join-wave"><path d="M46 110 Q29 101 25 76" stroke="#D9A07A" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M47 111 Q40 107 36 99" stroke="#FFFDF8" stroke-width="14" stroke-linecap="round"/><circle cx="25" cy="70" r="7.5" fill="#D9A07A"/><path d="M19 66 L17 60 M22 64 L21 57 M26 63 L27 56 M30 65 L32 59" stroke="#D9A07A" stroke-width="3.2" stroke-linecap="round"/></g><path d="M93 111 Q113 120 113 103" stroke="#D9A07A" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M93 111 Q101 114 105 118" stroke="#FFFDF8" stroke-width="14" stroke-linecap="round"/><path d="M102 74 H124 Q123 92 113 94 Q103 92 102 74 Z" fill="#fff" fill-opacity=".75" stroke="#C9A34E" stroke-width="1.5"/><path d="M103.3 83 H122.7 Q120.5 92 113 93 Q105.5 92 103.3 83 Z" fill="#B3141F"/><rect x="112" y="94" width="2.2" height="11" fill="#C9A34E"/><ellipse cx="113" cy="105.5" rx="6.5" ry="1.8" fill="#C9A34E"/><circle cx="113" cy="101" r="5.5" fill="#D9A07A"/><ellipse cx="70" cy="64" rx="22" ry="25" fill="#E8B48F"/><path d="M47 60 Q48 36 70 36 Q93 36 93 60 Q86 46 72 49 Q60 44 47 60 Z" fill="#5A2E1E"/><circle cx="70" cy="29" r="11" fill="#5A2E1E"/><path d="M79 26 Q86 18 92 24 Q86 30 79 26 Z" fill="#4E7A3A"/><circle cx="84" cy="32" r="3" fill="#5B2A6B"/><circle cx="89" cy="31" r="3" fill="#6E3A80"/><circle cx="86.5" cy="36" r="3" fill="#5B2A6B"/><path d="M57 56 Q61 53.5 65 55.5 M75 55.5 Q79 53.5 83 56" stroke="#5A2E1E" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M57.5 64 Q61 59.5 64.5 64 M75.5 64 Q79 59.5 82.5 64" stroke="#2A1A1E" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M70 66 Q67.5 72 71 73" stroke="#C48A62" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M62 77 Q70 87 78 77 Z" fill="#8E1219"/><path d="M65 79.5 Q70 83 75 79.5" stroke="#fff" stroke-width="2" fill="none" opacity=".9"/><circle cx="57" cy="72" r="4.5" fill="#E07A6A" opacity=".35"/><circle cx="83" cy="72" r="4.5" fill="#E07A6A" opacity=".35"/><circle cx="48" cy="72" r="2.6" fill="#C9A34E"/><circle cx="92" cy="72" r="2.6" fill="#C9A34E"/></svg></button>
-  <div class="join-talk"><div class="join-bub"><b>Are you a winery?</b>Join Winear.me</div><button type="button" class="join-btn" id="joinBtn">Create your winery</button></div>
+  <div class="join-talk"><div class="join-bub"><b>Are you a winery?</b>Join Winear.me</div><button type="button" class="join-btn" id="joinBtn">Create your winery</button><button type="button" class="join-plans" id="joinPlans">Plans &amp; prices</button></div>
 </div>
 <div class="legend" id="legend"></div>
 <div class="fsheet" id="fsheet" role="dialog" aria-label="Filter the map" hidden></div>
@@ -806,6 +851,11 @@ const markers=L.layerGroup().addTo(map);
 const TILES={idx:null,loaded:new Set(),loading:new Map(),cat:new Set(),all:null},TILE_MINZ=7;
 
 const okLL=w=>!!w&&typeof w.lat==="number"&&typeof w.lng==="number"&&Math.abs(w.lat)<=90&&Math.abs(w.lng)<=180;
+const TIERS=["free","bronze","silver","gold"];
+const tierOf=id=>{const g=id&&S.gold&&S.gold[id];return g&&g.active?(TIERS.includes(g.tier)&&g.tier!=="free"?g.tier:"gold"):"free"};
+const tierAtLeast=(id,t)=>TIERS.indexOf(tierOf(id))>=TIERS.indexOf(t);
+// public card: paid features show while the plan is on; listings without an owner show what they have
+const showT=(w,t)=>!w.managed||TIERS.indexOf(w.tier||"free")>=TIERS.indexOf(t);
 function all(){
   const live=S.live||{},ids=new Set(),base=[];
   for(const w of S.catalog){ids.add(w.id);const o=live[w.id];
@@ -814,7 +864,7 @@ function all(){
     const m={...w,...o,id:w.id,user:!!o.ownerUid,managed:!!o.ownerUid};if(!okLL(o)){m.lat=w.lat;m.lng=w.lng}base.push(m)}
   for(const[id,o]of Object.entries(live))if(!ids.has(id)&&o.published!==false&&okLL(o))base.push({...o,id,user:true,managed:!!o.ownerUid});
   const mine=Object.entries(S.mine).filter(([id,w])=>S.approved.has(id)&&w.published!==false&&isFinite(+w.lat)&&isFinite(+w.lng)).map(([id,w])=>({...w,id,user:true}));
-  const out=base.concat(mine),G=S.gold||{};for(const w of out)w.gold=!!(G[w.id]&&G[w.id].active);
+  const out=base.concat(mine),G=S.gold||{};for(const w of out){const g=G[w.id];w.tier=g&&g.active?(TIERS.includes(g.tier)&&g.tier!=="free"?g.tier:"gold"):"free";w.gold=w.tier==="gold"}
   return out;
 }
 /* Draws only what is on screen (plus a margin) and groups nearby wineries on a grid: fast at any number of wineries.
@@ -1015,7 +1065,7 @@ function evCard(w,e,showWinery){
   <div class="acts">
    <a class="btn" href="${esc(gcal(w,e))}" target="_blank" rel="noopener">＋ Google Calendar</a>
    <button class="btn ${sv?"on":""}" data-save="${esc(planKey(w,e))}" ${S.id?"":"disabled title='Sign in to save'"}>${sv?"★ Saved":"☆ Save to my plans"}</button>
-   ${w.managed&&new Date(e.end||e.start)>=NOW?`<button class="btn" data-book="${esc(w.id)}|${esc(e.id)}">✋ Sign up</button>`:""}
+   ${w.managed&&showT(w,"silver")&&new Date(e.end||e.start)>=NOW?`<button class="btn" data-book="${esc(w.id)}|${esc(e.id)}">✋ Sign up</button>`:""}
    ${showWinery?`<button class="btn" data-open="${esc(w.id)}">View winery</button>`:""}
   </div></div>`;
 }
@@ -1049,26 +1099,27 @@ function priceList(x){
 function contactBlock(w){
   const web=/^https?:\/\//i.test(w.website||"")?w.website:"",tel=String(w.phone||"").replace(/[^\d+]/g,""),mail=/^[^\s@]+@[^\s@]+$/.test(w.email||"")?w.email:"";
   const dir=`https://www.google.com/maps/dir/?api=1&destination=${+w.lat},${+w.lng}`;
-  return `<div class="contact">${w.managed&&w.bookable!==false?`<button class="btn pri" data-book="${esc(w.id)}">📅 Book a visit</button>`:""}<a class="btn" href="${esc(dir)}" target="_blank" rel="noopener" data-track="directions">🧭 Directions</a>${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener" data-track="website">Website ↗</a>`:""}${tel?`<a class="btn" href="tel:${esc(tel)}" data-track="calls">📞 Call</a>`:""}${mail?`<a class="btn" href="mailto:${esc(mail)}">✉ Email</a>`:""}</div>${w.address?`<p class="note" style="margin-top:-4px">📍 ${esc(w.address)}</p>`:""}`;
+  return `<div class="contact">${w.managed&&w.bookable!==false&&showT(w,"silver")?`<button class="btn pri" data-book="${esc(w.id)}">📅 Book a visit</button>`:""}<a class="btn" href="${esc(dir)}" target="_blank" rel="noopener" data-track="directions">🧭 Directions</a>${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener" data-track="website">Website ↗</a>`:""}${tel?`<a class="btn" href="tel:${esc(tel)}" data-track="calls">📞 Call</a>`:""}${mail?`<a class="btn" href="mailto:${esc(mail)}">✉ Email</a>`:""}${socLinks(w)}</div>${w.address?`<p class="note" style="margin-top:-4px">📍 ${esc(w.address)}</p>`:""}`;
 }
 S.lang=/^el\b/i.test(navigator.language||"")?"el":"en";
 function renderWinery(){
   const w=find(S.open);if(!w)return closePanel();
   const st=STYLES[w.style]||STYLES.red;
   const fbS=!!S.fbUser,svW=fbS&&isSavedW(w.id);loadPhotos(w);
-  const ph=w.photos||{},cover=ph.cover?photoUrl(w.id,"cover"):"",logo=ph.logo?photoUrl(w.id,"logo"):"",on=openState(w);
-  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.gold?'<span class="gb" title="Gold member">✦ Gold</span>':""}${w.managed?'<span title="This page is managed by the winery">✓ By the winery</span>':""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>`:""}${(isManager(w.id)||isAdminUser(S.fbUser))&&!w.gold?`<button class="svw gold" data-gold="${esc(w.id)}">★ Become Gold</button>`:""}</div>`;
+  const ph=showT(w,"silver")?(w.photos||{}):{},cover=ph.cover?photoUrl(w.id,"cover"):"",logo=ph.logo?photoUrl(w.id,"logo"):"",on=openState(w);
+  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.gold?'<span class="gb" title="Gold member">✦ Gold</span>':""}${w.managed?(w.tier&&w.tier!=="free"?'<span class="vb" title="Verified Listing: managed by the winery, a Winear.me member">✓ Verified</span>':'<span title="This page is managed by the winery">By the winery</span>'):""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>`:""}${(isManager(w.id)||isAdminUser(S.fbUser))&&!w.gold?`<button class="svw gold" data-gold="${esc(w.id)}">★ ${w.tier&&w.tier!=="free"?"Upgrade plan":"Plans"}</button>`:""}</div>`;
   const tabs=[["story","Story"],["wines",`Wines (${(w.wines||[]).length})`],["events",`Events (${(w.events||[]).length})`]];
   let body="";
   if(S.tab==="story"){
-    const en=String(w.story||"").trim(),el=String(w.story_el||"").trim(),both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
+    const en=String(w.story||"").trim(),el=showT(w,"bronze")?String(w.story_el||"").trim():"",both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
     const txt=lang==="el"?w.story_el:w.story;
     const gfull=w.gold?`<button type="button" class="gfull" data-gpage="${esc(w.id)}"><span aria-hidden="true" style="font-size:22px">✦</span><span><b>Open the full winery page</b><small>Photos, videos, offers and news</small></span><span class="ar" aria-hidden="true">→</span></button>`:"";
-    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>). Is this your winery? Sign in and tap Account → I’m a winery to add your story, wines and events.</p>':w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
+    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${facBlock(w)}${galBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>). Is this your winery? Sign in and tap Account → I’m a winery to add your story, wines and events.</p>':w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
   }
-  if(S.tab==="wines")body=(w.wines||[]).length?(w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
-    return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b><span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
-  if(S.tab==="events"){const evs=[...(w.events||[])].filter(e=>e&&e.start).sort((a,b)=>new Date(a.start)-new Date(b.start));const up=evs.filter(e=>new Date(e.end||e.start)>=NOW);body=up.length?up.map(e=>evCard(w,e,false)).join(""):'<p class="empty">No upcoming events.</p>'}
+  const promo=w.tier==="gold"||!w.managed;
+  if(S.tab==="wines")body=(w.wines||[]).length?(promo?[...w.wines].sort((a,b)=>!!b.feat-!!a.feat):w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
+    return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b>${promo&&x.feat?'<span class="feat">★ Featured</span>':""}<span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
+  if(S.tab==="events"){const evs=[...(w.events||[])].filter(e=>e&&e.start).sort((a,b)=>new Date(a.start)-new Date(b.start));const up=evs.filter(e=>new Date(e.end||e.start)>=NOW);if(promo)up.sort((a,b)=>!!b.feat-!!a.feat);body=up.length?up.map(e=>evCard(w,e,false)).join(""):'<p class="empty">No upcoming events.</p>'}
   const hd=`<div class="ph${cover?" cov":""}"${cover?` style="background-image:linear-gradient(180deg,#0000 0%,#0008 50%,#000d),url('${cover}')"`:""}><button class="x" aria-label="Close">×</button>${cover?`<button class="czoom" data-zoom="${esc(w.id)}|cover" aria-label="Bigger cover photo"></button>`:""}<div class="tt">${logo?`<img class="logo" src="${logo}" alt="">`:""}<div><h2>${esc(w.name)}</h2><div class="sub">${esc(w.region)} · ${esc(w.country)}</div></div></div>${meta}</div>`;
   show(hd+`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</div><div class="pb">${body}</div>`,"winery");
 }
@@ -1711,7 +1762,7 @@ function renderWinerySection(){
   const r=S.fbReq,btn=$("#acWinery"),st=$("#acWStat"),p=S.profile||{};
   btn.hidden=false;
   const mid=myWineryId();
-  if(mid){const w=find(mid)||S.live[mid];st.textContent=(S.role==="winery"?"Winery account ✓":"Winery team ✓")+(w?` · ${w.name}`:"");btn.textContent="✎ Edit my winery";return}
+  if(mid){const w=find(mid)||S.live[mid];st.textContent=(S.role==="winery"?"Winery account ✓":"Winery team ✓")+(w?` · ${w.name}`:"")+" · Plan: "+TIER_N[tierOf(mid)];btn.textContent="✎ Edit my winery";return}
   if(S.role==="winery"&&!S.viewAs){st.textContent="Winery account ✓";btn.hidden=true;return}
   if(r&&r.status==="new"){st.textContent=`Request sent for “${r.wineryName||"your winery"}”. The administrator will link your account soon.`;btn.textContent="Edit request"}
   else if(r&&r.status==="rejected"){st.textContent="Your last winery request was not approved. You can send a new one.";btn.textContent="I’m a winery"}
@@ -1728,6 +1779,7 @@ ac.addEventListener("click",e=>{if(e.target===ac)return closeAccount();
   const bc=e.target.closest("[data-bkcancel]");if(bc){if(!confirm("Cancel this booking?"))return;
     S.fs.collection("bookings").doc(bc.dataset.bkcancel).update({status:"cancelled",updatedAt:TS()}).then(()=>{toast("Booking cancelled.");loadMyBookings()}).catch(()=>toast("Couldn't cancel."));return}
 });
+$("#acPlans").onclick=()=>{closeAccount();const mid=myWineryId();mid?openGoldTab(mid,"gold"):window.openPlans?.()};
 $("#acWinery").onclick=()=>myWineryId()?openEditor(myWineryId()):openWineryDlg();
 $("#acctForm").onsubmit=async e=>{
   e.preventDefault();const u=S.fbUser;if(!u||!S.fs)return toast("Sign-in or database isn't ready yet.");
@@ -1786,6 +1838,7 @@ $("#acctForm").onsubmit=async e=>{
   window.joinSync=()=>{const has=!!(S.fbUser&&(myWineryId()||(!S.viewAs&&S.role==="winery")));card.hidden=has};
   setMin(jl("winear.joinMin")==="1");window.joinSync();
   $("#joinX").onclick=()=>setMin(true);
+  $("#joinPlans").onclick=()=>window.openPlans?.();
   fig.onclick=()=>{if(card.classList.contains("min"))setMin(false)};
   const go=()=>myWineryId()?openEditor(myWineryId()):openWineryDlg();
   $("#joinBtn").onclick=()=>{
@@ -1857,7 +1910,7 @@ function applyLive(wins,gold){
   if(S.myTeamDocs)for(const[id,d]of Object.entries(S.myTeamDocs))if(S.live[id])S.live[id].team=d.team;
   if(gold){S.gold=gold;S.goldLoaded=true;for(const[id,o]of Object.entries(S.goldLocal||{}))if(now-o.at<15*60e3)S.gold[id]={...(S.gold[id]||{}),...o.d};else delete S.goldLocal[id]}
   watchInbox();drawMarkers();rerender();if(!ac.hidden)renderSaved();
-  if(gold&&E&&["gold","gallery","news"].includes(E.tab))renderEd();
+  if(gold&&E&&["gold","gallery","news","extras"].includes(E.tab))renderEd();
 }
 async function liveFetch(){
   try{
@@ -1916,8 +1969,9 @@ function closeEditor(force){
   if(E.map){try{E.map.stop();E.map.off();E.map.remove()}catch{}E.map=null}ed.hidden=true;ed.innerHTML="";E=null;
 }
 function edBody(){
+  if(LOCK_NEED[E.tab]&&!edCan(E.id,LOCK_NEED[E.tab]))return lockBox(LOCK_NEED[E.tab],LOCK_WHAT[E.tab]);
   if(["photos","hours","inbox","stats","team"].includes(E.tab))return moreTab();
-  if(["gold","gallery","news"].includes(E.tab))return goldTab();
+  if(["gold","gallery","news","extras"].includes(E.tab))return goldTab();
   const d=E.d,v=k=>esc(d[k]??"");
   const opt=(list,cur)=>list.map(([k,l])=>`<option value="${esc(k)}" ${k===cur?"selected":""}>${esc(l)}</option>`).join("");
   if(E.tab==="details")return`
@@ -1927,9 +1981,9 @@ function edBody(){
     <label for="ed-address">Address</label><input id="ed-address" data-k="address" maxlength="200" value="${v("address")}">
     <div class="row"><div><label for="ed-phone">Phone</label><input id="ed-phone" type="tel" data-k="phone" maxlength="40" value="${v("phone")}"></div><div><label for="ed-email">Email</label><input id="ed-email" type="email" data-k="email" maxlength="120" value="${v("email")}"></div></div>
     <label for="ed-website">Website</label><input id="ed-website" data-k="website" maxlength="200" value="${v("website")}" placeholder="https://">
-    <label for="ed-story">Your story</label><textarea id="ed-story" data-k="story" maxlength="6000" placeholder="Who you are, your vineyards, your grapes, what makes a visit special…">${v("story")}</textarea>
-    <div class="cnt"><span id="edStoryN">${String(d.story||"").length}</span>/6000 · a blank line starts a new paragraph</div>
-    <label for="ed-story_el">Η ιστορία σας στα Ελληνικά (optional)</label><textarea id="ed-story_el" data-k="story_el" maxlength="6000" lang="el" placeholder="Visitors can switch between English and Ελληνικά.">${v("story_el")}</textarea>`;
+    <label for="ed-story">Your story</label><textarea id="ed-story" data-k="story" maxlength="${Math.max(lim(E.id).story,String(d.story||"").length)}" placeholder="Who you are, your vineyards, your grapes, what makes a visit special…">${v("story")}</textarea>
+    <div class="cnt"><span id="edStoryN">${String(d.story||"").length}</span>/${lim(E.id).story.toLocaleString()} · a blank line starts a new paragraph${tierOf(E.id)!=="silver"&&tierOf(E.id)!=="gold"&&!isAdminUser(S.fbUser)?` · <button type="button" class="lnk" data-edtab="gold">longer story with ${tierOf(E.id)==="free"?"Bronze":"Silver"}</button>`:""}</div>
+    ${edCan(E.id,"bronze")?`<label for="ed-story_el">Η ιστορία σας στα Ελληνικά (optional)</label><textarea id="ed-story_el" data-k="story_el" maxlength="6000" lang="el" placeholder="Visitors can switch between English and Ελληνικά.">${v("story_el")}</textarea>`:lockLine("bronze","Greek version of your story")}`;
   if(E.tab==="location")return`
     <div class="adr"><input type="search" id="adrQ" maxlength="200" placeholder="Search an address or village" aria-label="Search an address"><button type="button" class="btn" id="adrGo">Search</button></div><div id="adrRes"></div>
     <p class="note" style="margin:6px 0 0">Tap the map where your winery is, or drag the pin. Switch to <b>Satellite</b> to find your buildings. Visitors get directions to this exact spot.</p>
@@ -1943,6 +1997,7 @@ function edBody(){
      <div class="row"><div><label for="w${i}p">Price per bottle</label><input id="w${i}p" data-w="${i}" data-f="price" value="${esc(x.price??"")}" inputmode="decimal"></div><div><label for="w${i}c">Currency</label><input id="w${i}c" data-w="${i}" data-f="cur" value="${esc(x.cur||"EUR")}" maxlength="3"></div></div>
      <label for="w${i}o">Tasting notes</label><textarea id="w${i}o" data-w="${i}" data-f="notes" maxlength="800">${esc(x.notes??"")}</textarea>
      <label for="w${i}u">Where to buy (link)</label><input id="w${i}u" data-w="${i}" data-f="url" value="${esc(x.url??"")}" maxlength="300" placeholder="https://your-shop…">
+     ${edCan(E.id,"gold")?`<label class="chk feat-chk"><input type="checkbox" data-feat="w,${i}" ${x.feat?"checked":""}> ★ Promote this wine (shown first, up to ${FEAT_MAX} wines or events)</label>`:""}
      ${(()=>{const sl="w_"+x.wid,has=d.photos&&d.photos[sl],src=has?photoUrl(E.id,sl):"";return`<div class="wph"><div class="pprev sm">${src?`<img src="${src}" alt="">`:'<span class="note">🍾</span>'}</div><label class="btn"><input type="file" accept="image/*" data-photo="${esc(sl)}" hidden>${has?"Replace bottle photo":"Add bottle photo"}</label>${has?`<button type="button" class="btn" data-rmphoto="${esc(sl)}">Remove</button>`:""}</div>`})()}
    </div>`).join("")+`${d.wines.length?"":'<p class="note">No wines yet. Add your first bottle.</p>'}<p style="margin-top:12px"><button type="button" class="btn" data-add="w">＋ Add a wine</button></p>`;
   if(E.tab==="events")return d.events.map((x,i)=>`<div class="box">
@@ -1951,6 +2006,7 @@ function edBody(){
      <div class="row"><div><label for="e${i}s">Starts</label><input type="datetime-local" id="e${i}s" data-e="${i}" data-f="start" value="${esc(x.start)}"></div><div><label for="e${i}e">Ends</label><input type="datetime-local" id="e${i}e" data-e="${i}" data-f="end" value="${esc(x.end)}"></div></div>
      <label for="e${i}p">Price per person (0 = free)</label><input id="e${i}p" data-e="${i}" data-f="price" value="${esc(x.price??"")}" inputmode="decimal">
      <label for="e${i}d">Description</label><textarea id="e${i}d" data-e="${i}" data-f="desc" maxlength="1000">${esc(x.desc??"")}</textarea>
+     ${edCan(E.id,"gold")?`<label class="chk feat-chk"><input type="checkbox" data-feat="e,${i}" ${x.feat?"checked":""}> ★ Promote this event (shown first, up to ${FEAT_MAX} wines or events)</label>`:""}
    </div>`).join("")+`${d.events.length?"":'<p class="note">No events yet: open days, tastings, harvest, dinners…</p>'}<p style="margin-top:12px"><button type="button" class="btn" data-add="e">＋ Add an event</button></p>`;
 }
 function renderEd(){
@@ -2033,12 +2089,12 @@ ed.addEventListener("submit",async e=>{
   let web=s("website");if(web&&!/^https?:\/\//i.test(web))web="https://"+web;
   const wines=d.wines.filter(x=>String(x.name||"").trim()).map(x=>{let url=String(x.url||"").trim();if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
     return clean({...x,wid:x.wid||"w"+Math.random().toString(36).slice(2,9),name:String(x.name).trim(),type:WTYPES.includes(x.type)?x.type:"Red",vintage:String(x.vintage??"").trim(),price:numOr(x.price),cur:(String(x.cur||"EUR").trim().toUpperCase()||"EUR").slice(0,3),notes:String(x.notes??"").trim(),url})});
-  const events=d.events.filter(x=>String(x.title||"").trim()&&x.start).map(x=>({id:x.id||"e"+Math.random().toString(36).slice(2,8),title:String(x.title).trim(),start:x.start,end:x.end&&x.end>=x.start?x.end:x.start,price:numOr(x.price),desc:String(x.desc??"").trim()}));
+  const events=d.events.filter(x=>String(x.title||"").trim()&&x.start).map(x=>({id:x.id||"e"+Math.random().toString(36).slice(2,8),title:String(x.title).trim(),start:x.start,end:x.end&&x.end>=x.start?x.end:x.start,price:numOr(x.price),desc:String(x.desc??"").trim(),...(x.feat?{feat:true}:{})}));
   const doc=clean({name,region:s("region"),country:s("country"),founded:s("founded"),style:STYLES[d.style]?d.style:"red",hours:s("hours"),address:s("address"),phone:s("phone"),email:s("email"),website:web,story:s("story"),
     story_el:s("story_el"),bookable:d.bookable!==false,
     openHours:Object.fromEntries(DAYS.map(([k])=>{const v=d.openHours&&d.openHours[k];return[k,Array.isArray(v)&&hm(v[0])!=null&&hm(v[1])!=null?[v[0],v[1]]:null]})),
     team:isTeamOnly(E.id)?undefined:(Array.isArray(d.team)?d.team.slice(0,10):[]),
-    page:d.page&&(isGold(E.id)||isAdminUser(S.fbUser))?cleanPage(d.page):undefined,
+    page:d.page&&(tierAtLeast(E.id,"bronze")||isAdminUser(S.fbUser))?cleanPage(d.page):undefined,
     wines,events,published:d.published!==false,real:d.real?true:undefined,ownerUid:d.ownerUid!==undefined?d.ownerUid:(S.role==="winery"&&S.profile&&S.profile.wineryId===E.id?u.uid:""),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   if(okLL(d)){doc.lat=d.lat;doc.lng=d.lng}
   const btn=$("#edSave");btn.disabled=true;btn.textContent="Saving…";
@@ -2257,7 +2313,11 @@ function moreTab(){
   if(E.tab==="stats"){
     if(!E.stats){S.fs.collection("stats").doc(id).get().then(s=>{if(E&&E.id===id){E.stats=s.exists?s.data():{};if(E.tab==="stats")renderEd()}}).catch(()=>{if(E){E.stats={err:1};renderEd()}});return'<p class="note" style="margin-top:12px">Loading…</p>'}
     if(E.stats.err)return'<p class="note" style="margin-top:12px">Stats are not available yet.</p>';
-    return`<div class="stats">${STAT_KEYS.map(([k,l])=>`<div class="stat"><b>${(+E.stats[k]||0).toLocaleString()}</b><span>${l}</span></div>`).join("")}</div>
+    const ST={views:"bronze",directions:"silver",website:"silver",calls:"silver",bookings:"silver",saves:"gold",page:"gold",follows:"gold"};
+    if(edCan(id,"gold")&&E.fol===undefined&&S.fs){E.fol=null;S.fs.collection("wineries").doc(id).collection("followers").get().then(s=>{if(E&&E.id===id){E.fol=s.docs.map(x=>x.data());if(E.tab==="stats")renderEd()}}).catch(()=>{if(E&&E.id===id)E.fol={err:1}})}
+    return`<div class="stats">${STAT_KEYS.map(([k,l])=>edCan(id,ST[k]||"silver")?`<div class="stat"><b>${(+E.stats[k]||0).toLocaleString()}</b><span>${l}</span></div>`:`<div class="stat lockd"><b>🔒</b><span>${l} · ${TIER_N[ST[k]||"silver"]}</span></div>`).join("")}
+      ${edCan(id,"gold")?`<div class="stat"><b>${Array.isArray(E.fol)?E.fol.length:"…"}</b><span>Followers</span></div>`:`<div class="stat lockd"><b>🔒</b><span>Followers · Gold</span></div>`}</div>
+      ${tierOf(id)!=="gold"&&!isAdminUser(S.fbUser)?`<p class="note">More statistics with a higher plan. <button type="button" class="lnk" data-edtab="gold">See plans</button></p>`:""}
       <p class="note">Counted since your page went live. Your own visits are not counted.</p>`;}
   if(E.tab==="team"){const t=Array.isArray(d.team)?d.team:[];
     return`<p class="note" style="margin:8px 0">People you add can edit this winery and answer bookings after signing in with that Google email. They can't change the team.</p>
@@ -2267,13 +2327,14 @@ function moreTab(){
   return"";
 }
 function edTabs(){
-  const d=E.d,live=!!S.live[E.id]||E.exists,owner=!isTeamOnly(E.id);
-  const t=[["details","Details"],["hours","Hours"],["location","Location"+(okLL(d)?" ✓":"")],["photos","Photos"],["wines",`Wines (${d.wines.length})`],["events",`Events (${d.events.length})`]];
-  if(live&&inboxFor===E.id)t.push(["inbox","Inbox"+(inboxNew()?` (${inboxNew()})`:"")]);
-  if(live)t.push(["stats","Stats"]);
+  const d=E.d,id=E.id,live=!!S.live[id]||E.exists,owner=!isTeamOnly(id);
+  const L=(k,l)=>[k,LOCK_NEED[k]&&!edCan(id,LOCK_NEED[k])?l+" 🔒":l];
+  const t=[["details","Details"],["hours","Hours"],["location","Location"+(okLL(d)?" ✓":"")],L("photos","Photos"),L("wines",`Wines (${d.wines.length})`),L("events",`Events (${d.events.length})`)];
+  if(live&&inboxFor===id&&edCan(id,"silver"))t.push(["inbox","Inbox"+(inboxNew()?` (${inboxNew()})`:"")]);
+  if(live)t.push(L("stats","Stats"));
   if(live&&owner)t.push(["team","Team"]);
-  t.push(["gold",isGold(E.id)?"✦ Gold":"★ Gold"]);
-  if(isGold(E.id)||isAdminUser(S.fbUser))t.push(["gallery","Gallery & videos"],["news","News & newsletter"]);
+  t.push(L("extras","Profile extras"),L("gallery",edCan(id,"gold")?"Gallery & videos":"Gallery"),L("news",edCan(id,"gold")?"News & newsletter":"News"));
+  t.push(["gold",(tierOf(id)==="free"?"★ ":"✦ ")+"Plan: "+TIER_N[tierOf(id)]]);
   return t;
 }
 function updEdTabs(){const b=ed.querySelector('[data-edtab=inbox]');if(b)b.textContent="Inbox"+(inboxNew()?` (${inboxNew()})`:"")}
@@ -2395,7 +2456,7 @@ function renderAuth(){
 const GOLD_PRICE="Small monthly fee · price and online payment coming soon";
 const GOLD_RADIUS=300,GOLD_NEWS_PER_MONTH=4,GOLD_PHOTOS=24,GOLD_VIDEOS=10;
 S.gold={};S.goldReq={};S.news=[];S.goldLoaded=false;S.myLoc=null;
-const isGold=id=>!!(id&&S.gold[id]&&S.gold[id].active);
+const isGold=id=>tierOf(id)==="gold";
 const isManager=id=>!!(S.fbUser&&id&&myWineryIds().includes(id));
 const FACILITIES=[["tastings","Wine tastings"],["tours","Cellar tours"],["shop","Wine shop"],["restaurant","Restaurant"],["food","Food pairing"],["rooms","Rooms to stay"],["eventspace","Event space"],["weddings","Weddings"],["groups","Groups welcome"],["kids","Child friendly"],["pets","Pets welcome"],["access","Wheelchair access"],["parking","Free parking"],["coach","Coach parking"],["picnic","Picnic area"],["view","Vineyard views"],["organic","Organic"],["bio","Biodynamic"]];
 const SOCIAL=[["instagram","Instagram"],["facebook","Facebook"],["tiktok","TikTok"],["youtube","YouTube"],["x","X"],["linkedin","LinkedIn"]];
@@ -2656,23 +2717,15 @@ const GOLD_BENEFITS=[["🏛","Your own winery page","A full page at winear.me/?w
 function goldTab(){
   const id=E.id,d=E.d,g=S.gold[id],gold=isGold(id),adm=isAdminUser(S.fbUser);
   if(!d.page)d.page=pageOf(d);const p=d.page;
-  if(E.tab==="gold"){
-    if(S.goldReq[id]===undefined&&S.fs){S.goldReq[id]=null;S.fs.collection("goldRequests").doc(id).get().then(s=>{S.goldReq[id]=s.exists?s.data():false;if(E&&E.id===id&&E.tab==="gold")renderEd()}).catch(()=>{S.goldReq[id]=false})}
-    const rq=S.goldReq[id];
-    const admBox=adm?`<div class="gadm"><b>Administrator</b><span>${gold?"Gold is on for this winery.":"Gold is off for this winery."}</span><button type="button" class="btn ${gold?"":"goldbtn"}" id="${gold?"goldOff":"goldOn"}">${gold?"End Gold":"Turn Gold on"}</button></div>`:"";
-    if(!gold)return`<div class="ghero"><div class="gstar" aria-hidden="true">✦</div><h3>Winear.me Gold</h3><p>Your listing stays free: story, wines and events. Gold turns it into your own winery website inside Winear.me, and lets you reach wine lovers near you.</p></div>
-      <ul class="gben">${GOLD_BENEFITS.map(([i,t,s])=>`<li><span aria-hidden="true">${i}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></li>`).join("")}</ul>
-      <p class="gprice">${esc(GOLD_PRICE)}</p>
-      ${rq&&rq.status==="new"?`<div class="gstat">✓ Request sent${rq.createdAt?" on "+esc(dShort(rq.createdAt)):""}. The Winear.me team will contact you at <b>${esc(rq.email||"")}</b> to start your Gold membership.</div>`
-        :rq&&rq.status==="declined"?`<div class="gstat">Your last request was not accepted. You can send a new one.</div>`:""}
-      <div class="gacts">${rq&&rq.status==="new"?"":`<button type="button" class="btn goldbtn big" id="goldReq">★ Become a Gold member</button>`}<button type="button" class="btn" data-gprev>Preview my Gold page</button></div>
-      <p class="note">No payment is taken yet. After you send the request we'll get in touch, and once your membership starts all Gold tools appear here.</p>${admBox}`;
+  if(E.tab==="gold")return planTab();
+  if(E.tab==="extras"){
     const used=newsUsed(id);
-    return`<div class="ghero on"><div class="gstar" aria-hidden="true">✦</div><h3>You're a Gold member</h3><p>${g.since?"Since "+esc(dShort(g.since))+" · ":""}Your page: <a href="/?w=${encodeURIComponent(id)}" target="_blank" rel="noopener">winear.me/?w=${esc(id)}</a></p>
-      <div class="gacts"><button type="button" class="btn" data-gprev>Open my Gold page</button><button type="button" class="btn" id="gCopyLink">Copy page link</button></div></div>
-      <p class="note">News this month: ${used} of ${GOLD_NEWS_PER_MONTH} · Photos: ${p.gallery.length} of ${GOLD_PHOTOS} · Videos: ${p.videos.length} of ${GOLD_VIDEOS}</p>
-      <label for="g-tagline">Tagline (one line under your name)</label><input type="text" id="g-tagline" data-g="tagline" maxlength="140" value="${esc(p.tagline)}" placeholder="e.g. Volcanic Assyrtiko from 200-year-old vines">
-      <h4 class="gh">Extra sections</h4><p class="note">Add sections to your story: the vineyards, the family, the cellar, food at the winery…</p>
+    return`<p class="note" style="margin-top:8px">These details appear on your winery card${edCan(id,"gold")?" and on your full Gold page":""}. Press <b>Save</b> to publish them.</p>
+      <h4 class="gh">Social media</h4>${edCan(id,"bronze")?`<div class="gsoc">${SOCIAL.map(([k,l])=>`<div><label for="gso-${k}">${esc(l)}</label><input type="text" id="gso-${k}" data-gso="${k}" maxlength="200" value="${esc(p.social[k]||"")}" placeholder="https://"></div>`).join("")}</div>`:lockLine("bronze","Social media links")}
+      <h4 class="gh">At the winery</h4>${edCan(id,"silver")?`<p class="note">Visitor areas, tastings and experiences you offer.</p><div class="gfac">${FACILITIES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-gf="${k}" ${p.facilities.includes(k)?"checked":""}> ${esc(l)}</label>`).join("")}</div>
+      <label for="g-languages">Languages you speak</label><input type="text" id="g-languages" data-g="languages" maxlength="120" value="${esc(p.languages)}" placeholder="e.g. Greek, English, German">`:lockLine("silver","Visitor areas, tastings and experiences")}
+      <h4 class="gh">✦ Your full winery page</h4>${edCan(id,"gold")?`<p class="note">News this month: ${used} of ${lim(id).news} · <button type="button" class="lnk" data-gprev>Open my Gold page</button></p><label for="g-tagline">Tagline (one line under your name)</label><input type="text" id="g-tagline" data-g="tagline" maxlength="140" value="${esc(p.tagline)}" placeholder="e.g. Volcanic Assyrtiko from 200-year-old vines">
+      <h4 class="gh">Extra sections</h4><p class="note">Tell your story at length: your history, your team, your philosophy, the vineyards, food at the winery…</p>
       ${p.sections.map((x,i)=>`<div class="box"><div class="bxa"><button type="button" data-gdel="sections,${i}">Remove</button></div><label for="gs${i}t">Title</label><input type="text" id="gs${i}t" data-gl="sections,${i},title" maxlength="80" value="${esc(x.title)}"><label for="gs${i}x">Text</label><textarea id="gs${i}x" data-gl="sections,${i},text" maxlength="3000">${esc(x.text)}</textarea></div>`).join("")}
       ${p.sections.length<8?`<p><button type="button" class="btn" data-gadd="sections">＋ Add a section</button></p>`:""}
       <h4 class="gh">Special offers</h4>
@@ -2681,52 +2734,49 @@ function goldTab(){
       ${p.offers.length<10?`<p><button type="button" class="btn" data-gadd="offers">＋ Add an offer</button></p>`:""}
       <h4 class="gh">Awards</h4>
       ${p.awards.map((x,i)=>`<div class="row gaw"><div style="flex:0 0 90px"><label for="ga${i}y">Year</label><input type="text" id="ga${i}y" data-gl="awards,${i},year" maxlength="4" inputmode="numeric" value="${esc(x.year)}"></div><div><label for="ga${i}n">Award</label><input type="text" id="ga${i}n" data-gl="awards,${i},name" maxlength="140" value="${esc(x.name)}" placeholder="e.g. Decanter WWA Gold – Assyrtiko 2022"></div><div style="flex:0 0 auto;align-self:end"><button type="button" class="btn" data-gdel="awards,${i}" aria-label="Remove award">×</button></div></div>`).join("")}
-      ${p.awards.length<30?`<p><button type="button" class="btn" data-gadd="awards">＋ Add an award</button></p>`:""}
-      <h4 class="gh">At the winery</h4><div class="gfac">${FACILITIES.map(([k,l])=>`<label class="chk"><input type="checkbox" data-gf="${k}" ${p.facilities.includes(k)?"checked":""}> ${esc(l)}</label>`).join("")}</div>
-      <label for="g-languages">Languages you speak</label><input type="text" id="g-languages" data-g="languages" maxlength="120" value="${esc(p.languages)}" placeholder="e.g. Greek, English, German">
-      <h4 class="gh">Social media</h4><div class="gsoc">${SOCIAL.map(([k,l])=>`<div><label for="gso-${k}">${esc(l)}</label><input type="text" id="gso-${k}" data-gso="${k}" maxlength="200" value="${esc(p.social[k]||"")}" placeholder="https://"></div>`).join("")}</div>
-      <p class="note" style="margin-top:14px">Press <b>Save</b> to publish these changes on your Gold page.</p>${admBox}`;
+      ${p.awards.length<30?`<p><button type="button" class="btn" data-gadd="awards">＋ Add an award</button></p>`:""}`:lockLine("gold","Your own full page with history, team, philosophy, offers and awards")}`;
   }
-  if(E.tab==="gallery")return`<h4 class="gh" style="margin-top:6px">Gallery <span class="note">${p.gallery.length} of ${GOLD_PHOTOS} photos</span></h4>
-    <p class="note">Photos are resized automatically and appear on your Gold page right away. Add a short caption, and use the arrows to change the order.</p>
+  if(E.tab==="gallery")return`<h4 class="gh" style="margin-top:6px">Gallery <span class="note">${p.gallery.length} of ${lim(id).gallery} photos</span></h4>
+    <p class="note">Photos are resized automatically and appear ${edCan(id,"gold")?"on your Gold page":"on your winery card"} right away. Add a short caption, and use the arrows to change the order.</p>
     <div class="ggal">${p.gallery.map((x,i)=>{const src=photoUrl(id,x.s);return`<div class="gph"><div class="pprev">${src?`<img src="${src}" alt="">`:'<span class="note">Loading…</span>'}</div>
       <input type="text" data-gl="gallery,${i},c" maxlength="140" value="${esc(x.c||"")}" placeholder="Caption" aria-label="Caption for photo ${i+1}">
       <div class="bxa"><button type="button" data-gmv="${i},-1" ${i?"":"disabled"} aria-label="Move earlier">←</button><button type="button" data-gmv="${i},1" ${i<p.gallery.length-1?"":"disabled"} aria-label="Move later">→</button><button type="button" data-grm="${i}">Remove</button></div></div>`}).join("")}</div>
-    ${p.gallery.length<GOLD_PHOTOS?`<p><label class="btn goldbtn"><input type="file" accept="image/*" multiple data-gup hidden>＋ Add photos</label></p>`:""}
-    <h4 class="gh">Videos <span class="note">${p.videos.length} of ${GOLD_VIDEOS}</span></h4>
+    ${p.gallery.length<lim(id).gallery?`<p><label class="btn goldbtn"><input type="file" accept="image/*" multiple data-gup hidden>＋ Add photos</label></p>`:""}
+    ${edCan(id,"gold")?`<h4 class="gh">Videos <span class="note">${p.videos.length} of ${GOLD_VIDEOS}</span></h4>
     <p class="note">Upload your film to YouTube or Vimeo (free), then paste its link here. Visitors watch it on your page.</p>
     ${p.videos.map((x,i)=>{const v=vidInfo(x.url);return`<div class="box gvid"><div class="bxa"><button type="button" data-gdel="videos,${i}">Remove</button></div>${v&&v.thumb?`<img src="${esc(v.thumb)}" alt="" class="gthumb">`:""}
       <label for="gv${i}u">Video link</label><input type="text" id="gv${i}u" data-gl="videos,${i},url" maxlength="300" value="${esc(x.url)}" placeholder="https://www.youtube.com/watch?v=…">
       ${x.url&&!v?'<p class="note" style="color:#B3141F">This doesn\'t look like a YouTube or Vimeo link.</p>':""}
       <label for="gv${i}t">Title</label><input type="text" id="gv${i}t" data-gl="videos,${i},title" maxlength="100" value="${esc(x.title)}" placeholder="e.g. Harvest 2026"></div>`}).join("")}
-    ${p.videos.length<GOLD_VIDEOS?`<p><button type="button" class="btn" data-gadd="videos">＋ Add a video</button></p>`:""}
+    ${p.videos.length<GOLD_VIDEOS?`<p><button type="button" class="btn" data-gadd="videos">＋ Add a video</button></p>`:""}`:`<h4 class="gh">Videos</h4>${lockLine("gold","Videos on your page")}`}
     <p class="note">Press <b>Save</b> to publish captions and videos. New photos are saved at once.</p>`;
   if(E.tab==="news"){
-    const used=newsUsed(id),left=Math.max(0,GOLD_NEWS_PER_MONTH-used),mine=S.news.filter(n=>n.wineryId===id).sort((a,b)=>newsMs(b)-newsMs(a));
+    const used=newsUsed(id),left=Math.max(0,lim(id).news-used),mine=S.news.filter(n=>n.wineryId===id).sort((a,b)=>newsMs(b)-newsMs(a));
     if(E.fol===undefined&&S.fs){E.fol=null;S.fs.collection("wineries").doc(id).collection("followers").get().then(s=>{if(E&&E.id===id){E.fol=s.docs.map(x=>x.data());if(E.tab==="news")renderEd()}}).catch(err=>{console.warn(err);if(E&&E.id===id){E.fol={err:1};if(E.tab==="news")renderEd()}})}
     const fol=Array.isArray(E.fol)?E.fol:[],mails=fol.filter(f=>/^[^\s@]+@[^\s@]+$/.test(f.email||""));
     return`<h4 class="gh" style="margin-top:6px">📣 Send news</h4>
-    <p class="note">Shown on your Gold page and in “📣 News” for visitors within ${GOLD_RADIUS} km of your winery and your followers. With push on, they also get a notification on their phone or computer (if they turned notifications on). ${left} of ${GOLD_NEWS_PER_MONTH} left this month.</p>
+    <p class="note">Shown on your page and in “📣 News” for visitors within ${GOLD_RADIUS} km of your winery and your followers.${edCan(id,"gold")?" With push on, they also get a notification on their phone or computer (if they turned notifications on).":""} ${left} of ${lim(id).news} left this month.</p>
     <div class="row"><div><label for="gn-kind">Type</label><select id="gn-kind">${NEWS_KINDS.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join("")}</select></div><div><label for="gn-link">Link (optional)</label><input type="text" id="gn-link" maxlength="300" placeholder="https://"></div></div>
     <label for="gn-title">Title</label><input type="text" id="gn-title" maxlength="120" placeholder="e.g. Harvest open day this Saturday">
     <label for="gn-text">Message</label><textarea id="gn-text" maxlength="1000" placeholder="What's new? Keep it short and friendly." style="min-height:90px"></textarea>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" id="gn-push" checked> Also send a push notification</label>
+    ${edCan(id,"gold")?'<label class="chk" style="margin-top:10px"><input type="checkbox" id="gn-push" checked> Also send a push notification</label>':lockLine("gold","Push notifications and up to 4 news a month")}
     <p style="margin-top:10px"><button type="button" class="btn goldbtn" id="gnPost" ${left||isAdminUser(S.fbUser)?"":"disabled"}>📣 Publish news</button></p>
     ${mine.length?`<h4 class="gh">Your recent news</h4>${mine.map(n=>`<div class="box"><div class="bxa"><button type="button" data-gndel="${esc(n.id)}">Delete</button></div><small class="note">${esc(kindLbl(n.kind))} · ${esc(newsDate(n))}${n.push?" · push sent":""}</small><b style="display:block">${esc(n.title)}</b><p style="margin:4px 0 0;white-space:pre-wrap">${esc(n.text)}</p></div>`).join("")}`:""}
     <h4 class="gh">✉ Newsletter</h4>
-    ${E.fol===null?'<p class="note">Loading followers…</p>':E.fol&&E.fol.err?'<p class="note">Followers are not available yet. Publish the latest firestore.rules in the Firebase console.</p>':
+    ${edCan(id,"gold")?`${E.fol===null?'<p class="note">Loading followers…</p>':E.fol&&E.fol.err?'<p class="note">Followers are not available yet. Publish the latest firestore.rules in the Firebase console.</p>':
     `<p class="note"><b>${fol.length}</b> ${fol.length===1?"person follows":"people follow"} your winery; <b>${mails.length}</b> shared an email for your newsletter. Visitors follow you with the 🔔 Follow button on your Gold page.</p>
     ${mails.length?`<div class="gacts"><button type="button" class="btn" id="nlCopy">Copy all emails</button><button type="button" class="btn" id="nlCsv">Download list (CSV)</button></div>
     <label for="nl-sub">Subject</label><input type="text" id="nl-sub" maxlength="150" value="News from ${esc(d.name||"")}">
     <label for="nl-text">Newsletter text</label><textarea id="nl-text" maxlength="4000" placeholder="Dear friends of our winery…"></textarea>
     <p style="margin-top:10px"><button type="button" class="btn goldbtn" id="nlSend">✉ Open in my email app</button></p>
-    <p class="note">Your email app opens with the followers in BCC, so they don't see each other's addresses. Sending straight from Winear.me will come with the payment system.</p>`:""}`}`;
+    <p class="note">Your email app opens with the followers in BCC, so they don't see each other's addresses. Sending straight from Winear.me will come with the payment system.</p>`:""}`}`:lockLine("gold","Newsletter to your followers")}`;
   }
   return"";
 }
 function goldInput(t){
   if(!E||!E.d.page)return false;const p=E.d.page;
-  if(/^(gn-|nl-)/.test(t.id))return true;
+  if(/^(gn-|nl-|adm)/.test(t.id))return true;
+  if(t.dataset.feat)return true;
   if(t.dataset.g){p[t.dataset.g]=t.value;E.dirty=true;return true}
   if(t.dataset.gl){const[k,i,f]=t.dataset.gl.split(",");if(p[k][+i]){p[k][+i][f]=t.value;E.dirty=true}return true}
   if(t.dataset.gso){p.social[t.dataset.gso]=t.value;E.dirty=true;return true}
@@ -2734,7 +2784,12 @@ function goldInput(t){
   return false;
 }
 function goldChange(t){
-  if(!E||!E.d.page)return false;const p=E.d.page;
+  if(!E)return false;
+  if(t.id==="admTier"||t.id==="admPer")return true;
+  if(t.dataset.feat){const[k,i]=t.dataset.feat.split(","),arr=k==="w"?E.d.wines:E.d.events,n=E.d.wines.filter(x=>x.feat).length+E.d.events.filter(x=>x.feat).length;
+    if(t.checked&&n>=FEAT_MAX){t.checked=false;toast(`You can promote up to ${FEAT_MAX} wines or events. Untick one first.`);return true}
+    if(arr[+i]){if(t.checked)arr[+i].feat=true;else delete arr[+i].feat;E.dirty=true}return true}
+  if(!E.d.page)return false;const p=E.d.page;
   if(t.dataset.gf){const k=t.dataset.gf;p.facilities=p.facilities.filter(x=>x!==k);if(t.checked)p.facilities.push(k);E.dirty=true;return true}
   if(t.dataset.gup!==undefined&&t.files&&t.files.length){galleryUpload([...t.files]);return true}
   if(t.dataset.gl&&/,until$/.test(t.dataset.gl)){goldInput(t);return true}
@@ -2742,7 +2797,7 @@ function goldChange(t){
 }
 async function galleryUpload(files){
   const id=E.id,p=E.d.page;let n=0;
-  for(const f of files){if(!E||E.id!==id)break;if(p.gallery.length>=GOLD_PHOTOS){toast(`Up to ${GOLD_PHOTOS} photos.`);break}
+  for(const f of files){if(!E||E.id!==id)break;if(p.gallery.length>=lim(id).gallery){toast(`Up to ${lim(id).gallery} photos on your plan.`);break}
     const slot="g_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);toast(`Uploading photo ${n+1} of ${files.length}…`);
     if(await uploadPhoto(id,slot,f)){p.gallery.push({s:slot,c:""});n++;await saveGallery(id)}}
   if(E&&E.id===id)renderEd();if(n)toast(n===1?"Photo added to your gallery.":`${n} photos added to your gallery.`);
@@ -2754,6 +2809,7 @@ async function saveGallery(id){
 }
 function goldClick(b){
   if(!E)return false;const id=E.id,d=E.d;if(!d.page)d.page=pageOf(d);const p=d.page;
+  if(planClick(b))return true;
   if(b.dataset.gprev!==undefined){openGoldPage(id);return true}
   if(b.id==="goldReq"){requestGold(id,b);return true}
   if(b.id==="goldOn"||b.id==="goldOff"){if(b.id==="goldOff"&&!confirm("End Gold for this winery? Its Gold page and tools are hidden, the content is kept."))return true;setGold(id,b.id==="goldOn").then(()=>E&&renderEd());return true}
@@ -2783,7 +2839,8 @@ async function requestGold(id,btn){
   try{await S.fs.collection("goldRequests").doc(id).set(req);S.goldReq[id]={...req,createdAt:{toMillis:()=>Date.now()}};toast("Thank you! Your Gold request is sent. We'll contact you soon.");if(E&&E.id===id)renderEd()}
   catch(err){console.warn(err);btn.disabled=false;toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules in the Firebase console.":"Couldn't send right now. Please try again.")}
 }
-async function setGold(id,on){
+async function setGold(id,on){return setTier(id,on?"gold":"free",(S.gold[id]&&S.gold[id].period)||"month")}
+async function setGoldOld(id,on){
   const w=find(id)||S.live[id]||{};
   try{await S.fs.collection("gold").doc(id).set(on?{active:true,plan:"monthly",since:TS(),wineryName:String(w.name||""),by:myEmail()}:{active:false,endedAt:TS()},{merge:true});
     S.fs.collection("goldRequests").doc(id).get().then(s=>{if(s.exists&&s.data().status==="new")s.ref.update({status:on?"active":"ended",decidedAt:TS()})}).catch(()=>{});
@@ -2795,15 +2852,15 @@ async function setGold(id,on){
 }
 async function postNews(btn){
   const id=E.id,d=E.d,w=find(id)||{...d,id};
-  const title=$("#gn-title").value.trim(),text=$("#gn-text").value.trim(),kind=$("#gn-kind").value,push=$("#gn-push").checked;
+  const title=$("#gn-title").value.trim(),text=$("#gn-text").value.trim(),kind=$("#gn-kind").value,push=!!($("#gn-push")&&$("#gn-push").checked&&edCan(id,"gold"));
   let link=httpsUrl($("#gn-link").value);
   if(!title||!text)return toast("Add a title and a message.");
-  if(newsUsed(id)>=GOLD_NEWS_PER_MONTH&&!isAdminUser(S.fbUser))return toast(`You've sent ${GOLD_NEWS_PER_MONTH} news in the last 30 days.`);
+  if(newsUsed(id)>=lim(id).news&&!isAdminUser(S.fbUser))return toast(`You've sent ${lim(id).news} news in the last 30 days.`);
   const lat=okLL(d)?d.lat:+w.lat,lng=okLL(d)?d.lng:+w.lng;if(!isFinite(lat)||!isFinite(lng))return toast("Set your winery's location first.");
   btn.disabled=true;btn.textContent="Publishing…";
   try{
     const ref=await S.fs.collection("news").add({wineryId:id,wineryName:String(d.name||w.name||"").slice(0,120),lat:+lat,lng:+lng,kind,title,text,link,push,radius:GOLD_RADIUS,uid:S.fbUser.uid,createdAt:TS()});
-    let msg="Published on your Gold page and in 📣 News.";
+    let msg="Published on your page and in 📣 News.";
     if(push){try{const r=await fetch("/api/push/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({newsId:ref.id})}),j=await r.json().catch(()=>({}));
       msg=r.ok?`Published. Push notification sent to ${j.sent||0} ${j.sent===1?"device":"devices"} (${j.near||0} near you, ${j.followers||0} followers).`:`Published. Push not sent: ${j.error||"server error"}.`}catch{msg="Published. Push notifications aren't available right now."}}
     ["gn-title","gn-text","gn-link"].forEach(k=>{const x=$("#"+k);if(x)x.value=""});toast(msg);
@@ -2817,23 +2874,175 @@ async function postNews(btn){
 async function goldAdmin(body){
   if(!S.fs)return;let reqs=[];
   try{const s=await S.fs.collection("goldRequests").get();reqs=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt))}catch(e){console.warn("goldRequests",e.code||e)}
-  const waiting=reqs.filter(r=>r.status==="new"),mem=Object.entries(S.gold).filter(([,g])=>g.active);
+  const waiting=reqs.filter(r=>r.status==="new"),mem=Object.entries(S.gold).filter(([,g])=>g.active).sort((a,b)=>TIERS.indexOf(tierOf(b[0]))-TIERS.indexOf(tierOf(a[0])));
+  const pl=r=>TIERS.includes(r.plan)&&r.plan!=="free"?r.plan:"gold";
   const box=document.createElement("div");box.className="adm-gold";
-  box.innerHTML=`<h2 class="adm-h">✦ Gold requests <span class="badge">${waiting.length}</span></h2>
-    ${waiting.map(r=>`<div class="req"><b>${esc(r.wineryName||r.id)}</b><small>${esc(r.name||"")} · <a href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Winear.me Gold for "+(r.wineryName||""))}">${esc(r.email||"")}</a> · sent ${esc(dShort(r.createdAt))}</small>
-      <div class="acts" style="margin-top:10px"><button class="btn goldbtn" data-gon="${esc(r.id)}">Turn Gold on</button><button class="btn" data-gno="${esc(r.id)}">Decline</button><button class="btn" data-view="${esc(r.id)}">View on map</button></div></div>`).join("")||'<p class="note">No Gold requests waiting.</p>'}
-    <p class="note">Payment isn't built yet: contact the winery, agree the fee, then press “Turn Gold on”.</p>
-    <h2 class="adm-h">✦ Gold members <span class="badge">${mem.length}</span></h2>
-    ${mem.map(([id,g])=>`<div class="req orow"><div><b>${esc((find(id)||{}).name||g.wineryName||id)}</b><small>Gold since ${esc(dShort(g.since))}</small></div><div class="acts"><button class="btn" data-gpg="${esc(id)}">Open Gold page</button><button class="btn" data-edit="${esc(id)}">✎ Edit</button><button class="btn" data-goff="${esc(id)}">End Gold</button></div></div>`).join("")||'<p class="note">No Gold members yet. To try it, open any winery → ✎ Edit page → ★ Gold → Turn Gold on.</p>'}`;
+  box.innerHTML=`<h2 class="adm-h">✦ Plan requests <span class="badge">${waiting.length}</span></h2>
+    ${waiting.map(r=>`<div class="req"><b>${esc(r.wineryName||r.id)}</b> <span class="tb t-${pl(r)}">${TIER_N[pl(r)]}</span> · ${esc(priceTxt(pl(r),r.period||"month"))} excl. VAT
+      <small>${esc(r.name||"")} · <a href="mailto:${esc(r.email)}?subject=${encodeURIComponent("Winear.me "+TIER_N[pl(r)]+" plan for "+(r.wineryName||""))}">${esc(r.email||"")}</a> · sent ${esc(dShort(r.createdAt))}</small>
+      <div class="acts" style="margin-top:10px"><button class="btn goldbtn" data-pon="${esc(r.id)}" data-tier="${pl(r)}" data-per="${r.period==="year"?"year":"month"}">Switch ${TIER_N[pl(r)]} on</button><button class="btn" data-gno="${esc(r.id)}">Decline</button><button class="btn" data-view="${esc(r.id)}">View on map</button></div></div>`).join("")||'<p class="note">No plan requests waiting.</p>'}
+    <p class="note">No online payment yet: contact the winery, agree the payment, then switch the plan on. Plans: <button type="button" class="lnk" data-plans>see the public price page</button>.</p>
+    <h2 class="adm-h">✦ Members <span class="badge">${mem.length}</span></h2>
+    ${mem.map(([id,g])=>{const t=tierOf(id);return`<div class="req orow"><div><b>${esc((find(id)||{}).name||g.wineryName||id)}</b> <span class="tb t-${t}">${TIER_N[t]}</span><small>${g.period==="year"?"Yearly":"Monthly"} · ${esc(priceTxt(t,g.period))}${g.since?" · since "+esc(dShort(g.since)):""}</small></div>
+      <div class="acts"><select data-mtier="${esc(id)}" aria-label="Plan for ${esc(g.wineryName||id)}">${TIERS.map(k=>`<option value="${k}" ${k===t?"selected":""}>${TIER_N[k]}</option>`).join("")}</select><select data-mper="${esc(id)}" aria-label="Billing period"><option value="month">Monthly</option><option value="year" ${g.period==="year"?"selected":""}>Yearly</option></select><button class="btn" data-mset="${esc(id)}">Apply</button>${t==="gold"?`<button class="btn" data-gpg="${esc(id)}">Gold page</button>`:""}<button class="btn" data-edit="${esc(id)}">✎ Edit</button></div></div>`}).join("")||'<p class="note">No members yet. To try it, open any winery → ✎ Edit page → Plan → Administrator.</p>'}`;
   const before=body.querySelector(".adm-done");if(before)body.insertBefore(box,before);else body.appendChild(box);
 }
 async function adminGoldClick(b){
+  if(b.dataset.plans!==undefined){closeAdmin();openPlans();return true}
   if(b.dataset.gpg){closeAdmin();openGoldPage(b.dataset.gpg);return true}
-  if(b.dataset.gon){b.disabled=true;await setGold(b.dataset.gon,true);renderAdminPage();return true}
-  if(b.dataset.goff){if(!confirm("End Gold for this winery?"))return true;b.disabled=true;await setGold(b.dataset.goff,false);renderAdminPage();return true}
-  if(b.dataset.gno){if(!confirm("Decline this Gold request?"))return true;b.disabled=true;
-    try{await S.fs.collection("goldRequests").doc(b.dataset.gno).update({status:"declined",decidedAt:TS()});toast("Gold request declined.")}catch(e){toast("Couldn't update.")}renderAdminPage();return true}
+  if(b.dataset.pon){b.disabled=true;await setTier(b.dataset.pon,b.dataset.tier,b.dataset.per);renderAdminPage();return true}
+  if(b.dataset.mset){const id=b.dataset.mset,k=document.querySelector(`[data-mtier="${CSS.escape(id)}"]`).value,per=document.querySelector(`[data-mper="${CSS.escape(id)}"]`).value;
+    if(k==="free"&&!confirm("Set this winery back to Free? Paid tools are hidden; their content is kept."))return true;b.disabled=true;await setTier(id,k,per);renderAdminPage();return true}
+  if(b.dataset.gno){if(!confirm("Decline this plan request?"))return true;b.disabled=true;
+    try{await S.fs.collection("goldRequests").doc(b.dataset.gno).update({status:"declined",decidedAt:TS()});toast("Request declined.")}catch(e){toast("Couldn't update.")}renderAdminPage();return true}
   return false;
+}
+
+/* =====================================================================
+   Membership plans (1 Dec 2026): Free · Bronze · Silver · Gold
+   - Stored in gold/{wineryId} = { active, tier, period: "month"|"year", since, … }.
+     Old Gold documents without "tier" count as Gold.
+   - Prices are indicative and exclude VAT. No online payment yet: the winery
+     requests a plan, the team arranges payment, the administrator switches it on.
+   - Limits per plan: LIM below; public card shows paid features only while the plan is on
+     (wineries without an owner, e.g. catalog listings, show everything they have).
+   ===================================================================== */
+const PLANS=[
+  {k:"free",n:"Free",m:0,y:0,for:"For wineries that want to establish a basic presence on the global wine map.",
+   f:["Basic map listing","Name, location, and essential contact details","Brief description of the winery","Link to the official website","Discoverable via basic search filters","Option to claim and manage the listing"],
+   now:"Story up to 600 characters, opening hours, map location, contact details and website, team access."},
+  {k:"bronze",n:"Bronze",m:9,y:90,for:"For wineries that want to manage and enrich their presence.",
+   f:["All the benefits of a free listing","Management and updating of core information","Enhanced description of the winery","Links to social media and communication channels","“Verified Listing” badge","Basic traffic and interest statistics"],
+   now:"Story up to 2,500 characters plus a Greek version, social media links on your card, ✓ Verified badge, page-view statistics."},
+  {k:"silver",n:"Silver",m:19,y:190,for:"For wineries that want to showcase their wines and experiences in full detail.",
+   f:["All the benefits of the Bronze subscription","Complete winery profile","Photos and rich visual content","Presentation of the wine range with descriptions","Showcase of visitor areas, tastings, and experiences","Links for visit requests or inquiries","Option to publish selected content to the community","More detailed statistics on views and interest"],
+   now:"Full story, cover photo, logo, bottle photos and a gallery of 12, wines with descriptions, events and experiences, facilities and languages, “Book a visit” and event sign-ups with an inbox, 1 news post a month, statistics on views, directions, website, calls and bookings."},
+  {k:"gold",n:"Gold",m:39,y:390,for:"For wineries that want to make more systematic use of their presence on Winear.me.",
+   f:["All the benefits of the Silver subscription","A more extensive presentation of the winery’s history, team, and philosophy","Enriched content regarding wines, visits, and experiences","Promotion of selected wines, experiences, or events","Additional communication and request-management tools","More detailed statistics on views, saves, and user actions","Opportunity to participate in thematic wine discovery features and select platform initiatives"],
+   now:"Your own full winery page with extra sections, gallery of 24 and 10 videos, offers and awards, up to 3 promoted wines or events, gold pin on the map, 4 news posts a month with push notifications, newsletter to followers, statistics on saves and followers."}
+];
+const TIER_N={free:"Free",bronze:"Bronze",silver:"Silver",gold:"Gold"};
+const LIM={free:{story:600,gallery:0,videos:0,news:0},bronze:{story:2500,gallery:0,videos:0,news:0},silver:{story:6000,gallery:12,videos:0,news:1},gold:{story:6000,gallery:GOLD_PHOTOS,videos:GOLD_VIDEOS,news:GOLD_NEWS_PER_MONTH}};
+const FEAT_MAX=3;
+const edTier=id=>isAdminUser(S.fbUser)?"gold":tierOf(id);
+const edCan=(id,t)=>TIERS.indexOf(edTier(id))>=TIERS.indexOf(t);
+const lim=id=>LIM[edTier(id)];
+const LOCK_WHAT={photos:"Photos: cover, logo and bottle photos",wines:"Your wine range with descriptions",events:"Events, tastings and experiences",stats:"Statistics on views and interest",extras:"Social media links and extra profile details",gallery:"Photo gallery",news:"Publishing news to the community"};
+const LOCK_NEED={photos:"silver",wines:"silver",events:"silver",stats:"bronze",extras:"bronze",gallery:"silver",news:"silver"};
+function lockBox(t,what){
+  return`<div class="lockb"><div class="lk" aria-hidden="true">🔒</div><div><b>${esc(what)}</b><span>Part of the ${TIER_N[t]} plan${t!=="gold"?" and above":""}. Your plan: ${TIER_N[tierOf(E.id)]}.</span></div><button type="button" class="btn goldbtn" data-edtab="gold">See plans</button></div>`;
+}
+const lockLine=(t,what)=>`<p class="lockl">🔒 ${esc(what)}: ${TIER_N[t]} plan${t!=="gold"?" and above":""}. <button type="button" class="lnk" data-edtab="gold">See plans</button></p>`;
+const priceTxt=(k,per)=>{const p=PLANS.find(x=>x.k===k);return p&&p.m?(per==="year"?`€${p.y} per year`:`€${p.m} per month`):"free"};
+const PLAN_NOTES=`<p class="pvat">The prices are indicative and do not include VAT.</p>
+  <div class="pextra"><h4>Additional services</h4><p>The production of photographic or video material, the drafting of extensive text, translations, content management, and special campaigns can be provided subject to a separate agreement.</p></div>
+  <p class="pfine">The subscription does not guarantee positive reviews, a specific ranking in search results, or a specific number of visitors. Information and reviews remain independent of the subscription tier.</p>`;
+function planCards(o){
+  const ci=TIERS.indexOf(o.cur||"free");
+  return`<div class="ptog" role="group" aria-label="Billing period"><button type="button" data-per="month" aria-pressed="${o.per!=="year"}">Monthly</button><button type="button" data-per="year" aria-pressed="${o.per==="year"}">Yearly <small>2 months free</small></button></div>
+  <div class="pcards">${PLANS.map(p=>{const i=TIERS.indexOf(p.k);
+    const price=p.m?(o.per==="year"?`<b>€${p.y}</b><span>per year</span>`:`<b>€${p.m}</b><span>per month</span>`):`<b>€0</b><span>always free</span>`;
+    const alt=p.m?`<small>${o.per==="year"?`or €${p.m} per month`:`or €${p.y} per year`} · excl. VAT</small>`:"<small>No payment needed</small>";
+    let cta="";
+    if(o.ctx==="ed"){
+      if(p.k===o.cur)cta=`<span class="pcur">✓ Your plan</span>`;
+      else if(i<ci)cta=`<span class="pinc">Included in your plan</span>`;
+      else if(o.req===p.k)cta=`<span class="pcur">✓ Requested</span>`;
+      else if(p.k!=="free")cta=`<button type="button" class="btn ${p.k==="gold"?"goldbtn":"pri"}" data-preq="${p.k}">Choose ${p.n}</button>`;
+    }else if(o.cur&&p.k===o.cur)cta=`<span class="pcur">✓ Your plan</span>`;
+    else if(o.cur&&i<ci)cta=`<span class="pinc">Included in your plan</span>`;
+    else cta=`<button type="button" class="btn ${p.k==="gold"?"goldbtn":p.k==="free"?"":"pri"}" data-pgo="${p.k}">${p.k==="free"?"Claim your listing":"Choose "+p.n}</button>`;
+    return`<article class="pcard t-${p.k}${p.k===o.cur?" cur":""}"><h3><i aria-hidden="true"></i>${p.n}</h3><div class="pprice">${price}</div>${alt}<p class="pfor">${esc(p.for)}</p>
+      <ul>${p.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><details class="pnow"><summary>What you get on Winear.me today</summary><p>${esc(p.now)}</p></details><div class="pcta">${cta}</div></article>`}).join("")}</div>`;
+}
+
+/* ---------- editor: Plan tab ---------- */
+function planTab(){
+  const id=E.id,t=tierOf(id),g=S.gold[id]||{},adm=isAdminUser(S.fbUser);E.per=E.per||g.period||"month";
+  if(S.goldReq[id]===undefined&&S.fs){S.goldReq[id]=null;S.fs.collection("goldRequests").doc(id).get().then(s=>{S.goldReq[id]=s.exists?s.data():false;if(E&&E.id===id&&E.tab==="gold")renderEd()}).catch(()=>{S.goldReq[id]=false})}
+  const rq=S.goldReq[id],pend=rq&&rq.status==="new"?(TIERS.includes(rq.plan)?rq.plan:"gold"):null;
+  const hero=`<div class="ghero${t!=="free"?" on":""} tier-${t}"><div class="gstar" aria-hidden="true">✦</div><h3>Your plan: ${TIER_N[t]}</h3>
+    <p>${t==="free"?"Your basic listing is free. Choose a plan to add photos, wines, experiences, statistics and more.":`${g.period==="year"?"Yearly":"Monthly"} · ${esc(priceTxt(t,g.period))} (excl. VAT)${g.since?" · since "+esc(dShort(g.since)):""}`}</p>
+    ${t==="gold"?`<p style="margin-top:6px">Your page: <a href="/?w=${encodeURIComponent(id)}" target="_blank" rel="noopener">winear.me/?w=${esc(id)}</a></p><div class="gacts"><button type="button" class="btn" data-gprev>Open my Gold page</button><button type="button" class="btn" id="gCopyLink">Copy page link</button></div>`:""}</div>`;
+  const stat=pend?`<div class="gstat">✓ You asked for <b>${TIER_N[pend]}</b> (${esc(priceTxt(pend,rq.period||"month"))}, excl. VAT)${rq.createdAt?" on "+esc(dShort(rq.createdAt)):""}. The Winear.me team will contact you at <b>${esc(rq.email||"")}</b> to arrange payment; then your new tools appear here.</div>`
+    :rq&&rq.status==="declined"?`<div class="gstat">Your last plan request was not accepted. You can send a new one, or write to us.</div>`:"";
+  const admBox=adm?`<div class="gadm"><b>Administrator</b><span>Set this winery's plan by hand (after payment is agreed).</span>
+    <select id="admTier" aria-label="Plan">${TIERS.map(k=>`<option value="${k}" ${(pend||t)===k?"selected":""}>${TIER_N[k]}</option>`).join("")}</select>
+    <select id="admPer" aria-label="Billing period"><option value="month" ${(pend?rq.period:g.period)!=="year"?"selected":""}>Monthly</option><option value="year" ${(pend?rq.period:g.period)==="year"?"selected":""}>Yearly</option></select>
+    <button type="button" class="btn goldbtn" id="tierSet">Apply</button></div>`:"";
+  return hero+stat+planCards({ctx:"ed",per:E.per,cur:t,req:pend})+`<p class="note">No payment is taken on the site. After you choose a plan we'll contact you, and once it starts all its tools appear in this editor.</p>`+PLAN_NOTES+admBox;
+}
+function planClick(b){
+  if(!E)return false;const id=E.id;
+  if(b.dataset.per&&ed.contains(b)){E.per=b.dataset.per;renderEd();return true}
+  if(b.dataset.preq){const k=b.dataset.preq;if(!confirm(`Choose the ${TIER_N[k]} plan (${priceTxt(k,E.per)}, excl. VAT)?\n\nThe Winear.me team will contact you to arrange payment. Nothing is charged now.`))return true;requestPlan(id,k,E.per,b);return true}
+  if(b.id==="tierSet"){const k=$("#admTier").value,per=$("#admPer").value;
+    if(k==="free"&&tierOf(id)!=="free"&&!confirm("Set this winery back to Free? Paid tools are hidden; their content is kept."))return true;
+    b.disabled=true;setTier(id,k,per).then(()=>E&&renderEd());return true}
+  return false;
+}
+async function requestPlan(id,tier,period,btn){
+  const u=S.fbUser;if(!u||!S.fs)return toast("Please sign in first.");const w=find(id)||E.d;btn.disabled=true;
+  const req={wineryId:id,wineryName:String(w.name||"").slice(0,120),uid:u.uid,email:u.email||"",name:String((S.profile&&S.profile.name)||u.displayName||"").slice(0,100),plan:tier,period:period==="year"?"year":"month",status:"new",createdAt:TS()};
+  try{await S.fs.collection("goldRequests").doc(id).set(req);S.goldReq[id]={...req,createdAt:{toMillis:()=>Date.now()}};toast(`Thank you! Your ${TIER_N[tier]} request is sent. We'll contact you soon.`);if(E&&E.id===id)renderEd()}
+  catch(err){console.warn(err);btn.disabled=false;toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules in the Firebase console.":"Couldn't send right now. Please try again.")}
+}
+async function setTier(id,tier,period){
+  const w=find(id)||S.live[id]||{},was=tierOf(id);
+  const doc=tier==="free"?{active:false,tier:"free",endedAt:TS()}
+    :{active:true,tier,period:period==="year"?"year":"month",wineryName:String(w.name||""),by:myEmail(),...(was==="free"?{since:TS()}:{})};
+  try{await S.fs.collection("gold").doc(id).set(doc,{merge:true});
+    S.fs.collection("goldRequests").doc(id).get().then(s=>{if(s.exists&&s.data().status==="new")s.ref.update({status:tier==="free"?"ended":"active",decidedAt:TS()})}).catch(()=>{});
+    if(S.goldReq[id])S.goldReq[id]=undefined;
+    S.gold[id]={...(S.gold[id]||{}),active:tier!=="free",tier,period:doc.period||S.gold[id]?.period,...(was==="free"&&tier!=="free"?{since:{toMillis:()=>Date.now(),toDate:()=>new Date()}}:{})};
+    S.goldLocal=S.goldLocal||{};S.goldLocal[id]={d:S.gold[id],at:Date.now()};
+    fetch("/api/live/refresh?gold=1",{method:"POST"}).catch(()=>{});drawMarkers();rerender();
+    toast(tier==="free"?`${w.name||id} is back on the Free plan.`:`✦ ${w.name||id} is now on ${TIER_N[tier]} (${period==="year"?"yearly":"monthly"}).`);return true}
+  catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules.":"Couldn't change the plan right now.");return false}
+}
+
+/* ---------- public page: Plans for wineries (winear.me/#plans) ---------- */
+const pp=document.createElement("section");pp.className="gp pp";pp.id="plansPage";pp.hidden=true;pp.setAttribute("aria-labelledby","ppTitle");pp.setAttribute("role","dialog");document.body.appendChild(pp);
+function renderPlansPage(){
+  const mid=myWineryId(),cur=mid?tierOf(mid):null;
+  pp.innerHTML=`<div class="gp-top"><b>Winear.me for wineries</b><span class="sp"></span><button type="button" class="pp-x">✕ Close</button></div>
+  <div class="pp-in">
+    <header class="pp-hero"><p class="pp-k">Subscriptions for wineries · indicative pricing</p><h1 id="ppTitle">Show the world your winery</h1>
+      <p>Winear.me connects wineries with people seeking wines, destinations, experiences, and new wine discoveries. Subscriptions provide wineries with tools to showcase their identity, highlight their wines and experiences, and gain a better understanding of audience interest.</p>
+      ${mid?`<p class="pp-cur">Your winery <b>${esc((find(mid)||S.live[mid]||{}).name||"")}</b> is on the <b>${TIER_N[cur]}</b> plan.</p>`:""}</header>
+    ${planCards({ctx:"pub",per:S.ppPer||"month",cur:mid?cur:null})}
+    ${PLAN_NOTES}
+  </div>`;
+}
+function openPlans(){renderPlansPage();pp.hidden=false;pp.scrollTop=0;pp.querySelector(".pp-x").focus();if(location.hash!=="#plans")history.replaceState(null,"","#plans")}
+function closePlans(){pp.hidden=true;if(location.hash==="#plans")history.replaceState(null,"",location.pathname+location.search)}
+pp.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.classList.contains("pp-x"))return closePlans();
+  if(b.dataset.per){S.ppPer=b.dataset.per;renderPlansPage();pp.querySelector(`[data-per=${S.ppPer}]`)?.focus();return}
+  if(b.dataset.pgo){const k=b.dataset.pgo,mid=myWineryId();closePlans();
+    if(mid){openGoldTab(mid,"gold").then(()=>{if(E){E.per=S.ppPer||"month";renderEd()}});return}
+    if(k!=="free")toast(`First claim or add your winery. Then choose ${TIER_N[k]} in My winery → Plan.`);
+    $("#joinBtn").click();}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pp.hidden){e.stopPropagation();closePlans()}},true);
+window.addEventListener("hashchange",()=>{if(location.hash==="#plans")openPlans()});
+if(location.hash==="#plans")setTimeout(openPlans,400);
+window.openPlans=openPlans;
+
+/* ---------- public card helpers ---------- */
+function facBlock(w){
+  if(!showT(w,"silver"))return"";const p=pageOf(w),fac=FACILITIES.filter(([k])=>p.facilities.includes(k));
+  if(!fac.length&&!p.languages)return"";
+  return`<div class="facs">${fac.map(([,l])=>`<span>${esc(l)}</span>`).join("")}${p.languages?`<span>🗣 ${esc(p.languages)}</span>`:""}</div>`;
+}
+function galBlock(w){
+  if(w.gold||!showT(w,"silver"))return"";const g=pageOf(w).gallery.filter(x=>x&&x.s&&w.photos&&w.photos[x.s]).slice(0,LIM.silver.gallery);if(!g.length)return"";
+  return`<div class="cgal">${g.map(x=>{const src=photoUrl(w.id,x.s);return`<button type="button" data-zoom="${esc(w.id)}|${esc(x.s)}" aria-label="${esc(x.c||"Photo")}">${src?`<img src="${src}" alt="${esc(x.c||"")}">`:""}</button>`}).join("")}</div>`;
+}
+function socLinks(w){
+  if(!showT(w,"bronze"))return"";const p=pageOf(w);
+  return SOCIAL.filter(([k])=>httpsUrl(p.social[k])).map(([k,l])=>`<a class="btn" href="${esc(httpsUrl(p.social[k]))}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("");
 }
 
 /* ---------- top bar: 📣 News ---------- */
@@ -2872,7 +3081,7 @@ function openViewAs(){
       <button type="button" data-va="guest" aria-pressed="${!!(v&&v.mode==="guest")}"><b>🌍 Visitor</b><small>Not signed in: what a first-time visitor sees</small></button>
       <button type="button" data-va="user" aria-pressed="${!!(v&&v.mode==="user")}"><b>🙂 Signed-in user</b><small>A wine lover with an account but no winery</small></button>
     </div>
-    <h3>🍇 Winery owner</h3><p class="note">Search for a winery to see the site as its owner: My winery, ★ Become Gold, the Gold tools.</p>
+    <h3>🍇 Winery owner</h3><p class="note">Search for a winery to see the site as its owner: My winery, ★ Plans, the plan tools.</p>
     <input type="search" id="vaQ" placeholder="Winery name, region or country" autocomplete="off" aria-label="Search wineries">
     <div class="va-list" id="vaL"></div></div>`;
   const list=q=>{q=String(q||"").trim().toLowerCase();

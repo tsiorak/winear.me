@@ -14,6 +14,7 @@
 //                      With it, feedback, push subscribers, the push log and the web-push keys are kept in
 //                      Firestore (collections serverFeedback, pushSubs, serverState) instead of DATA_DIR, so
 //                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
+//   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
 const http = require("http");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -484,6 +485,7 @@ async function pushApi(req, res, p) {
 }
 async function api(req, res, p) {
   if (p.startsWith("/api/push/")) return pushApi(req, res, p);
+  if (p.startsWith("/api/pay/")) return pay.api(req, res, p);
   if (p === "/api/chat" && req.method === "GET") return sendJson(res, 200, { ai: !!API_KEY });
   if (p === "/api/chat" && req.method === "POST") {
     if (!API_KEY) return sendJson(res, 503, { error: "AI chat is not set up" });
@@ -545,7 +547,7 @@ const LIVE_FULL_MS = 6 * 3600e3, LIVE_INC_MS = 2 * 60e3, LIVE_GOLD_MS = 10 * 60e
 const LIVE_DROP = new Set(["team"]);
 const NEWS_DROP = new Set(["uid"]);
 const TOUR_DROP = new Set(["by"]);
-const live = { w: new Map(), g: new Map(), news: [], tours: [], maxRaw: "", fullAt: 0, incAt: 0, goldAt: 0, raw: null, gz: null, etag: "", builtAt: 0, ok: false, busy: null };
+const live = { w: new Map(), g: new Map(), news: [], tours: [], pay: new Map(), maxRaw: "", fullAt: 0, incAt: 0, goldAt: 0, raw: null, gz: null, etag: "", builtAt: 0, ok: false, busy: null };
 function fsValT(v) {
   if (!v) return null;
   if ("timestampValue" in v) return { $ts: Date.parse(v.timestampValue) };
@@ -577,6 +579,7 @@ function liveBuild() {
   const out = { v: 1, builtAt: Date.now(), wineries: {}, gold: {} };
   for (const [id, d] of live.w) out.wineries[id] = docData(d, LIVE_DROP);
   for (const [id, d] of live.g) out.gold[id] = docData(d);
+  out.payouts = {}; for (const [id, d] of live.pay) if (docData(d).ready === true) out.payouts[id] = true; // wineries that sell tickets online
   out.news = live.news.map(d => ({ id: docId(d), ...docData(d, NEWS_DROP) }));
   const since = Date.now() - 2 * 864e5; // wine tours: open or cancelled, not over more than 2 days ago
   out.tours = live.tours.map(d => ({ id: docId(d), ...docData(d, TOUR_DROP) })).filter(t => !(Date.parse(t.end || t.start) < since));
@@ -611,8 +614,8 @@ async function fsTours() {
   return (await r.json()).filter(x => x.document).map(x => x.document);
 }
 async function liveFull() {
-  const [w, g, n, t] = await Promise.all([fsList("wineries"), fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news)), fsTours().catch(e => (console.error("tours:", e.message), live.tours))]);
-  live.w = w; live.g = g; live.news = n; live.tours = t; live.maxRaw = "";
+  const [w, g, n, t, py] = await Promise.all([fsList("wineries"), fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news)), fsTours().catch(e => (console.error("tours:", e.message), live.tours)), fsList("payouts").catch(() => live.pay)]);
+  live.w = w; live.g = g; live.news = n; live.tours = t; live.pay = py; live.maxRaw = "";
   for (const d of w.values()) noteMax(d);
   live.fullAt = live.incAt = live.goldAt = Date.now();
   liveBuild();
@@ -636,11 +639,11 @@ async function liveInc() {
 }
 async function liveGold() {
   live.goldAt = Date.now();
-  const [g, n, t] = await Promise.all([fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news)), fsTours().catch(e => (console.error("tours:", e.message), live.tours))]);
-  const sig = (gm, nl, tl) => JSON.stringify([[...gm.values()].map(d => [d.name, d.updateTime]), nl.map(d => [d.name, d.updateTime]), tl.map(d => [d.name, d.updateTime])]);
-  const before = sig(live.g, live.news, live.tours);
-  live.g = g; live.news = n; live.tours = t;
-  if (sig(g, n, t) !== before) liveBuild();
+  const [g, n, t, py] = await Promise.all([fsList("gold"), fsNews().catch(e => (console.error("news:", e.message), live.news)), fsTours().catch(e => (console.error("tours:", e.message), live.tours)), fsList("payouts").catch(() => live.pay)]);
+  const sig = (gm, nl, tl, pm) => JSON.stringify([[...gm.values()].map(d => [d.name, d.updateTime]), nl.map(d => [d.name, d.updateTime]), tl.map(d => [d.name, d.updateTime]), [...pm.values()].map(d => [d.name, d.updateTime])]);
+  const before = sig(live.g, live.news, live.tours, live.pay);
+  live.g = g; live.news = n; live.tours = t; live.pay = py;
+  if (sig(g, n, t, py) !== before) liveBuild();
 }
 function liveRun(fn) {
   if (live.busy) return live.busy;
@@ -654,6 +657,10 @@ function liveTick() {
   if (now - live.goldAt > LIVE_GOLD_MS) return liveRun(liveGold);
 }
 if (PROJECT) { liveTick(); setInterval(liveTick, 30e3).unref(); }
+
+/* ---------- online payments (Stripe): see payments.js ---------- */
+const pay = require("./payments")({ crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB,
+  liveChanged: () => { live.goldAt = 0; setTimeout(() => liveRun(liveGold), 1500); } });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });

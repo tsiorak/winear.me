@@ -500,6 +500,10 @@ path.leaflet-interactive:focus{outline:none}
 @media(max-width:560px){.gben{grid-template-columns:1fr}}
 .gprice{text-align:center;font-weight:700;margin:16px 0 4px;color:var(--ink)}
 .gacts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+/* online payments (3 Dec 2026) */
+.paybox{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--soft);border:1px solid rgba(0,0,0,.08);font-size:14px;display:flex;flex-direction:column;gap:6px}
+.paybox.on{background:#eaf6ee;border-color:#b9dfc6;color:#1c4d2e}.paybox>b{font-size:15px}.paybox .acts{margin-top:2px}
+.paytest{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff6d6;border:1px dashed #d9b84a;color:#5a4500;font-size:13px}
 .gstat{margin:12px 0;padding:12px 14px;border-radius:12px;background:#eaf6ee;color:#1c4d2e;border:1px solid #b9dfc6;font-size:14px}
 .gadm{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding:12px 14px;border:2px dashed var(--line);border-radius:14px}.gadm span{flex:1;color:var(--mute);font-size:14px}
 .gh{font:700 20px "Cormorant Garamond",Georgia,serif;margin:20px 0 6px;display:flex;align-items:baseline;gap:8px}.gh .note{font:13px "DM Sans",system-ui,sans-serif}
@@ -1042,6 +1046,7 @@ const dfmt=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",mont
 const tfmt=new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"});
 function when(e){const a=new Date(e.start),b=new Date(e.end||e.start);const same=a.toDateString()===b.toDateString();return same?`${dfmt.format(a)} · ${tfmt.format(a)}–${tfmt.format(b)}`:`${dfmt.format(a)} ${tfmt.format(a)} → ${dfmt.format(b)} ${tfmt.format(b)}`}
 const isLive=e=>new Date(e.start)<=NOW&&NOW<=new Date(e.end||e.start);
+const evPayable=(w,e)=>!!(S.pay&&S.payouts&&S.payouts[w.id]&&+e.price>0);
 function money(p,c){if(p===0||p==="0")return"Free";if(p===""||p==null)return"";try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c||"EUR",minimumFractionDigits:(+p%1?2:0),maximumFractionDigits:2}).format(+p)}catch{return esc(p+" "+(c||""))}}
 const gdate=s=>{const d=new Date(s);const p=n=>String(n).padStart(2,"0");return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`};
 function gcal(w,e){const u=new URL("https://calendar.google.com/calendar/render");u.searchParams.set("action","TEMPLATE");u.searchParams.set("text",`${e.title} – ${w.name}`);u.searchParams.set("dates",gdate(e.start)+"/"+gdate(e.end||e.start));u.searchParams.set("details",(e.desc||"")+"\n\nFound on Winear.me");u.searchParams.set("location",`${w.name}, ${w.region}, ${w.country}`);return u.toString()}
@@ -1065,7 +1070,7 @@ function evCard(w,e,showWinery){
   <div class="acts">
    <a class="btn" href="${esc(gcal(w,e))}" target="_blank" rel="noopener">＋ Google Calendar</a>
    <button class="btn ${sv?"on":""}" data-save="${esc(planKey(w,e))}" ${S.id?"":"disabled title='Sign in to save'"}>${sv?"★ Saved":"☆ Save to my plans"}</button>
-   ${w.managed&&showT(w,"silver")&&new Date(e.end||e.start)>=NOW?`<button class="btn" data-book="${esc(w.id)}|${esc(e.id)}">✋ Sign up</button>`:""}
+   ${w.managed&&showT(w,"silver")&&new Date(e.end||e.start)>=NOW?`<button class="btn${evPayable(w,e)?" pri":""}" data-book="${esc(w.id)}|${esc(e.id)}">${evPayable(w,e)?"🎟 Buy tickets":"✋ Sign up"}</button>`:""}
    ${showWinery?`<button class="btn" data-open="${esc(w.id)}">View winery</button>`:""}
   </div></div>`;
 }
@@ -1776,7 +1781,11 @@ ac.addEventListener("click",e=>{if(e.target===ac)return closeAccount();
   const r2=e.target.closest("[data-rmwine]");if(r2){toggleSaved("savedWines",r2.dataset.rmwine);return}
   const r3=e.target.closest("[data-rmev]");if(r3){toggleSaved("savedEvents",r3.dataset.rmev);return}
   const ge=e.target.closest("[data-goev]");if(ge){closeAccount();openWinery(ge.dataset.goev,true);S.tab="events";renderWinery();return}
-  const bc=e.target.closest("[data-bkcancel]");if(bc){if(!confirm("Cancel this booking?"))return;
+  const bc=e.target.closest("[data-bkcancel]");
+  if(bc){const bb=(S.myBookings||[]).find(x=>x.id===bc.dataset.bkcancel);
+    if(bb&&bb.paid){if(!confirm(`Cancel your tickets and get a full refund of ${eur(bb.paid,bb.cur)}?`))return;
+      payApi("event-cancel",{bookingId:bb.id}).then(j=>{payNote(`Cancelled. ${eur(j.refunded,j.cur)} is on its way back to your card (usually 5–10 days).`);loadMyBookings()}).catch(err=>toast(payMsg(err)));return}}
+  if(bc){if(!confirm("Cancel this booking?"))return;
     S.fs.collection("bookings").doc(bc.dataset.bkcancel).update({status:"cancelled",updatedAt:TS()}).then(()=>{toast("Booking cancelled.");loadMyBookings()}).catch(()=>toast("Couldn't cancel."));return}
 });
 $("#acPlans").onclick=()=>{closeAccount();const mid=myWineryId();mid?openGoldTab(mid,"gold"):window.openPlans?.()};
@@ -1916,7 +1925,7 @@ async function liveFetch(){
   try{
     const r=await fetch("/api/live",{cache:"no-cache"});if(!r.ok)throw new Error("feed "+r.status);
     const j=reviveTs(await r.json());if(!j||!j.wineries)throw new Error("feed empty");
-    liveFetch.ok=1;if(Array.isArray(j.news))setNews(j.news);window.setTours?.(j.tours||[]);applyLive(j.wineries,j.gold||{});
+    liveFetch.ok=1;S.payouts=j.payouts||{};if(Array.isArray(j.news))setNews(j.news);window.setTours?.(j.tours||[]);applyLive(j.wineries,j.gold||{});
   }catch(e){
     console.warn("live feed",e.message||e);
     if(!liveFetch.ok&&!liveFetch.fellBack&&S.fs){liveFetch.fellBack=1;
@@ -2000,11 +2009,11 @@ function edBody(){
      ${edCan(E.id,"gold")?`<label class="chk feat-chk"><input type="checkbox" data-feat="w,${i}" ${x.feat?"checked":""}> ★ Promote this wine (shown first, up to ${FEAT_MAX} wines or events)</label>`:""}
      ${(()=>{const sl="w_"+x.wid,has=d.photos&&d.photos[sl],src=has?photoUrl(E.id,sl):"";return`<div class="wph"><div class="pprev sm">${src?`<img src="${src}" alt="">`:'<span class="note">🍾</span>'}</div><label class="btn"><input type="file" accept="image/*" data-photo="${esc(sl)}" hidden>${has?"Replace bottle photo":"Add bottle photo"}</label>${has?`<button type="button" class="btn" data-rmphoto="${esc(sl)}">Remove</button>`:""}</div>`})()}
    </div>`).join("")+`${d.wines.length?"":'<p class="note">No wines yet. Add your first bottle.</p>'}<p style="margin-top:12px"><button type="button" class="btn" data-add="w">＋ Add a wine</button></p>`;
-  if(E.tab==="events")return d.events.map((x,i)=>`<div class="box">
+  if(E.tab==="events")return payEventsBox(E.id)+d.events.map((x,i)=>`<div class="box">
      <div class="bxa"><button type="button" data-del="e,${i}">Remove</button></div>
      <label for="e${i}t">Event title</label><input id="e${i}t" data-e="${i}" data-f="title" value="${esc(x.title)}" maxlength="120">
      <div class="row"><div><label for="e${i}s">Starts</label><input type="datetime-local" id="e${i}s" data-e="${i}" data-f="start" value="${esc(x.start)}"></div><div><label for="e${i}e">Ends</label><input type="datetime-local" id="e${i}e" data-e="${i}" data-f="end" value="${esc(x.end)}"></div></div>
-     <label for="e${i}p">Price per person (0 = free)</label><input id="e${i}p" data-e="${i}" data-f="price" value="${esc(x.price??"")}" inputmode="decimal">
+     <div class="row"><div><label for="e${i}p">Price per person (0 = free)</label><input id="e${i}p" data-e="${i}" data-f="price" value="${esc(x.price??"")}" inputmode="decimal"></div><div><label for="e${i}c">Tickets available</label><input id="e${i}c" data-e="${i}" data-f="cap" value="${esc(x.cap??"")}" inputmode="numeric" placeholder="empty = no limit"></div></div>
      <label for="e${i}d">Description</label><textarea id="e${i}d" data-e="${i}" data-f="desc" maxlength="1000">${esc(x.desc??"")}</textarea>
      ${edCan(E.id,"gold")?`<label class="chk feat-chk"><input type="checkbox" data-feat="e,${i}" ${x.feat?"checked":""}> ★ Promote this event (shown first, up to ${FEAT_MAX} wines or events)</label>`:""}
    </div>`).join("")+`${d.events.length?"":'<p class="note">No events yet: open days, tastings, harvest, dinners…</p>'}<p style="margin-top:12px"><button type="button" class="btn" data-add="e">＋ Add an event</button></p>`;
@@ -2089,7 +2098,7 @@ ed.addEventListener("submit",async e=>{
   let web=s("website");if(web&&!/^https?:\/\//i.test(web))web="https://"+web;
   const wines=d.wines.filter(x=>String(x.name||"").trim()).map(x=>{let url=String(x.url||"").trim();if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
     return clean({...x,wid:x.wid||"w"+Math.random().toString(36).slice(2,9),name:String(x.name).trim(),type:WTYPES.includes(x.type)?x.type:"Red",vintage:String(x.vintage??"").trim(),price:numOr(x.price),cur:(String(x.cur||"EUR").trim().toUpperCase()||"EUR").slice(0,3),notes:String(x.notes??"").trim(),url})});
-  const events=d.events.filter(x=>String(x.title||"").trim()&&x.start).map(x=>({id:x.id||"e"+Math.random().toString(36).slice(2,8),title:String(x.title).trim(),start:x.start,end:x.end&&x.end>=x.start?x.end:x.start,price:numOr(x.price),desc:String(x.desc??"").trim(),...(x.feat?{feat:true}:{})}));
+  const events=d.events.filter(x=>String(x.title||"").trim()&&x.start).map(x=>({id:x.id||"e"+Math.random().toString(36).slice(2,8),title:String(x.title).trim(),start:x.start,end:x.end&&x.end>=x.start?x.end:x.start,price:numOr(x.price),desc:String(x.desc??"").trim(),...(x.feat?{feat:true}:{}),...(Math.round(+x.cap)>0?{cap:Math.min(10000,Math.round(+x.cap))}:{})}));
   const doc=clean({name,region:s("region"),country:s("country"),founded:s("founded"),style:STYLES[d.style]?d.style:"red",hours:s("hours"),address:s("address"),phone:s("phone"),email:s("email"),website:web,story:s("story"),
     story_el:s("story_el"),bookable:d.bookable!==false,
     openHours:Object.fromEntries(DAYS.map(([k])=>{const v=d.openHours&&d.openHours[k];return[k,Array.isArray(v)&&hm(v[0])!=null&&hm(v[1])!=null?[v[0],v[1]]:null]})),
@@ -2224,18 +2233,20 @@ function openBooking(wid,eid){
   const w=find(wid);if(!w)return;
   if(!S.fbUser)return toast("Sign in with Google (top right) to book.");
   if(!S.fs)return toast("Booking isn't available right now.");
-  const e=eid?(w.events||[]).find(x=>x.id===eid):null;
-  BK={w,e};const p=S.profile||{},u=S.fbUser;
+  const e=eid?(w.events||[]).find(x=>x.id===eid):null,pay=!!(e&&evPayable(w,e));
+  BK={w,e,pay};const p=S.profile||{},u=S.fbUser;
   bk.innerHTML=`<form id="bkF">
-    <h2 id="bkTitle">${e?"Sign up":"Book a visit"}</h2>
-    <p>${e?`<b>${esc(e.title)}</b> · ${esc(when(e))}<br>`:""}${esc(w.name)} · ${esc(w.region)}. The winery will confirm by email or phone.</p>
+    <h2 id="bkTitle">${e?(pay?"Buy tickets":"Sign up"):"Book a visit"}</h2>
+    <p>${e?`<b>${esc(e.title)}</b> · ${esc(when(e))}${pay?` · ${esc(money(e.price,"EUR"))} per person`:""}<br>`:""}${esc(w.name)} · ${esc(w.region)}. ${pay?"You pay by card on Stripe's secure page; your tickets are confirmed at once.":"The winery will confirm by email or phone."}</p>
     ${e?"":`<div class="row"><div><label for="bkDate">Date</label><input type="date" id="bkDate" min="${todayISO()}" required></div><div><label for="bkTime">Time (optional)</label><input type="time" id="bkTime" step="900"></div></div>`}
-    <div class="row"><div><label for="bkPeople">People</label><input type="number" id="bkPeople" min="1" max="50" value="2" required></div><div><label for="bkPhone">Phone</label><input type="tel" id="bkPhone" maxlength="40" value="${esc(p.phone||"")}"></div></div>
+    <div class="row"><div><label for="bkPeople">${pay?"Tickets":"People"}</label><input type="number" id="bkPeople" min="1" max="${pay?20:50}" value="${pay?1:2}" required></div><div><label for="bkPhone">Phone</label><input type="tel" id="bkPhone" maxlength="40" value="${esc(p.phone||"")}"></div></div>
     <label for="bkName">Your name</label><input type="text" id="bkName" maxlength="100" value="${esc(p.name||u.displayName||"")}" required>
     <p class="note" style="margin:4px 0 0">Replies go to ${esc(u.email||"your Google email")}.</p>
     <label for="bkMsg">Message (optional)</label><textarea id="bkMsg" maxlength="1000" placeholder="${e?"Questions, dietary needs…":"Tasting, tour, languages, special requests…"}"></textarea>
-    <div class="acts"><button type="button" class="btn" id="bkCancel">Cancel</button><button type="submit" class="btn pri" id="bkSend">Send request</button></div>
+    ${pay?`<p class="note" id="bkTot" style="margin:8px 0 0;font-weight:600"></p><p class="note" style="margin:2px 0 0">Free cancellation with a full refund until ${S.pay.eventRefundHours} hours before the event.</p>${payTestNote()}`:""}
+    <div class="acts"><button type="button" class="btn" id="bkCancel">Cancel</button><button type="submit" class="btn pri" id="bkSend">${pay?"Continue to payment":"Send request"}</button></div>
   </form>`;
+  if(pay){const tot=()=>{const n=Math.max(1,Math.round(+$("#bkPeople").value||1));$("#bkTot").textContent=`Total: ${money(+e.price*n,"EUR")} for ${n} ticket${n>1?"s":""}`};tot();$("#bkPeople").oninput=tot}
   bk.hidden=false;(bk.querySelector("#bkDate")||bk.querySelector("#bkPeople")).focus();
 }
 const closeBooking=()=>{bk.hidden=true;bk.innerHTML="";BK=null};
@@ -2244,8 +2255,11 @@ bk.addEventListener("submit",async ev=>{
   ev.preventDefault();if(!BK)return;const{w,e}=BK,u=S.fbUser;
   const people=Math.round(+$("#bkPeople").value),name=$("#bkName").value.trim();
   if(!e&&!$("#bkDate").value){toast("Choose a date.");return $("#bkDate").focus()}
-  if(!(people>=1&&people<=50)){toast("People: 1 to 50.");return $("#bkPeople").focus()}
+  if(!(people>=1&&people<=(BK.pay?20:50))){toast(BK.pay?"Tickets: 1 to 20.":"People: 1 to 50.");return $("#bkPeople").focus()}
   if(!name){toast("Add your name.");return $("#bkName").focus()}
+  if(BK.pay){const b=$("#bkSend");b.disabled=true;
+    try{const j=await payApi("checkout",{kind:"event",wineryId:w.id,eventId:e.id,people,name,phone:$("#bkPhone").value.trim(),message:$("#bkMsg").value.trim()});if(j.url){location.href=j.url;return}}
+    catch(err){b.disabled=false;toast(payMsg(err))}return}
   const doc={wineryId:w.id,wineryName:w.name,kind:e?"event":"visit",eventId:e?e.id:"",eventTitle:e?e.title:"",date:e?String(e.start).slice(0,10):$("#bkDate").value,time:e?String(e.start).slice(11,16):($("#bkTime").value||""),
     people,name,email:u.email||"",phone:$("#bkPhone").value.trim(),message:$("#bkMsg").value.trim(),uid:u.uid,status:"new",reply:"",createdAt:TS(),updatedAt:TS()};
   const b=$("#bkSend");b.disabled=true;
@@ -2262,7 +2276,7 @@ async function loadMyBookings(){
 }
 function renderMyBookings(){
   const el=$("#acBk");if(!el)return;const list=S.myBookings||[];$("#acBkN").textContent=list.length;
-  el.innerHTML=list.map(b=>`<li><button type="button" class="go" data-go="${esc(b.wineryId)}"><b>${esc(b.kind==="event"?b.eventTitle:"Visit")} · ${esc(b.wineryName)}</b><small>${esc(bkWhen(b))} · ${b.people} ${b.people>1?"people":"person"} · <span class="bst ${esc(b.status)}">${esc(BK_ST[b.status]||b.status)}</span></small>${b.reply?`<small>Winery: “${esc(b.reply)}”</small>`:""}</button>${b.status==="new"||b.status==="confirmed"?`<button type="button" class="rm" data-bkcancel="${esc(b.id)}" aria-label="Cancel booking" title="Cancel booking">×</button>`:""}</li>`).join("")||'<li class="empty">No bookings yet. Open a winery run by its owners and tap “📅 Book a visit”.</li>';
+  el.innerHTML=list.map(b=>`<li><button type="button" class="go" data-go="${esc(b.wineryId)}"><b>${esc(b.kind==="event"?b.eventTitle:"Visit")} · ${esc(b.wineryName)}</b><small>${esc(bkWhen(b))} · ${b.people} ${b.paid?(b.people>1?"tickets":"ticket"):b.people>1?"people":"person"} · <span class="bst ${esc(b.status)}">${esc(BK_ST[b.status]||b.status)}</span>${b.paid?` · ${b.refunded?"Refunded "+esc(eur(b.refunded,b.cur)):"Paid "+esc(eur(b.paid,b.cur))}`:""}</small>${b.reply?`<small>Winery: “${esc(b.reply)}”</small>`:""}</button>${b.status==="new"||b.status==="confirmed"?`<button type="button" class="rm" data-bkcancel="${esc(b.id)}" aria-label="Cancel booking" title="Cancel booking">×</button>`:""}</li>`).join("")||'<li class="empty">No bookings yet. Open a winery run by its owners and tap “📅 Book a visit”.</li>';
 }
 // winery inbox (owners, team, admin)
 S.inbox=[];let inboxFor=null,inboxUnsub=null;
@@ -2306,7 +2320,8 @@ function moreTab(){
       <b>${esc(b.kind==="event"?"Event: "+b.eventTitle:"Visit")}</b> · ${esc(bkWhen(b))} · ${b.people} ${b.people>1?"people":"person"}
       <small>${esc(b.name)} · <a href="mailto:${esc(b.email)}?subject=${encodeURIComponent("Your booking at "+(b.wineryName||""))}">${esc(b.email)}</a>${b.phone?` · <a href="tel:${esc(String(b.phone).replace(/[^\d+]/g,""))}">${esc(b.phone)}</a>`:""}</small>
       ${b.message?`<p style="margin:6px 0;white-space:pre-wrap">${esc(b.message)}</p>`:""}
-      <small>Received ${esc(dShort(b.createdAt))} · <span class="bst ${esc(b.status)}">${esc(BK_ST[b.status]||b.status)}</span></small>
+      <small>Received ${esc(dShort(b.createdAt))} · <span class="bst ${esc(b.status)}">${esc(BK_ST[b.status]||b.status)}</span>${b.paid?` · 💳 ${b.refunded?"Refunded "+esc(eur(b.refunded,b.cur)):"Paid online "+esc(eur(b.paid,b.cur))}`:""}</small>
+      ${b.paid&&b.status==="confirmed"&&new Date(b.date+"T"+(b.time||"23:59"))>new Date()?`<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-bkrefund="${esc(b.id)}">Cancel and refund the guest</button></div>`:""}
       ${b.status==="new"?`<label for="rp-${esc(b.id)}">Reply to the guest (optional)</label><input type="text" id="rp-${esc(b.id)}" maxlength="500" placeholder="e.g. See you at 11:00! Parking is behind the cellar.">
       <div class="acts" style="margin-top:8px"><button type="button" class="btn pri" data-bkok="${esc(b.id)}">Confirm</button><button type="button" class="btn" data-bkno="${esc(b.id)}">Decline</button></div>`:b.reply?`<small>Your reply: “${esc(b.reply)}”</small>`:""}
     </div>`).join("")||'<p class="empty">No requests yet.</p>');}
@@ -2342,6 +2357,8 @@ function moreClick(b){
   const d=E.d,id=E.id;
   if(b.dataset.rmphoto){if(confirm("Remove this photo?"))removePhoto(id,b.dataset.rmphoto).then(()=>E&&renderEd());return true}
   if(b.id==="hCopy"){const oh=d.openHours||{},m=oh.mon;if(!m)return toast("Set Monday first."),true;DAYS.forEach(([k])=>{if(oh[k])oh[k]=[m[0],m[1]]});d.openHours=oh;E.dirty=true;renderEd();return true}
+  if(b.dataset.bkrefund){const x=S.inbox.find(y=>y.id===b.dataset.bkrefund);if(!x||!confirm(`Cancel ${x.name}'s tickets and refund ${eur(x.paid,x.cur)} to their card? Let them know why by email too.`))return true;
+    b.disabled=true;payApi("event-cancel",{bookingId:x.id}).then(()=>toast("Cancelled and refunded.")).catch(err=>{b.disabled=false;toast(payMsg(err))});return true}
   if(b.dataset.bkok){setBooking(b.dataset.bkok,"confirmed",($("#rp-"+b.dataset.bkok)||{}).value);return true}
   if(b.dataset.bkno){if(confirm("Decline this request?"))setBooking(b.dataset.bkno,"declined",($("#rp-"+b.dataset.bkno)||{}).value);return true}
   if(b.dataset.tdel){d.team.splice(+b.dataset.tdel,1);E.dirty=true;renderEd();return true}
@@ -2674,7 +2691,7 @@ function gpRender(){
     ${wines.length?`<section id="gp-wines" class="gp-s"><h2>Our wines</h2><div class="gp-wines">${wines.map(x=>{const sl=x.wid&&ph["w_"+x.wid]?"w_"+x.wid:"";const u=httpsUrl(x.url)||(x.prices&&x.prices[0]&&httpsUrl(x.prices[0].url));
       return`<div class="gp-wine">${sl?`<button type="button" class="gp-bt" data-gz="${esc(sl)}" aria-label="Bigger photo of ${esc(x.name)}">${gpImg(id,sl,x.name)}</button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b><span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}${x.price!==""&&x.price!=null?" · "+esc(money(x.price,x.cur)):""}</span>${x.notes?`<p>${esc(x.notes)}</p>`:""}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Buy ↗</a>`:""}</div></div>`}).join("")}</div></section>`:""}
     ${offers.length?`<section id="gp-offers" class="gp-s"><h2>Special offers</h2><div class="gp-offs">${offers.map(o=>`<div class="gp-off"><b>${esc(o.title)}</b>${o.text?`<p>${esc(o.text)}</p>`:""}${o.code?`<div class="gp-code"><code>${esc(o.code)}</code><button type="button" class="btn" data-gcopy="${esc(o.code)}">Copy code</button></div>`:""}${o.until?`<small>Valid until ${esc(new Date(o.until+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}))}</small>`:""}</div>`).join("")}</div></section>`:""}
-    ${evs.length?`<section id="gp-events" class="gp-s"><h2>Events</h2><div class="gp-evs">${evs.map(e=>`<div class="gp-ev"><div class="gp-evd">${esc(when(e))}${isLive(e)?' · <b>Happening now</b>':""}</div><b>${esc(e.title)}</b>${e.desc?`<p>${esc(e.desc)}</p>`:""}<div class="nw-a">${e.price!==""&&e.price!=null?`<span class="note">${esc(money(e.price,"EUR"))}</span>`:""}${w.managed?`<button type="button" class="btn goldbtn" data-book="${esc(id)}|${esc(e.id)}">✋ Sign up</button>`:""}<a class="btn" href="${esc(gcal(w,e))}" target="_blank" rel="noopener">Add to Google Calendar</a></div></div>`).join("")}</div></section>`:""}
+    ${evs.length?`<section id="gp-events" class="gp-s"><h2>Events</h2><div class="gp-evs">${evs.map(e=>`<div class="gp-ev"><div class="gp-evd">${esc(when(e))}${isLive(e)?' · <b>Happening now</b>':""}</div><b>${esc(e.title)}</b>${e.desc?`<p>${esc(e.desc)}</p>`:""}<div class="nw-a">${e.price!==""&&e.price!=null?`<span class="note">${esc(money(e.price,"EUR"))}</span>`:""}${w.managed?`<button type="button" class="btn goldbtn" data-book="${esc(id)}|${esc(e.id)}">${evPayable(w,e)?"🎟 Buy tickets":"✋ Sign up"}</button>`:""}<a class="btn" href="${esc(gcal(w,e))}" target="_blank" rel="noopener">Add to Google Calendar</a></div></div>`).join("")}</div></section>`:""}
     ${news.length?`<section id="gp-news" class="gp-s"><h2>News</h2>${news.map(n=>newsItem(n,false)).join("")}</section>`:""}
     ${p.awards.length?`<section id="gp-awards" class="gp-s"><h2>Awards</h2><ul class="gp-aw">${p.awards.slice().sort((a,b)=>String(b.year).localeCompare(String(a.year))).map(a=>`<li><span>${esc(a.year)}</span>${esc(a.name)}</li>`).join("")}</ul></section>`:""}
     <section id="gp-visit" class="gp-s"><h2>Visit us</h2><div class="gp-visit"><div>${hoursBlock(w)||'<p class="note">Contact the winery for opening hours.</p>'}${w.address?`<p>📍 ${esc(w.address)}</p>`:""}
@@ -2902,8 +2919,9 @@ async function adminGoldClick(b){
    Membership plans (1 Dec 2026): Free · Bronze · Silver · Gold
    - Stored in gold/{wineryId} = { active, tier, period: "month"|"year", since, … }.
      Old Gold documents without "tier" count as Gold.
-   - Prices are indicative and exclude VAT. No online payment yet: the winery
-     requests a plan, the team arranges payment, the administrator switches it on.
+   - Prices are indicative and exclude VAT. With Stripe on (see "Online payments"), owners pay by
+     card and the plan switches on by itself; otherwise the winery requests a plan, the team
+     arranges payment and the administrator switches it on.
    - Limits per plan: LIM below; public card shows paid features only while the plan is on
      (wineries without an owner, e.g. catalog listings, show everything they have).
    ===================================================================== */
@@ -2945,8 +2963,8 @@ function planCards(o){
     const alt=p.m?`<small>${o.per==="year"?`or €${p.m} per month`:`or €${p.y} per year`} · excl. VAT</small>`:"<small>No payment needed</small>";
     let cta="";
     if(o.ctx==="ed"){
-      if(p.k===o.cur)cta=`<span class="pcur">✓ Your plan</span>`;
-      else if(i<ci)cta=`<span class="pinc">Included in your plan</span>`;
+      if(p.k===o.cur)cta=o.sub&&p.k!=="free"&&o.per!==o.curPer?`<button type="button" class="btn ${p.k==="gold"?"goldbtn":"pri"}" data-preq="${p.k}">Switch to ${o.per==="year"?"yearly":"monthly"}</button>`:`<span class="pcur">✓ Your plan</span>`;
+      else if(i<ci)cta=o.sub&&p.k!=="free"?`<button type="button" class="btn" data-preq="${p.k}">Switch to ${p.n}</button>`:`<span class="pinc">Included in your plan</span>`;
       else if(o.req===p.k)cta=`<span class="pcur">✓ Requested</span>`;
       else if(p.k!=="free")cta=`<button type="button" class="btn ${p.k==="gold"?"goldbtn":"pri"}" data-preq="${p.k}">Choose ${p.n}</button>`;
     }else if(o.cur&&p.k===o.cur)cta=`<span class="pcur">✓ Your plan</span>`;
@@ -2970,11 +2988,23 @@ function planTab(){
     <select id="admTier" aria-label="Plan">${TIERS.map(k=>`<option value="${k}" ${(pend||t)===k?"selected":""}>${TIER_N[k]}</option>`).join("")}</select>
     <select id="admPer" aria-label="Billing period"><option value="month" ${(pend?rq.period:g.period)!=="year"?"selected":""}>Monthly</option><option value="year" ${(pend?rq.period:g.period)==="year"?"selected":""}>Yearly</option></select>
     <button type="button" class="btn goldbtn" id="tierSet">Apply</button></div>`:"";
+  if(S.pay){const bl=S.bill[id],sub=paySubOn(bl);
+    return hero+payPlanBox(id)+(sub?"":stat)+planCards({ctx:"ed",per:E.per,cur:t,req:sub?null:pend,sub,curPer:sub?bl.period:g.period})
+      +`<p class="note">🔒 Secure card payment by Stripe${S.pay.tax?"; VAT is added at checkout where it applies":""}. Your plan starts as soon as you've paid and renews automatically; cancel any time and it stays on until the end of the period you paid for. Moving up is charged at once, minus the unused part of your current plan.</p>`+payTestNote()+PLAN_NOTES+admBox}
   return hero+stat+planCards({ctx:"ed",per:E.per,cur:t,req:pend})+`<p class="note">No payment is taken on the site. After you choose a plan we'll contact you, and once it starts all its tools appear in this editor.</p>`+PLAN_NOTES+admBox;
 }
 function planClick(b){
   if(!E)return false;const id=E.id;
   if(b.dataset.per&&ed.contains(b)){E.per=b.dataset.per;renderEd();return true}
+  if(b.dataset.preq&&S.pay){const k=b.dataset.preq,sub=paySubOn(S.bill[id]),vat=S.pay.tax?" + VAT":"";
+    if(!confirm(sub?`Switch your plan to ${TIER_N[k]} (${priceTxt(k,E.per)}${vat})?\n\nMoving up is charged now, minus the unused part of your current plan. Moving down is credited on your next invoice.`
+      :`Continue to secure card payment for the ${TIER_N[k]} plan (${priceTxt(k,E.per)}${vat})?`))return true;
+    b.disabled=true;
+    payApi("checkout",{kind:"plan",wineryId:id,tier:k,period:E.per}).then(j=>{
+      if(j.url){if(j.pending)toast("Please confirm the payment for your new plan.");location.href=j.url;return}
+      delete S.bill[id];if(j.done&&!j.same){payLocalTier(id,j.tier||k,j.period||E.per);toast(j.resumed?"Great, your plan continues.":`✦ You're now on ${TIER_N[j.tier||k]}.`)}
+      if(E&&E.id===id)renderEd();
+    }).catch(e=>{b.disabled=false;toast(payMsg(e))});return true}
   if(b.dataset.preq){const k=b.dataset.preq;if(!confirm(`Choose the ${TIER_N[k]} plan (${priceTxt(k,E.per)}, excl. VAT)?\n\nThe Winear.me team will contact you to arrange payment. Nothing is charged now.`))return true;requestPlan(id,k,E.per,b);return true}
   if(b.id==="tierSet"){const k=$("#admTier").value,per=$("#admPer").value;
     if(k==="free"&&tierOf(id)!=="free"&&!confirm("Set this winery back to Free? Paid tools are hidden; their content is kept."))return true;
@@ -3128,6 +3158,7 @@ const tourEnd=t=>new Date(t.end||t.start);
 const tourPast=t=>tourEnd(t)<new Date();
 const seatsLeft=t=>Math.max(0,(+t.seats||0)-(+t.booked||0));
 const myTour=id=>S.myTours.find(b=>b.tourId===id&&b.status==="booked");
+const tourPaid=t=>!!(t&&t.payOnline&&+t.price>0); // seats paid by card online (Stripe)
 const tWhen=t=>{try{return when({start:t.start,end:t.end||t.start})}catch{return String(t.start||"")}};
 const okStop=s=>s&&typeof s.lat==="number"&&typeof s.lng==="number"&&isFinite(s.lat)&&isFinite(s.lng);
 const tPrice=t=>t.price===""||t.price==null?"":money(t.price,t.cur||"EUR");
@@ -3142,6 +3173,7 @@ function setTours(list){
 window.setTours=setTours;
 window.toursFallback=async()=>{if(!S.fs||window.toursFallback.done)return;window.toursFallback.done=1;
   try{const s=await S.fs.collection("tours").where("status","in",["open","cancelled"]).get();setTours(s.docs.map(d=>({id:d.id,...d.data()})))}catch(e){console.warn("tours",e.code||e)}};
+window.freshTour=id=>freshTour(id);
 async function freshTour(id){
   if(!S.fs)return;try{const d=await S.fs.collection("tours").doc(id).get();if(d.exists){S.tourFresh[id]={at:Date.now(),t:{id,...d.data()}};toursChanged()}}catch(e){/* draft or not allowed: keep what we have */}
 }
@@ -3210,9 +3242,9 @@ function renderTour(id,keep){
   const t=findTour(id);if(!t)return renderTours();
   const mine=myTour(id),left=seatsLeft(t),past=tourPast(t);
   let box;
-  if(t.status==="cancelled")box=`<div class="tbox"><b>This tour has been cancelled.</b>${mine?"We're sorry. We'll contact you by email about your seats.":"We're sorry. Watch this space for new dates."}</div>`;
+  if(t.status==="cancelled")box=`<div class="tbox"><b>This tour has been cancelled.</b>${mine&&mine.paid?`We're sorry. Your ${esc(eur(mine.paid,mine.cur))} will be refunded in full; you can also get the refund yourself now.<div class="acts" style="margin-top:8px"><button type="button" class="btn pri" data-tcancel="${esc(id)}">Refund my seats</button></div>`:mine?"We're sorry. We'll contact you by email about your seats.":"We're sorry. Watch this space for new dates."}</div>`;
   else if(t.status==="draft")box=`<div class="tbox"><b>Draft</b>Only you (administrator) can see this tour. Set it to “Open for booking” to announce it.</div>`;
-  else if(mine)box=`<div class="tbox"><b>✓ You're booked: ${mine.seats} seat${mine.seats>1?"s":""}</b>${past?"Thank you for joining us!":`Booked for ${esc(mine.name)}. Details go to ${esc(mine.email)}.`}${past?"":`<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-tbook="${esc(id)}">Change seats</button><button type="button" class="btn" data-tcancel="${esc(id)}">Cancel my seats</button></div>`}</div>`;
+  else if(mine)box=`<div class="tbox"><b>✓ You're booked: ${mine.seats} seat${mine.seats>1?"s":""}</b>${past?"Thank you for joining us!":`Booked for ${esc(mine.name)}. Details go to ${esc(mine.email)}.`}${mine.paid?` <b>Paid ${esc(eur(mine.paid,mine.cur))}</b>`:""}${past?"":mine.paid?`<div class="acts" style="margin-top:8px">${seatsLeft(t)>0&&mine.seats<TOUR_MAX_SEATS&&t.status==="open"?`<button type="button" class="btn" data-tbook="${esc(id)}">Add seats</button>`:""}<button type="button" class="btn" data-tcancel="${esc(id)}">Cancel and refund</button></div>`:`<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-tbook="${esc(id)}">Change seats</button><button type="button" class="btn" data-tcancel="${esc(id)}">Cancel my seats</button></div>`}</div>`;
   else if(past)box=`<div class="tbox"><b>This tour has taken place.</b>Look in the Tours list for the next ones.</div>`;
   else if(!left)box=`<div class="tbox"><b>Fully booked</b>Seats may free up: check again later.</div>`;
   else box=`<div class="acts" style="margin-bottom:14px"><button type="button" class="btn pri" data-tbook="${esc(id)}" style="min-height:46px;font-size:16px;padding:0 22px">Book a seat${tPrice(t)?" · "+esc(tPrice(t)):""}</button><span class="note" style="align-self:center">${left} of ${+t.seats||0} seats left</span></div>`;
@@ -3293,19 +3325,22 @@ function openTourBooking(id){
   if(!S.fbUser)return toast("Sign in with Google (top right) to book a seat.");
   if(!S.fs)return toast("Booking isn't available right now.");
   if(t.status!=="open"||tourPast(t))return toast("Booking is closed for this tour.");
-  const mine=myTour(id),max=Math.min(TOUR_MAX_SEATS,seatsLeft(t)+(mine?mine.seats:0));
-  if(max<1)return toast("Sorry, this tour is fully booked.");
-  TB={t,mine};const p=S.profile||{},u=S.fbUser,pr=+t.price||0;
+  const mine=myTour(id),paid=tourPaid(t);
+  if(paid&&!S.pay)return toast("Online payment isn't available right now. Please try again later.");
+  const max=paid?Math.min(TOUR_MAX_SEATS-(mine?mine.seats:0),seatsLeft(t)):Math.min(TOUR_MAX_SEATS,seatsLeft(t)+(mine?mine.seats:0));
+  if(max<1)return toast(paid&&mine&&seatsLeft(t)>0?`Up to ${TOUR_MAX_SEATS} seats per person.`:"Sorry, this tour is fully booked.");
+  TB={t,mine,paid};const p=S.profile||{},u=S.fbUser,pr=+t.price||0;
   tbk.innerHTML=`<form id="tbkF">
-    <h2 id="tbkTitle">${mine?"Change your booking":"Book a seat"}</h2>
-    <p><b>${esc(t.title)}</b><br>${esc(tWhen(t))}${tPrice(t)?` · ${esc(tPrice(t))} per person`:""}</p>
-    <div class="row"><div><label for="tbkSeats">Seats (up to ${max})</label><input type="number" id="tbkSeats" min="1" max="${max}" value="${mine?Math.min(mine.seats,max):1}" required></div><div><label for="tbkPhone">Phone</label><input type="tel" id="tbkPhone" maxlength="40" value="${esc((mine&&mine.phone)||p.phone||"")}" autocomplete="tel"></div></div>
+    <h2 id="tbkTitle">${mine?(paid?"Add seats":"Change your booking"):"Book a seat"}</h2>
+    <p><b>${esc(t.title)}</b><br>${esc(tWhen(t))}${tPrice(t)?` · ${esc(tPrice(t))} per person`:""}${paid&&mine?`<br>You already have ${mine.seats} paid seat${mine.seats>1?"s":""}.`:""}</p>
+    <div class="row"><div><label for="tbkSeats">${paid&&mine?"Extra seats":"Seats"} (up to ${max})</label><input type="number" id="tbkSeats" min="1" max="${max}" value="${mine&&!paid?Math.min(mine.seats,max):1}" required></div><div><label for="tbkPhone">Phone</label><input type="tel" id="tbkPhone" maxlength="40" value="${esc((mine&&mine.phone)||p.phone||"")}" autocomplete="tel"></div></div>
     ${pr?`<p class="note" id="tbkTot" style="margin:6px 0 0"></p>`:""}
     <label for="tbkName">Your name</label><input type="text" id="tbkName" maxlength="100" value="${esc((mine&&mine.name)||p.name||u.displayName||"")}" required autocomplete="name">
     <p class="note" style="margin:4px 0 0">Details go to ${esc(u.email||"your Google email")}.</p>
     <label for="tbkMsg">Message (optional)</label><textarea id="tbkMsg" maxlength="1000" placeholder="Names of the other guests, dietary needs, questions…">${esc((mine&&mine.message)||"")}</textarea>
-    ${t.pay?`<p class="note" style="margin-top:8px"><b>Payment:</b> ${esc(t.pay)}</p>`:""}
-    <div class="acts"><button type="button" class="btn" id="tbkCancel">Cancel</button><button type="submit" class="btn pri" id="tbkSend">${mine?"Save changes":"Book my seat"}</button></div>
+    ${t.pay?`<p class="note" style="margin-top:8px"><b>${paid?"Practical info":"Payment"}:</b> ${esc(t.pay)}</p>`:""}
+    ${paid?`<p class="note" style="margin-top:6px">💳 You pay by card on Stripe's secure page; your seats are booked as soon as you've paid. Free cancellation with a full refund until ${S.pay.tourRefundHours} hours before the start.</p>${payTestNote()}`:""}
+    <div class="acts"><button type="button" class="btn" id="tbkCancel">Cancel</button><button type="submit" class="btn pri" id="tbkSend">${paid?"Continue to payment":mine?"Save changes":"Book my seat"}</button></div>
   </form>`;
   const tot=()=>{const el=$("#tbkTot");if(el){const n=Math.max(1,Math.round(+$("#tbkSeats").value||1));el.textContent=`Total: ${money(pr*n,t.cur||"EUR")} for ${n} seat${n>1?"s":""}`}};
   tot();$("#tbkSeats").oninput=tot;
@@ -3320,6 +3355,10 @@ tbk.addEventListener("submit",async ev=>{
   if(!(seats>=1&&seats<=TOUR_MAX_SEATS))return toast(`Seats: 1 to ${TOUR_MAX_SEATS}.`);
   if(!name){toast("Add your name.");return $("#tbkName").focus()}
   const b=$("#tbkSend");b.disabled=true;
+  if(TB.paid){
+    try{const j=await payApi("checkout",{kind:"tour",tourId:t.id,seats,name,phone,message});if(j.url){location.href=j.url;return}}
+    catch(err){b.disabled=false;toast(payMsg(err));if(err&&err.left!=null)freshTour(t.id)}
+    return}
   const tref=S.fs.collection("tours").doc(t.id),bref=S.fs.collection("tourBookings").doc(t.id+"_"+u.uid);
   try{
     const r=await S.fs.runTransaction(async tx=>{
@@ -3347,6 +3386,14 @@ tbk.addEventListener("submit",async ev=>{
 });
 async function cancelMyTour(id){
   const u=S.fbUser,mine=myTour(id);if(!u||!S.fs||!mine)return;
+  if(mine.paid){const t=findTour(id),h=S.pay?S.pay.tourRefundHours:48;
+    if(t&&t.status!=="cancelled"&&new Date(t.start)-Date.now()<h*3600e3)return payNote(`Less than ${h} hours before the start, seats can't be cancelled online. Please write to us.`);
+    if(!confirm(`Cancel your ${mine.seats} seat${mine.seats>1?"s":""} and get a full refund of ${eur(mine.paid,mine.cur)}?`))return;
+    try{const j=await payApi("tour-cancel",{tourId:id});S.myTours=S.myTours.map(x=>x.tourId===id?{...x,status:"cancelled",refunded:j.refunded}:x);
+      fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});freshTour(id);
+      payNote(`Cancelled. ${eur(j.refunded,j.cur)} is on its way back to your card (usually 5–10 days).`);toursChanged();renderMyToursAcct()}
+    catch(e){toast(payMsg(e))}
+    return}
   if(!confirm(`Cancel your ${mine.seats} seat${mine.seats>1?"s":""}? Someone else can then book them.`))return;
   try{await tourCancelSeats(id,u.uid);S.myTours=S.myTours.map(x=>x.tourId===id?{...x,status:"cancelled"}:x);
     fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});toast("Your seats are cancelled.");toursChanged();renderMyToursAcct()}
@@ -3370,7 +3417,7 @@ function renderMyToursAcct(){
   const el=$("#acTr");if(!el)return;const list=S.myTours||[];$("#acTrN").textContent=list.filter(b=>b.status==="booked").length;
   el.innerHTML=list.map(b=>{const t=findTour(b.tourId),past=t?tourPast(t):new Date(b.tourStart)<new Date(),cx=t&&t.status==="cancelled";
     const st=b.status==="cancelled"?'<span class="bst cancelled">You cancelled</span>':cx?'<span class="bst cancelled">Tour cancelled</span>':past?'<span class="bst">Took place</span>':'<span class="bst confirmed">Booked ✓</span>';
-    return`<li><i style="background:#B3141F"></i><button type="button" class="go" data-gotour="${esc(b.tourId)}"><b>${esc(t?t.title:b.tourTitle)}</b><small>${esc(t?tWhen(t):String(b.tourStart).replace("T"," "))} · ${b.seats} seat${b.seats>1?"s":""} · ${st}</small></button>${b.status==="booked"&&!past&&!cx?`<button type="button" class="rm" data-trcancel="${esc(b.tourId)}" aria-label="Cancel my seats" title="Cancel my seats">×</button>`:""}</li>`}).join("")
+    return`<li><i style="background:#B3141F"></i><button type="button" class="go" data-gotour="${esc(b.tourId)}"><b>${esc(t?t.title:b.tourTitle)}</b><small>${esc(t?tWhen(t):String(b.tourStart).replace("T"," "))} · ${b.seats} seat${b.seats>1?"s":""} · ${st}${b.paid?` · ${b.status==="cancelled"||b.refunded?"Refunded":"Paid"} ${esc(eur(b.refunded||b.paid,b.cur))}`:""}</small></button>${b.status==="booked"&&!past&&!cx?`<button type="button" class="rm" data-trcancel="${esc(b.tourId)}" aria-label="Cancel my seats" title="Cancel my seats">×</button>`:""}</li>`}).join("")
     ||'<li class="empty">No tours yet. Tap “Tours” at the top of the map to see what’s coming.</li>';
 }
 ac.addEventListener("click",e=>{
@@ -3411,6 +3458,14 @@ document.addEventListener("click",async e=>{
   if(d.tdel){const t=S.adminTours[d.tdel];if(!t||!confirm(`Delete “${t.title}”? This can't be undone.`))return;
     try{await S.fs.collection("tours").doc(t.id).delete();delete S.adminTours[t.id];delete S.tours[t.id];delete S.tourFresh[t.id];renderToursAdmin();toursChanged();fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});toast("Tour deleted.")}
     catch(err){console.warn(err);toast("Couldn't delete.")}return}
+  if(d.paxcx||d.paxrefall){const tid=d.paxrefall||d.paxcx.split("|")[0],L=(S.paxList||[]).filter(x=>x.status==="booked"&&x.paid&&(d.paxrefall||x.uid===d.paxcx.split("|")[1]));
+    if(L.length){const sum=L.reduce((a,x)=>a+(+x.paid||0),0);
+      if(!confirm(d.paxrefall?`Refund ${L.length} passenger${L.length>1?"s":""} (${eur(sum,L[0].cur)} in all) and cancel their seats?`:`Cancel ${L[0].name}'s seats and refund ${eur(sum,L[0].cur)} to their card? Let them know by email too.`))return;
+      b.disabled=true;let ok=0;
+      for(const x of L){try{await payApi("tour-cancel",{tourId:tid,uid:x.uid});ok++}catch(err){toast(payMsg(err))}}
+      fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});
+      try{const s2=await S.fs.collection("tours").doc(tid).get();if(s2.exists)S.adminTours[tid]={id:tid,...s2.data()}}catch{}
+      toast(`${ok} refund${ok===1?"":"s"} sent.`);renderToursAdmin();tourPax(tid);return}}
   if(d.paxcx){const[tid,uid]=d.paxcx.split("|");if(!confirm("Cancel this passenger's seats? Let them know by email too."))return;
     try{await tourCancelSeats(tid,uid);const f=S.tourFresh[tid];if(f&&S.adminTours[tid])S.adminTours[tid].booked=f.t.booked;fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});toast("Seats cancelled.");renderToursAdmin();tourPax(tid)}
     catch(err){console.warn(err);toast("Couldn't cancel.")}return}
@@ -3428,15 +3483,15 @@ async function tourPax(tid){
     const L=S.paxList=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.status==="booked"?0:1)-(b.status==="booked"?0:1)||tsMs(a.createdAt)-tsMs(b.createdAt));
     const n=L.filter(x=>x.status==="booked").reduce((a,x)=>a+(+x.seats||0),0);
     el.innerHTML=L.length?`<p style="margin:10px 0 0"><b>${n} seats</b> booked by ${L.filter(x=>x.status==="booked").length} people</p>
-      <table class="tpax"><thead><tr><th>Name</th><th>Contact</th><th>Seats</th><th>Message</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="${x.status==="booked"?"":"cx"}"><td>${esc(x.name)}<br><small>${esc(dShort(x.createdAt))}</small></td><td>${x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:""}${x.phone?`<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:""}</td><td>${+x.seats||0}</td><td style="white-space:pre-wrap">${esc(x.message||"")}</td><td>${x.status==="booked"?`<button type="button" class="btn" data-paxcx="${esc(tid)}|${esc(x.uid)}">Cancel</button>`:"cancelled"}</td></tr>`).join("")}</tbody></table>
-      <div class="acts" style="margin-top:8px"><button type="button" class="btn" data-paxmail="1">Copy all emails</button><button type="button" class="btn" data-paxcsv="${esc(tid)}">Download CSV</button></div>`:'<p class="note" style="margin-top:8px">No bookings yet.</p>';
+      <table class="tpax"><thead><tr><th>Name</th><th>Contact</th><th>Seats</th><th>Message</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="${x.status==="booked"?"":"cx"}"><td>${esc(x.name)}<br><small>${esc(dShort(x.createdAt))}</small></td><td>${x.email?`<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:""}${x.phone?`<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:""}</td><td>${+x.seats||0}${x.paid?`<br><small>${x.status==="booked"?"Paid":"Refunded"} ${esc(eur(x.status==="booked"?x.paid:(x.refunded||x.paid),x.cur))}</small>`:""}</td><td style="white-space:pre-wrap">${esc(x.message||"")}</td><td>${x.status==="booked"?`<button type="button" class="btn" data-paxcx="${esc(tid)}|${esc(x.uid)}">${x.paid?"Cancel &amp; refund":"Cancel"}</button>`:"cancelled"}</td></tr>`).join("")}</tbody></table>
+      <div class="acts" style="margin-top:8px">${S.adminTours[tid]&&S.adminTours[tid].status==="cancelled"&&L.some(x=>x.status==="booked"&&x.paid)?`<button type="button" class="btn pri" data-paxrefall="${esc(tid)}">Refund everyone who paid</button>`:""}<button type="button" class="btn" data-paxmail="1">Copy all emails</button><button type="button" class="btn" data-paxcsv="${esc(tid)}">Download CSV</button></div>`:'<p class="note" style="margin-top:8px">No bookings yet.</p>';
   }catch(e){console.warn(e);el.innerHTML='<p class="note">Couldn\'t load the passengers.</p>'}
 }
 
 /* tour editor (admin) */
 const ted=document.createElement("div");ted.className="dlg";ted.hidden=true;ted.setAttribute("role","dialog");ted.setAttribute("aria-modal","true");ted.setAttribute("aria-labelledby","tedTitle");document.body.appendChild(ted);
 let TE=null,tedMap=null,tedLayer=null;
-const blankTour=()=>({title:"",summary:"",desc:"",start:"",end:"",price:"",cur:"EUR",seats:20,languages:"English, Greek",includes:"",pay:"",status:"draft",stops:[]});
+const blankTour=()=>({title:"",summary:"",desc:"",start:"",end:"",price:"",cur:"EUR",seats:20,languages:"English, Greek",includes:"",pay:"",status:"draft",stops:[],payOnline:!!S.pay});
 function openTourEditor(id,seed){
   if(!isAdminUser(S.fbUser))return toast("Administrators only.");
   const src=id?S.adminTours[id]:seed;const d={...blankTour(),...JSON.parse(JSON.stringify(src||{}))};delete d.id;delete d.booked;delete d.createdAt;delete d.updatedAt;delete d.by;
@@ -3448,6 +3503,7 @@ function openTourEditor(id,seed){
     <label for="teSum">Short summary (shown in the list)</label><input type="text" id="teSum" data-tf="summary" maxlength="200">
     <div class="row"><div><label for="teStart">Starts *</label><input type="datetime-local" id="teStart" data-tf="start"></div><div><label for="teEnd">Ends</label><input type="datetime-local" id="teEnd" data-tf="end"></div></div>
     <div class="row3"><div><label for="tePrice">Price per person</label><input type="number" id="tePrice" data-tf="price" min="0" step="0.5" placeholder="empty = not shown, 0 = free"></div><div><label for="teCur">Currency</label><select id="teCur" data-tf="cur">${TOUR_CURS.map(c=>`<option>${c}</option>`).join("")}</select></div><div><label for="teSeats">Seats *</label><input type="number" id="teSeats" data-tf="seats" min="1" max="500"></div></div>
+    ${S.pay||d.payOnline?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="tePayOn" ${d.payOnline?"checked":""}> 💳 Take card payment online when guests book (Stripe). Seats are booked only after payment; guests can cancel for a full refund until ${S.pay?S.pay.tourRefundHours:48} hours before the start.</label>`:""}
     ${TE.booked?`<p class="note">${TE.booked} seats are already booked.</p>`:""}
     <label for="teLang">Languages</label><input type="text" id="teLang" data-tf="languages" maxlength="100">
     <label for="teDesc">Description</label><textarea id="teDesc" data-tf="desc" maxlength="3000" placeholder="What the day is like, who it's for…"></textarea>
@@ -3517,7 +3573,8 @@ ted.addEventListener("input",e=>{const t=e.target;if(!TE)return;
   else if(t.dataset.sf){const s=TE.d.stops[+t.dataset.si];if(!s)return;s[t.dataset.sf]=t.value;TE.dirty=true;if(t.dataset.sf==="k"){renderTedStops();tedDraw()}}
   else if(t.name==="teSt"){TE.d.status=t.value;TE.dirty=true}
 });
-ted.addEventListener("change",e=>{const t=e.target;if(t.name==="teSt"&&TE){TE.d.status=t.value;TE.dirty=true}});
+ted.addEventListener("change",e=>{const t=e.target;if(t.name==="teSt"&&TE){TE.d.status=t.value;TE.dirty=true}
+  if(t.id==="tePayOn"&&TE){TE.d.payOnline=t.checked;TE.dirty=true}});
 ted.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeTourEditor()}if(e.key==="Enter"&&e.target.id==="teP"){e.preventDefault();tedPlaceSearch()}if(e.key==="Enter"&&e.target.id==="teW"){e.preventDefault();$("#teWAdd").click()}});
 ted.addEventListener("click",e=>{
   if(e.target===ted)return closeTourEditor();if(!TE)return;
@@ -3551,7 +3608,7 @@ ted.addEventListener("submit",async ev=>{
   const stops=d.stops.map(s=>{const o={k:TK[s.k]?s.k:"sight",name:String(s.name).trim().slice(0,120),time:String(s.time||"").slice(0,5),note:String(s.note||"").trim().slice(0,200),lat:+s.lat,lng:+s.lng};if(s.wid)o.wid=s.wid;return o});
   const doc={title:title.slice(0,150),summary:String(d.summary||"").trim().slice(0,200),desc:String(d.desc||"").trim().slice(0,3000),start:d.start,end:d.end||"",
     price:numOr(d.price),cur:TOUR_CURS.includes(d.cur)?d.cur:"EUR",seats,languages:String(d.languages||"").trim().slice(0,100),includes:String(d.includes||"").trim().slice(0,1000),pay:String(d.pay||"").trim().slice(0,1000),
-    status:["draft","open","cancelled"].includes(d.status)?d.status:"draft",stops,updatedAt:TS(),by:S.fbUser.email||""};
+    status:["draft","open","cancelled"].includes(d.status)?d.status:"draft",stops,updatedAt:TS(),by:S.fbUser.email||"",payOnline:!!(d.payOnline&&+numOr(d.price)>0)};
   const b=$("#teSave");b.disabled=true;
   try{
     const id=TE.id||"t-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ref=S.fs.collection("tours").doc(id);
@@ -3559,11 +3616,110 @@ ted.addEventListener("submit",async ev=>{
     const was=S.adminTours[id];S.adminTours[id]={...(was||{booked:0}),...doc,id};
     if(doc.status!=="draft")S.tourFresh[id]={at:Date.now(),t:S.adminTours[id]};else{delete S.tours[id];delete S.tourFresh[id]}
     fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});
-    if(was&&was.status!=="cancelled"&&doc.status==="cancelled"&&(+was.booked))toast("Tour cancelled. Use Passengers → Copy all emails to let the guests know.");
+    if(was&&was.status!=="cancelled"&&doc.status==="cancelled"&&(+was.booked))payNote(doc.payOnline?"Tour cancelled. Open Passengers → “Refund everyone who paid”, then Copy all emails to let the guests know.":"Tour cancelled. Use Passengers → Copy all emails to let the guests know.");
     else toast(doc.status==="open"?"Saved: the tour is open for booking.":doc.status==="draft"?"Saved as a draft.":"Saved.");
     closeTourEditor(true);renderToursAdmin();toursChanged();
   }catch(err){console.warn(err);b.disabled=false;toast(err&&err.code==="permission-denied"?"Not allowed: publish the latest firestore.rules.":"Couldn't save. Please try again.")}
 });
+
+/* =====================================================================
+   Online payments (Stripe, 3 Dec 2026) — the server side is payments.js
+   - /api/pay/config tells whether payments are on (S.pay; off = old flow).
+   - Plans: "Choose …" opens Stripe Checkout; the plan switches on when paid,
+     renews by itself, and goes back to Free when the subscription ends.
+     "Manage billing & invoices" opens Stripe's customer portal.
+   - Wine tours with "Take card payment online": seats are booked by the server
+     after payment; cancelling online refunds in full until S.pay.tourRefundHours.
+   - Event tickets: a winery connects its own Stripe account (Events tab), then
+     priced events show "Buy tickets"; the money goes to the winery.
+   - Coming back from Stripe: ?paid=<checkout id> → /api/pay/status → message.
+   ===================================================================== */
+S.pay=null;S.payouts=S.payouts||{};S.bill={};
+fetch("/api/pay/config").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.on){S.pay=j;rerender();if(E&&["gold","events"].includes(E.tab))renderEd()}}).catch(()=>{});
+async function payApi(path,body){
+  const u=S.fbUser;if(!u)throw{msg:"Please sign in with Google first."};
+  const tok=await u.getIdToken();let r;
+  try{r=await fetch("/api/pay/"+path,{method:body?"POST":"GET",headers:{...(body?{"Content-Type":"application/json"}:{}),Authorization:"Bearer "+tok},body:body?JSON.stringify(body):undefined})}
+  catch{throw{msg:"No connection. Please try again."}}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw{...j,msg:j.error||"The payment service isn't available. Please try again.",status:r.status};return j;
+}
+const payMsg=e=>(e&&e.msg)||"Something went wrong. Please try again.";
+const eur=(c,cur)=>money(Math.round(+c||0)/100,String(cur||"EUR").toUpperCase());
+function payNote(m){toast(m);clearTimeout(toast.h);toast.h=setTimeout(()=>$("#toast").classList.remove("show"),8000)}
+const payTestNote=()=>S.pay&&S.pay.test?`<p class="paytest">Test mode: pay with card <b>4242 4242 4242 4242</b>, any future date and any CVC. No real money moves.</p>`:"";
+const payQ=(()=>{const q=new URLSearchParams(location.search),o={paid:q.get("paid"),cancel:q.get("paycancel"),connect:q.get("connect"),billing:q.get("billing"),wid:q.get("wid")};
+  if(o.paid||o.cancel||o.connect||o.billing){["paid","paycancel","connect","billing","wid"].forEach(k=>q.delete(k));try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch{}}
+  return o})();
+if(payQ.cancel)setTimeout(()=>toast("Payment cancelled: nothing was charged."),900);
+function payAfterAuth(){
+  if(payAfterAuth.done||!S.fbUser)return;payAfterAuth.done=1;
+  if(payQ.paid)payCheck(payQ.paid,0);
+  const wid=payQ.connect?payQ.wid:payQ.billing||(payQ.cancel==="plan"?payQ.wid:null);
+  if(wid){delete S.bill[wid];setTimeout(()=>openGoldTab(wid,payQ.connect?"events":"gold").then(()=>{if(payQ.connect==="done")toast("Welcome back! Checking your Stripe account…")}),1200)}
+}
+function payLocalTier(id,tier,period){
+  S.gold[id]={...(S.gold[id]||{}),active:true,tier,period,paid:true};S.goldLocal=S.goldLocal||{};S.goldLocal[id]={d:S.gold[id],at:Date.now()};
+  fetch("/api/live/refresh?gold=1",{method:"POST"}).catch(()=>{});drawMarkers();rerender();
+}
+async function payCheck(sid,n){
+  let j;
+  try{j=await payApi("status?session="+encodeURIComponent(sid))}
+  catch(e){if(n<3)return setTimeout(()=>payCheck(sid,n+1),2500);return payNote(payMsg(e))}
+  if(j.status==="pending"){if(!n)toast("Payment received, confirming…");if(n<10)return setTimeout(()=>payCheck(sid,n+1),2000);
+    return payNote("We're still confirming your payment. Stripe emails you a receipt; please look again in a few minutes.")}
+  if(j.status==="expired")return payNote("This payment wasn't completed: nothing was charged.");
+  const q=+j.qty||1;
+  if(j.kind==="plan"){delete S.bill[j.wineryId];payLocalTier(j.wineryId,j.tier,j.period);payNote(`✦ Welcome to ${TIER_N[j.tier]||"your new plan"}! Your new tools are ready in your winery editor.`);openGoldTab(j.wineryId,"gold");return}
+  if(j.kind==="tour"){
+    if(j.status==="refunded")return payNote(`Sorry: “${j.title}” filled up while you were paying. ${eur(j.amount,j.cur)} has been refunded to your card in full.`);
+    payNote(`Paid ✓ ${q} seat${q>1?"s":""} on “${j.title}”. Stripe emails your receipt; see Account → My wine tours.`);
+    fetch("/api/live/refresh?tours=1",{method:"POST"}).catch(()=>{});
+    if(typeof window.loadMyTours==="function")window.loadMyTours();window.freshTour?.(j.ref);setTimeout(()=>window.openTour?.(j.ref),600);return}
+  if(j.kind==="event"){
+    if(j.status==="refunded")return payNote(`Sorry: “${j.title}” sold out while you were paying. ${eur(j.amount,j.cur)} has been refunded to your card in full.`);
+    payNote(`Paid ✓ ${q} ticket${q>1?"s":""} for “${j.title}”. Stripe emails your receipt; see Account → My bookings.`);loadMyBookings();return}
+}
+// winery billing summary (Plan and Events tabs): undefined = not asked, null = loading
+function payBill(id){
+  if(S.bill[id]===undefined){S.bill[id]=null;
+    payApi("plan?w="+encodeURIComponent(id)).then(j=>{S.bill[id]=j}).catch(e=>{S.bill[id]={err:payMsg(e)}})
+      .finally(()=>{if(E&&E.id===id&&["gold","events"].includes(E.tab))renderEd()})}
+  return S.bill[id];
+}
+const payDate=ms=>ms?new Date(ms).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"}):"";
+const paySubOn=bl=>!!(bl&&bl.subscription&&["active","trialing","past_due"].includes(bl.status));
+function payPlanBox(id){
+  if(!S.pay)return"";const bl=payBill(id);
+  if(bl===null)return`<div class="paybox"><span class="note">Loading your billing…</span></div>`;
+  if(!bl||bl.err)return bl&&bl.err?`<div class="paybox"><span class="note">${esc(bl.err)}</span></div>`:"";
+  if(!bl.subscription)return"";
+  const per=bl.period==="year"?"year":"month",price=priceTxt(bl.tier,per);
+  let line,acts=`<button type="button" class="btn" data-payportal="1">Manage billing &amp; invoices</button>`;
+  if(bl.status==="past_due")line=`⚠ <b>Your last payment didn't go through.</b> Update your card to keep your ${TIER_N[bl.tier]} plan.`;
+  else if(paySubOn(bl)&&bl.cancelAt){line=`Your ${TIER_N[bl.tier]} plan ends on <b>${esc(payDate(bl.cancelAt))}</b>. Nothing more will be charged.`;acts+=`<button type="button" class="btn goldbtn" data-payresume="1">Keep my plan</button>`}
+  else if(paySubOn(bl)){line=`Paid by card · ${esc(price)}${S.pay.tax?" + VAT":""} · renews on <b>${esc(payDate(bl.periodEnd))}</b>.`;acts+=`<button type="button" class="btn" data-paycancel="1">Cancel plan</button>`}
+  else line="Your paid plan has ended. Choose a plan below to start again.";
+  return`<div class="paybox"><b>💳 Billing</b><span>${line}</span><div class="acts">${acts}</div></div>`;
+}
+function payEventsBox(id){
+  if(!S.pay||!edCan(id,"silver"))return"";const bl=payBill(id),h="<b>🎟 Sell tickets online</b>";
+  if(bl===null)return`<div class="paybox">${h}<span class="note">Loading…</span></div>`;
+  if(!bl||bl.err)return`<div class="paybox">${h}<span class="note">${esc(bl&&bl.err||"Not available right now.")}</span></div>`;
+  const c=bl.connect||{},fee=S.pay.fee?` Winear.me keeps ${S.pay.fee}% of each ticket.`:"";
+  return c.ready?`<div class="paybox on">${h}<span>✓ Ready. Events with a price show <b>“Buy tickets”</b>: guests pay by card, their tickets are confirmed at once and appear in your Inbox, and the money goes to your Stripe account.${fee} Set “Tickets available” on an event to stop sales when it's full.</span><div class="acts"><button type="button" class="btn" data-payconnect="1">Open my Stripe dashboard</button></div></div>`
+    :`<div class="paybox">${h}<span>Let guests pay for your events by card when they sign up. Connect a free Stripe account to receive the money in your bank.${fee} ${c.account?"<b>Your Stripe setup isn't finished yet.</b>":"It takes about 10 minutes: your business details, ID and bank account."}</span><div class="acts"><button type="button" class="btn pri" data-payconnect="1">${c.account?"Finish Stripe setup":"Connect Stripe"}</button></div></div>`;
+}
+ed.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-payportal],[data-paycancel],[data-payresume],[data-payconnect]");if(!b||!E)return;const id=E.id,d=b.dataset;
+  e.preventDefault();e.stopPropagation();
+  if(d.paycancel&&!confirm("Cancel your paid plan?\n\nIt stays on until the end of the period you've paid for, then your page goes back to the Free plan. Your content is kept."))return;
+  b.disabled=true;
+  try{
+    if(d.payportal||d.payconnect){const j=await payApi(d.payportal?"portal":"connect",{wineryId:id});if(j.url){location.href=j.url;return}}
+    else{const j=await payApi(d.paycancel?"plan-cancel":"plan-resume",{wineryId:id});delete S.bill[id];
+      toast(d.paycancel?"Done: your plan stays on until the end of the paid period.":"Great, your plan continues.");renderEd()}
+  }catch(err){toast(payMsg(err));b.disabled=false}
+},true);
 
 if(!window.claude&&FB&&FB.apiKey){
   (async()=>{
@@ -3573,7 +3729,7 @@ if(!window.claude&&FB&&FB.apiKey){
       firebase.initializeApp(FB);S.fb=firebase.auth();
       try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();goldInit()}catch{S.fs=null}
       S.fb.onAuthStateChanged(async u=>{S.realUser=u;S.viewAs=u&&realAdmin(u)?lsJ("winear.viewAs",null):null;S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;renderAuth();viewBar();
-        if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
+        if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender();payAfterAuth()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
       $("#gBtn").hidden=false;
       $("#gBtn").onclick=()=>S.viewAs?setViewAs(null):S.fb.signInWithPopup(new firebase.auth.GoogleAuthProvider())
         .then(r=>toast("Welcome"+(r.user.displayName?", "+r.user.displayName.split(" ")[0]:"")+"!"))

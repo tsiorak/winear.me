@@ -208,11 +208,13 @@ service cloud.firestore {
     function tbPath(tid) { return /databases/$(database)/documents/tourBookings/$(tid + '_' + request.auth.uid); }
     function seatsBefore(tid) { return exists(tbPath(tid)) ? tbSeats(get(tbPath(tid)).data) : 0; }
     function seatsAfter(tid) { return existsAfter(tbPath(tid)) ? tbSeats(getAfter(tbPath(tid)).data) : 0; }
+    // Tours with payOnline == true are paid by card (Stripe): only the server (payments.js) books and cancels their seats.
     match /tours/{tid} {
       allow read: if isAdmin() || resource.data.status in ['open', 'cancelled'];
       allow create, delete: if isAdmin();
       allow update: if isAdmin()
         || (signedIn()
+            && resource.data.get('payOnline', false) != true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['booked'])
             && request.resource.data.booked is int && request.resource.data.booked >= 0
             && request.resource.data.booked == resource.data.booked + seatsAfter(tid) - seatsBefore(tid)
@@ -246,9 +248,12 @@ service cloud.firestore {
         && request.resource.data.status == 'booked'
         && tbOk(request.resource.data)
         && get(tourOf(request.resource.data)).data.status == 'open'
+        && get(tourOf(request.resource.data)).data.get('payOnline', false) != true
         && tourCountOk(0, request.resource.data.seats);
       allow update: if isAdmin()
         || (signedIn() && resource.data.uid == request.auth.uid
+            && !('paid' in resource.data)
+            && get(tourOf(resource.data)).data.get('payOnline', false) != true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seats', 'name', 'phone', 'message', 'status', 'updatedAt'])
             && tbOk(request.resource.data)
             && (tbSeats(request.resource.data) <= tbSeats(resource.data)
@@ -257,7 +262,8 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Visit requests and event sign-ups
+    // Visit requests and event sign-ups. Paid tickets ("paid" in the document) are written by the server
+    // (payments.js); guests cancel them and wineries decline them through the server, which refunds.
     function bookingOk(d) {
       return d.keys().hasOnly(['wineryId', 'wineryName', 'kind', 'eventId', 'eventTitle', 'date', 'time',
           'people', 'name', 'email', 'phone', 'message', 'uid', 'status', 'reply', 'createdAt', 'updatedAt'])
@@ -274,12 +280,15 @@ service cloud.firestore {
         && request.resource.data.status == 'new' && request.resource.data.get('reply', '') == ''
         && bookingOk(request.resource.data);
       allow update: if signedIn() && (
-          (resource.data.uid == request.auth.uid
+          (resource.data.uid == request.auth.uid && !('paid' in resource.data)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
             && request.resource.data.status == 'cancelled')
-          || (canManage(resource.data.wineryId)
+          || (canManage(resource.data.wineryId) && !('paid' in resource.data)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reply', 'updatedAt'])
             && request.resource.data.status in ['confirmed', 'declined']
+            && optStr(request.resource.data, 'reply', 500))
+          || (canManage(resource.data.wineryId) && ('paid' in resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'updatedAt'])
             && optStr(request.resource.data, 'reply', 500)));
       allow delete: if isAdmin();
     }
@@ -316,5 +325,10 @@ service cloud.firestore {
     match /serverFeedback/{id} { allow read, write: if false; }
     match /pushSubs/{id} { allow read, write: if false; }
     match /serverState/{id} { allow read, write: if false; }
+    // Online payments (Stripe, 3 Dec 2026): checkouts and each winery's Stripe ids, server only.
+    match /payments/{id} { allow read, write: if false; }
+    match /billing/{id} { allow read, write: if false; }
+    // Wineries that can sell event tickets online (written by the server, read by its live feed)
+    match /payouts/{id} { allow read: if true; allow write: if false; }
   }
 }

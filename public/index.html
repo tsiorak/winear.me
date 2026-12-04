@@ -724,6 +724,17 @@ body.touring .join{display:none}
 .tpaxw{overflow:auto}
 .tpax a{color:var(--wine)}
 .tadm{margin-bottom:8px}
+/* ---------- sign-in chooser ---------- */
+.si-wrap{position:fixed;inset:0;z-index:2300;background:#0007;display:grid;place-items:center;padding:16px}
+.si-wrap[hidden]{display:none}
+.si{position:relative;width:min(400px,100%);background:var(--card);color:var(--ink);border-radius:20px;padding:24px 22px 18px;box-shadow:0 20px 60px #0006;text-align:center}
+.si h2{font-size:30px;margin:4px 0 6px}
+.si .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px}
+.si-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:12px;border-radius:999px;font:600 16px "DM Sans",system-ui,sans-serif;cursor:pointer}
+.si-g{background:#fff;color:#1f1f1f;border:1px solid #c7c7c7}.si-g:hover{background:#f6f6f6}
+.si-f{background:#1877F2;color:#fff;border:1px solid #1877F2}.si-f:hover{background:#166fe5}
+.si-b:disabled{opacity:.6;cursor:wait}
+.si-s{margin-top:16px;font-size:12.5px}.si-s a{color:inherit}
 </style>
 <script>
 // installed app / service worker
@@ -749,7 +760,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
   <button class="pill" id="evBtn" aria-label="Events calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Events</span></button>
   <button class="pill" id="tourBtn" hidden aria-label="Wine tours"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10"/><path d="M4 12h16M4 17h16"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/></svg><span class="lbl">Tours</span><span id="tourBadge" class="badge" hidden></span></button>
   <button class="pill" id="newsBtn" hidden aria-label="Winery news"><span aria-hidden="true" style="font-size:17px">📣</span><span class="lbl">News</span><span id="newsBadge" class="badge" hidden></span></button>
-  <button class="pill gpill" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span class="lbl">Sign in with Google</span></button>
+  <button class="pill gpill" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="lbl">Sign in</span></button>
   <button class="pill me" id="meBtn" hidden aria-label="Account menu" aria-haspopup="true"><img id="meImg" alt=""><span id="adminBadge" class="badge" hidden></span></button>
 </header>
 <div class="menu" id="menu" role="menu"></div>
@@ -1852,9 +1863,8 @@ $("#acctForm").onsubmit=async e=>{
   const go=()=>myWineryId()?openEditor(myWineryId()):openWineryDlg();
   $("#joinBtn").onclick=()=>{
     if(S.fbUser)return go();
-    if(document.documentElement.classList.contains("inapp"))return toast("To create your winery, open winear.me in your phone's browser and sign in with Google.");
-    if(S.fb)return S.fb.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>{toast("Signed in. Tell us about your winery.");setTimeout(go,900)})
-      .catch(e=>{if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;toast(e.code==="auth/popup-blocked"?"Allow pop-ups for this site to sign in.":"Sign-in failed, please try again.")});
+    if(document.documentElement.classList.contains("inapp"))return toast("To create your winery, open winear.me in your phone's browser and sign in.");
+    if(S.fb)return signIn("Sign in to create your winery's page.").then(u=>{if(u)setTimeout(go,900)});
     if(window.claude&&typeof renderWineryArea==="function")return renderWineryArea();
     toast("Sign-in is still loading. Please try again in a moment.");
   };
@@ -2231,7 +2241,7 @@ let BK=null;
 const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 function openBooking(wid,eid){
   const w=find(wid);if(!w)return;
-  if(!S.fbUser)return toast("Sign in with Google (top right) to book.");
+  if(!S.fbUser)return toast("Sign in (top right) to book.");
   if(!S.fs)return toast("Booking isn't available right now.");
   const e=eid?(w.events||[]).find(x=>x.id===eid):null,pay=!!(e&&evPayable(w,e));
   BK={w,e,pay};const p=S.profile||{},u=S.fbUser;
@@ -2613,7 +2623,7 @@ async function toggleFollow(id){
   f=on?[...f,id]:f.filter(x=>x!==id);lsJS("winear.follows",f.slice(-200));
   if(S.fbUser&&S.fs){const ref=S.fs.collection("wineries").doc(id).collection("followers").doc(S.fbUser.uid);
     try{if(on)await ref.set({uid:S.fbUser.uid,email:S.fbUser.email||"",name:(S.profile&&S.profile.name)||S.fbUser.displayName||"",createdAt:TS()});else await ref.delete()}catch(e){console.warn("follow",e.code||e)}}
-  if(on){track(id,"follows");toast(S.fbUser?`Following ${w.name}. You'll get its news and newsletter.`:`Following ${w.name}. Sign in with Google to also get its newsletter by email.`);
+  if(on){track(id,"follows");toast(S.fbUser?`Following ${w.name}. You'll get its news and newsletter.`:`Following ${w.name}. Sign in to also get its newsletter by email.`);
     if(PUSH_OK()&&Notification.permission!=="denied"){if(!lsJ("winear.push",null))lsJS("winear.push",{near:false});pushEnable()}}
   else{toast(`You no longer follow ${w.name}.`);pushSync()}
   newsBadge();if(GP)gpRender();
@@ -3231,7 +3241,7 @@ function renderTours(){
   show(head("Wine tours","A day among the vineyards with Winear.me · book your seat")+`<div class="pb">
     ${up.map(tourCard).join("")||'<p class="empty">No tours announced right now. Come back soon!</p>'}
     ${mine.length?`<h3 style="font-size:22px;margin:18px 0 10px">Your past tours</h3>${mine.map(tourCard).join("")}`:""}
-    ${S.fbUser?"":'<p class="note">Sign in with Google (top right) to book a seat.</p>'}</div>`,"tours");
+    ${S.fbUser?"":'<p class="note">Sign in (top right) to book a seat.</p>'}</div>`,"tours");
   if(same)panel.querySelector(".pb").scrollTop=sc;
 }
 function tourGcal(t){const u=new URL("https://calendar.google.com/calendar/render");u.searchParams.set("action","TEMPLATE");u.searchParams.set("text",t.title+" – Winear.me wine tour");
@@ -3322,7 +3332,7 @@ const tbk=document.createElement("div");tbk.className="dlg";tbk.hidden=true;tbk.
 let TB=null;
 function openTourBooking(id){
   const t=findTour(id);if(!t)return;
-  if(!S.fbUser)return toast("Sign in with Google (top right) to book a seat.");
+  if(!S.fbUser)return toast("Sign in (top right) to book a seat.");
   if(!S.fs)return toast("Booking isn't available right now.");
   if(t.status!=="open"||tourPast(t))return toast("Booking is closed for this tour.");
   const mine=myTour(id),paid=tourPaid(t);
@@ -3637,7 +3647,7 @@ ted.addEventListener("submit",async ev=>{
 S.pay=null;S.payouts=S.payouts||{};S.bill={};
 fetch("/api/pay/config").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.on){S.pay=j;rerender();if(E&&["gold","events"].includes(E.tab))renderEd()}}).catch(()=>{});
 async function payApi(path,body){
-  const u=S.fbUser;if(!u)throw{msg:"Please sign in with Google first."};
+  const u=S.fbUser;if(!u)throw{msg:"Please sign in first."};
   const tok=await u.getIdToken();let r;
   try{r=await fetch("/api/pay/"+path,{method:body?"POST":"GET",headers:{...(body?{"Content-Type":"application/json"}:{}),Authorization:"Bearer "+tok},body:body?JSON.stringify(body):undefined})}
   catch{throw{msg:"No connection. Please try again."}}
@@ -3721,6 +3731,61 @@ ed.addEventListener("click",async e=>{
   }catch(err){toast(payMsg(err));b.disabled=false}
 },true);
 
+
+/* ---------- Sign in: Google (choose which account) or Facebook (4 Dec 2026) ----------
+   signIn() opens a small chooser and resolves with the signed-in user (or null if closed).
+   Google always shows its account picker (prompt=select_account). If someone's email already
+   has a Google account here and they try Facebook, they sign in with Google once and Facebook
+   is linked, so both work from then on. */
+const siWrap=document.createElement("div");siWrap.className="si-wrap";siWrap.hidden=true;document.body.appendChild(siWrap);
+const G_SVG=`<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>`;
+const FB_SVG=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22h3.4z"/></svg>`;
+let siDone=null;
+function signIn(reason){
+  if(!S.fb){toast("Sign-in is still loading. Please try again in a moment.");return Promise.resolve(null)}
+  if(S.viewAs){setViewAs(null);return Promise.resolve(S.fbUser)}
+  if(siDone)siDone(null);
+  siWrap.innerHTML=`<div class="si" role="dialog" aria-modal="true" aria-labelledby="siT"><button type="button" class="x" data-si="close" aria-label="Close">×</button>
+    <h2 id="siT">Sign in to Winear.me</h2><p class="note">${esc(reason||"Save wineries and events, book visits, and follow your favourite wineries.")}</p>
+    <button type="button" class="si-b si-g" data-si="google">${G_SVG}<span>Continue with Google</span></button>
+    <button type="button" class="si-b si-f" data-si="facebook">${FB_SVG}<span>Continue with Facebook</span></button>
+    <p class="note si-s">With Google you can choose which Gmail account to use. We only get your name, email and profile photo. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>`;
+  siWrap.hidden=false;setTimeout(()=>siWrap.querySelector(".si-g")?.focus(),30);
+  return new Promise(res=>{siDone=u=>{siDone=null;siWrap.hidden=true;siWrap.innerHTML="";res(u)}});
+}
+const googleProv=hint=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters(hint?{prompt:"select_account",login_hint:hint}:{prompt:"select_account"});return p};
+function signInErr(e,which){
+  const c=e&&e.code||"";
+  if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"||c==="auth/user-cancelled")return;
+  toast(c==="auth/popup-blocked"?"Allow pop-ups for this site to sign in.":
+    c==="auth/unauthorized-domain"?"This address isn't allowed in Firebase yet.":
+    c==="auth/operation-not-allowed"?(which==="facebook"?"Facebook sign-in isn't switched on yet. Please use Google for now.":"This sign-in method isn't switched on yet."):
+    c==="auth/network-request-failed"?"No connection. Please try again.":"Sign-in failed, please try again.");
+}
+async function siProvider(which,btn){
+  btn.disabled=true;
+  try{
+    const r=which==="google"?await S.fb.signInWithPopup(googleProv()):await S.fb.signInWithPopup((()=>{const p=new firebase.auth.FacebookAuthProvider();p.addScope("email");return p})());
+    const n=r.user&&r.user.displayName;toast("Welcome"+(n?", "+n.split(" ")[0]:"")+"!");siDone&&siDone(r.user);
+  }catch(e){
+    if(e&&e.code==="auth/account-exists-with-different-credential"&&which==="facebook"){
+      // same email already signed up with Google: sign in with Google once, then link Facebook
+      const email=(e.customData&&e.customData.email)||e.email||"",cred=firebase.auth.FacebookAuthProvider.credentialFromError?firebase.auth.FacebookAuthProvider.credentialFromError(e):e.credential;
+      toast(`${email||"This email"} already has a Winear.me account with Google. Choose that Google account to sign in; Facebook will then work too.`);
+      try{const r=await S.fb.signInWithPopup(googleProv(email));if(cred)await r.user.linkWithCredential(cred).catch(()=>{});
+        toast("Signed in. Your Facebook login is now linked too.");siDone&&siDone(r.user)}
+      catch(e2){signInErr(e2,"google")}
+    }else signInErr(e,which);
+  }finally{if(btn.isConnected)btn.disabled=false}
+}
+siWrap.addEventListener("click",e=>{
+  if(e.target===siWrap)return siDone&&siDone(null);
+  const b=e.target.closest("[data-si]");if(!b)return;
+  if(b.dataset.si==="close")return siDone&&siDone(null);
+  siProvider(b.dataset.si,b);
+});
+siWrap.addEventListener("keydown",e=>{if(e.key==="Escape")siDone&&siDone(null)});
+
 if(!window.claude&&FB&&FB.apiKey){
   (async()=>{
     try{
@@ -3731,10 +3796,7 @@ if(!window.claude&&FB&&FB.apiKey){
       S.fb.onAuthStateChanged(async u=>{S.realUser=u;S.viewAs=u&&realAdmin(u)?lsJ("winear.viewAs",null):null;S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;renderAuth();viewBar();
         if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender();payAfterAuth()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
       $("#gBtn").hidden=false;
-      $("#gBtn").onclick=()=>S.viewAs?setViewAs(null):S.fb.signInWithPopup(new firebase.auth.GoogleAuthProvider())
-        .then(r=>toast("Welcome"+(r.user.displayName?", "+r.user.displayName.split(" ")[0]:"")+"!"))
-        .catch(e=>{if(e.code==="auth/popup-closed-by-user"||e.code==="auth/cancelled-popup-request")return;
-          toast(e.code==="auth/unauthorized-domain"?"This address isn't allowed in Firebase yet.":e.code==="auth/popup-blocked"?"Allow pop-ups for this site to sign in.":"Sign-in failed, please try again.")});
+      $("#gBtn").onclick=()=>signIn();
     }catch{ /* sign-in unavailable: map keeps working */ }
   })();
 }

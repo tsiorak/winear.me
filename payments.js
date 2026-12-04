@@ -42,6 +42,8 @@ module.exports = function payments(ctx) {
   const TIER_N = { bronze: "Bronze", silver: "Silver", gold: "Gold" };
   // must match PLANS in public/index.html (euro cents, VAT not included)
   const PLAN_PRICES = { bronze: { month: 900, year: 9000 }, silver: { month: 1900, year: 19000 }, gold: { month: 3900, year: 39000 } };
+  const TAX_COUNTRIES = ["GR", "CY", "AT", "BE", "BG", "HR", "CZ", "DK", "EE", "FI", "FR", "DE", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO",
+    "SK", "SI", "ES", "SE", "GB", "CH", "NO", "IS", "LI", "AL", "MK", "ME", "RS", "BA", "MD", "GE", "AM", "TR", "IL", "LB", "US", "CA", "AU", "NZ", "ZA", "AR", "CL"];
   const TOUR_MAX_SEATS = 10, EVENT_MAX_PEOPLE = 20;
   const LIVE_SUB = ["active", "trialing", "past_due"];
   if (KEY && !DB) console.error("Payments are off: STRIPE_SECRET_KEY is set but FIREBASE_SERVICE_ACCOUNT is missing.");
@@ -208,8 +210,11 @@ module.exports = function payments(ctx) {
       metadata: { kind: "plan", wineryId: wid, tier, period, uid: u.uid },
       subscription_data: { metadata: { wineryId: wid, tier, period }, description: `Winear.me ${TIER_N[tier]} plan for ${clean(w.name, 100)}` },
       allow_promotion_codes: true, billing_address_collection: "required",
-      tax_id_collection: { enabled: true }, customer_update: { name: "auto", address: "auto" },
-      automatic_tax: TAX ? { enabled: true } : undefined
+      tax_id_collection: { enabled: true }, customer_update: { name: "auto", address: "auto", shipping: TAX ? "auto" : undefined },
+      automatic_tax: TAX ? { enabled: true } : undefined,
+      // Stripe hides Google Pay when automatic tax is on without a shipping address, so with Stripe Tax
+      // we also ask for the winery's (business) address as the "shipping" address.
+      shipping_address_collection: TAX ? { allowed_countries: TAX_COUNTRIES } : undefined
     });
     await fsPatch("payments", s.id, { kind: "plan", status: "pending", uid: u.uid, email: u.email, wineryId: wid, tier, period, createdAt: new Date() });
     return { url: s.url };

@@ -451,6 +451,8 @@ path.leaflet-interactive:focus{outline:none}
 .dz-acts .dz-opt:hover{border-color:#B3141F}
 .dz-acts .dz-opt[aria-pressed="true"]{background:#B3141F;border-color:#B3141F;color:#F7F1E6}
 .dz-acts .dz-opt[aria-pressed="true"]::before{content:"✓ "}
+.dz-acts .dz-si{display:inline-flex;align-items:center;gap:8px}.dz-acts .dz-si svg{flex:none}
+.dz-acts .dz-f{background:#1877F2;border-color:#1877F2;color:#fff}.dz-acts .dz-f.off{opacity:.38;cursor:not-allowed}
 .dz-acts .dz-later{border:0;background:none;color:#6b5a5e;text-decoration:underline;font-weight:600;padding:0 8px;min-height:40px}
 @media(max-width:700px){.dz-acts{gap:8px}.dz-acts button{min-height:42px;font-size:14px;padding:0 14px}.dz-acts .dz-opt{padding:7px 14px}}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -734,6 +736,7 @@ body.touring .join{display:none}
 .si-g{background:#fff;color:#1f1f1f;border:1px solid #c7c7c7}.si-g:hover{background:#f6f6f6}
 .si-f{background:#1877F2;color:#fff;border:1px solid #1877F2}.si-f:hover{background:#166fe5}
 .si-b:disabled{opacity:.6;cursor:wait}
+.si-f.off,.si-f.off:hover{opacity:.38;cursor:not-allowed;background:#1877F2}
 .si-s{margin-top:16px;font-size:12.5px}.si-s a{color:inherit}
 </style>
 <script>
@@ -3740,6 +3743,10 @@ ed.addEventListener("click",async e=>{
 const siWrap=document.createElement("div");siWrap.className="si-wrap";siWrap.hidden=true;document.body.appendChild(siWrap);
 const G_SVG=`<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>`;
 const FB_SVG=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22h3.4z"/></svg>`;
+// Facebook login: set to true once the Facebook app is Live and enabled in Firebase.
+const FACEBOOK_ON=false;
+const fbBtn=cls=>FACEBOOK_ON?`<button type="button" class="${cls} si-f" data-si="facebook">${FB_SVG}<span>Continue with Facebook</span></button>`
+  :`<button type="button" class="${cls} si-f off" disabled aria-disabled="true" title="Coming soon">${FB_SVG}<span>Facebook · coming soon</span></button>`;
 let siDone=null;
 function signIn(reason){
   if(!S.fb){toast("Sign-in is still loading. Please try again in a moment.");return Promise.resolve(null)}
@@ -3748,7 +3755,7 @@ function signIn(reason){
   siWrap.innerHTML=`<div class="si" role="dialog" aria-modal="true" aria-labelledby="siT"><button type="button" class="x" data-si="close" aria-label="Close">×</button>
     <h2 id="siT">Sign in to Winear.me</h2><p class="note">${esc(reason||"Save wineries and events, book visits, and follow your favourite wineries.")}</p>
     <button type="button" class="si-b si-g" data-si="google">${G_SVG}<span>Continue with Google</span></button>
-    <button type="button" class="si-b si-f" data-si="facebook">${FB_SVG}<span>Continue with Facebook</span></button>
+    ${fbBtn("si-b")}
     <p class="note si-s">With Google you can choose which Gmail account to use. We only get your name, email and profile photo. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>`;
   siWrap.hidden=false;setTimeout(()=>siWrap.querySelector(".si-g")?.focus(),30);
   return new Promise(res=>{siDone=u=>{siDone=null;siWrap.hidden=true;siWrap.innerHTML="";res(u)}});
@@ -3872,7 +3879,10 @@ function dzWelcome(opt){
   const quizOnly=!!opt.quizOnly,quiz=quizOnly||!!opt.quiz;
   const L0=`<b>Χαίρε!</b> Welcome to Winear.me, friend!`,L1=`One rule from the god of wine: <b>do not drink and drive.</b>`,
     L2=`Now, please enjoy the wonderful world of wine!`,L3=`I'm always here to help. Tap <b>Ask Dionysus</b> any time.`;
-  const STEPS=quizOnly?[...TASTE_Q,{say:""}]:quiz?[{say:L0},{say:L1},...TASTE_Q,{say:""},{say:L3}]:[{say:L0},{say:L1},{say:L2},{say:L3}];
+  const LS={sign:true,say:`How would you like to continue? <b>Sign in</b> to keep your favourite wineries, bookings and plans, or look around as a guest.`};
+  const STEPS=quizOnly?[...TASTE_Q,{say:""}]:quiz?[{say:L0},{say:L1},LS,...TASTE_Q,{say:""},{say:L3}]:[{say:L0},{say:L1},LS,{say:L2},{say:L3}];
+  // the sign-in step is skipped for signed-in people, inside the phone app, and for 7 days after "Continue as guest"
+  const skipSign=()=>!!(S.fbUser||S.realUser)||document.documentElement.classList.contains("inapp")||Date.now()-(+tGet("winear.guestAt")||0)<7*864e5;
   const ans={colors:[]};let skipped=false,saved=false;
   const el=document.createElement("div");el.className="dz";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",quizOnly?"Dionysus asks about your taste":"Welcome from Dionysus");
   el.innerHTML=`<div class="dz-card"><button class="dz-skip" aria-label="Close">×</button>${DZ_SVG}<div class="dz-talk"><div class="dz-bub" aria-live="polite"><p></p></div><div class="dz-dots">${STEPS.map(()=>"<i></i>").join("")}</div><div class="dz-acts"><button class="pri" data-dz="next">Next</button></div></div></div>`;
@@ -3884,7 +3894,10 @@ function dzWelcome(opt){
     if(skipped&&!w&&!ans.events)return `No problem! ${S.fbUser?"You can answer any time from your <b>Account</b>.":"Enjoy the wonderful world of wine!"}`;
     return `${pre?pre+" ":""}<b>Cheers!</b> ${w?`I'll remember that you like ${w} wine`:"I'll remember your answers"} and pick wineries for you.${quizOnly?"":" Now, enjoy the wonderful world of wine!"}`}
   function line(n){i=n;clearTimeout(timer);clearTimeout(talk);
-    const st=STEPS[i];let txt=st.k?(pre?pre+" ":"")+st.say:st.say||thanks();if(st.k)pre="";
+    const st=STEPS[i];
+    if(st.sign&&skipSign())return line(i+1);
+    let txt=st.k?(pre?pre+" ":"")+st.say:st.say||thanks();if(st.k)pre="";
+    if(st.say&&!st.k&&!st.sign&&pre&&STEPS[i-1]&&STEPS[i-1].sign){txt=pre+" "+txt;pre=""}
     if(!st.k&&!st.say)save();
     el.querySelector(".dz-bub").innerHTML=`<p>${txt}</p>`;dots.forEach((d,k)=>d.classList.toggle("on",k<=i));
     el.classList.add("talking");talk=setTimeout(()=>el.classList.remove("talking"),Math.min(2600,700+txt.length*28));
@@ -3893,7 +3906,9 @@ function dzWelcome(opt){
         +(st.multi?`<button class="dz-opt" data-tall>I like them all</button><button class="pri" data-tnext>Next</button>`:"")
         +`<button class="dz-later" data-tskip>Skip the questions</button>`;
       acts.querySelector("button").focus();return}
-    if(i<STEPS.length-1){acts.innerHTML=`<button class="pri" data-dz="next">Next</button>`;timer=setTimeout(()=>line(i+1),STEPS[i+1]&&STEPS[i+1].k?2600:Math.max(3600,txt.length*40))}
+    if(st.sign){acts.innerHTML=`<button class="dz-opt dz-si" data-dzs="guest">🍷 Continue as guest</button><button class="dz-opt dz-si dz-g" data-dzs="google">${G_SVG}<span>Google account</span></button>${fbBtn("dz-opt dz-si dz-f")}`;
+      acts.querySelector("button").focus();return}
+    if(i<STEPS.length-1){acts.innerHTML=`<button class="pri" data-dz="next">Next</button>`;const nx=STEPS[i+1];timer=setTimeout(()=>line(i+1),nx&&(nx.k||(nx.sign&&!skipSign()))?2600:Math.max(3600,txt.length*40))}
     else{acts.innerHTML=quizOnly?`<button class="pri" data-dz="done">Done</button>`:`<button class="pri" data-dz="enjoy">Enjoy!</button><button data-dz="ask">Ask Dionysus</button>`;acts.querySelector("button").focus()}}
   function answer(k,v){ans[k]=v;pre=(TASTE_RE[k]||{})[v]||"";line(i+1)}
   function skipQuiz(){skipped=true;pre="";const j=STEPS.findIndex(s=>!s.k&&!s.say);line(j)}
@@ -3907,6 +3922,11 @@ function dzWelcome(opt){
     if(b.classList.contains("dz-skip"))return close(false);
     if(b.hasAttribute("data-tskip"))return skipQuiz();
     const st=STEPS[i];
+    if(st&&st.sign){const w=b.dataset.dzs;if(!w)return;
+      if(w==="guest"){tSet("winear.guestAt",String(Date.now()));pre="Welcome, guest! You can sign in any time, top right.";return line(i+1)}
+      if(w==="google"){b.disabled=true;siProvider("google",b).then(()=>{const u=S.fb&&S.fb.currentUser;
+        if(u){pre=`Welcome, <b>${esc((u.displayName||"friend").split(" ")[0])}</b>! You're signed in.`;line(i+1)}else b.disabled=false})}
+      return}
     if(st&&st.k){
       if(b.hasAttribute("data-tall")){ans.colors=["red","white","rose"];pre="A true wine lover!";return line(i+1)}
       if(b.hasAttribute("data-tnext")){pre=ans.colors.length?"Good taste!":"No problem, you can discover them here.";return line(i+1)}

@@ -1327,7 +1327,7 @@ async function decide(id,st){
   }catch{toast("Could not update.")}
 }
 
-function rerender(){updateBadge();window.joinSync?.();window.newsCheck?.();window.gpRefresh?.();if(typeof newsBadge==="function"&&$("#newsBtn"))newsBadge();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea();window.toursRerender?.()}
+function rerender(){window.dzHello?.();updateBadge();window.joinSync?.();window.newsCheck?.();window.gpRefresh?.();if(typeof newsBadge==="function"&&$("#newsBtn"))newsBadge();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea();window.toursRerender?.()}
 function updateBadge(){const n=Object.values(S.requests).filter(r=>r.status==="pending").length;const b=$("#adminBadge");b.hidden=!(S.owner&&n);b.textContent=n}
 
 /* ---------- search ---------- */
@@ -1480,7 +1480,7 @@ function say(html,who="bot",keep=true){const d=document.createElement("div");d.c
   if(keep){chat.hist.push({role:who==="me"?"user":"assistant",content:d.textContent.replace(/\s+/g," ").trim().slice(0,800)});if(chat.hist.length>16)chat.hist.splice(0,chat.hist.length-16)}return d}
 const chips=list=>`<div class="csug">${list.map(s=>`<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
 function openChat(){chatEl.hidden=false;chat.open=true;fab.setAttribute("aria-expanded","true");fab.hidden=true;
-  if(!clog.children.length)say(`<div class="hello"><img src="/dionysus.svg" alt=""><div><p><b>Χαίρε!</b> I'm Dionysus, god of wine.</p><p>Tell me what you'd like to drink and I'll find the wineries, wines and feasts on the map. Ask about a <b>colour</b>, <b>price</b>, <b>grape</b>, <b>country</b> or <b>wine area</b>, or about <b>events</b> on certain dates.</p></div></div>${chips([...SUGG,FB_ASK])}`,"bot",false);
+  if(!clog.children.length)say(`<div class="hello"><img src="/dionysus.svg" alt=""><div><p><b>Χαίρε${window.dzFirst()?", "+esc(window.dzFirst()):""}!</b> I'm Dionysus, god of wine.</p><p>Tell me what you'd like to drink and I'll find the wineries, wines and feasts on the map. Ask about a <b>colour</b>, <b>price</b>, <b>grape</b>, <b>country</b> or <b>wine area</b>, or about <b>events</b> on certain dates.</p></div></div>${chips([...SUGG,FB_ASK])}`,"bot",false);
   if(innerWidth<=700)closeFilters();setTimeout(()=>$("#cq").focus(),50)}
 function closeChat(){chatEl.hidden=true;chat.open=false;fab.hidden=false;fab.setAttribute("aria-expanded","false")}
 fab.addEventListener("click",openChat);
@@ -1601,7 +1601,7 @@ function dzAsk(loc,again){
     if(dzHere){const i=dzHere.getElement();if(i){i.classList.remove("dz-talking");void i.offsetWidth;i.classList.add("dz-talking");setTimeout(()=>i.classList.remove("dz-talking"),1800)}}
     const near=nearbyWineries(loc);
     const pop=L.popup({className:"dz-pop",offset:[0,-86],maxWidth:280,autoPanPaddingTopLeft:[20,innerWidth<=700&&!$("#join").hidden&&!$("#join").classList.contains("min")?240:80],autoPanPaddingBottomRight:[20,80]}).setLatLng(loc)
-      .setContent(`<div class="dz-pt"><img src="/icons/dionysus-face.svg" alt=""><p><b>${again?"At your service!":"Here you are!"}</b> ${near.list.length?`I know <b>${near.list.length}</b> ${near.list.length===1?"winery":"wineries"} ${near.label}.`:"There are no wineries close by on my map yet."} ${tasteWords(tasteGet())&&near.list.length?`Shall I pick some with ${tasteWords(tasteGet())} wine for you?`:"Shall I recommend some for you?"}</p></div><div class="dz-pa"><button class="btn pri" data-dzy>Yes, please</button><button class="btn" data-dzn>No, thanks</button></div>`).openOn(map);
+      .setContent(`<div class="dz-pt"><img src="/icons/dionysus-face.svg" alt=""><p><b>${again?"At your service":"Here you are"}${window.dzFirst()?", "+esc(window.dzFirst()):""}!</b> ${near.list.length?`I know <b>${near.list.length}</b> ${near.list.length===1?"winery":"wineries"} ${near.label}.`:"There are no wineries close by on my map yet."} ${tasteWords(tasteGet())&&near.list.length?`Shall I pick some with ${tasteWords(tasteGet())} wine for you?`:"Shall I recommend some for you?"}</p></div><div class="dz-pa"><button class="btn pri" data-dzy>Yes, please</button><button class="btn" data-dzn>No, thanks</button></div>`).openOn(map);
     const el=pop.getElement();
     el.querySelector("[data-dzy]").onclick=()=>{map.closePopup(pop);recommendNear(loc,near)};
     el.querySelector("[data-dzn]").onclick=()=>{map.closePopup(pop);toast("Enjoy! Dionysus is in the chat whenever you need him.")};
@@ -2470,7 +2470,7 @@ $("#adminPage").addEventListener("click",async e=>{
 });
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 function renderAuth(){
-  const u=S.fbUser;
+  const u=S.fbUser;setTimeout(()=>window.dzHello?.(),0);
   $("#gBtn").hidden=!!u;$("#meBtn").hidden=!u;
   if(u){const ph=u.photoURL||"";if(/^https:\/\//.test(ph))$("#meImg").src=ph;$("#meImg").referrerPolicy="no-referrer"}
   rerender();
@@ -3911,6 +3911,10 @@ async function tasteAdmin(body){
     <div class="tgrid">${G.map(([h,rows])=>`<div class="req"><b>${esc(h)}</b>${rows.map(([l,k])=>bar(l,d[k])).join("")}</div>`).join("")}</div>`;
 }
 
+/* first name of the signed-in visitor, for Dionysus ("" for guests) */
+window.dzFirst=()=>{const u=S.fbUser;if(!u)return"";
+  const n=String((S.profile&&S.profile.name)||u.displayName||"").trim().split(/\s+/)[0]||"";
+  return n.length>1&&n.length<=30?n:""};
 /* ---------- welcome by Dionysus (every visit; questions once) ---------- */
 function dzWelcome(opt){
   opt=opt||{};
@@ -3931,10 +3935,12 @@ function dzWelcome(opt){
   function thanks(){const w=tasteWords(ans);
     if(skipped&&!w&&!ans.events)return `No problem! ${S.fbUser?"You can answer any time from your <b>Account</b>.":"Enjoy the wonderful world of wine!"}`;
     return `${pre?pre+" ":""}<b>Cheers!</b> ${w?`I'll remember that you like ${w} wine`:"I'll remember your answers"} and pick wineries for you.${quizOnly?"":" Now, enjoy the wonderful world of wine!"}`}
+  const hello=()=>{const n=window.dzFirst();return n?`<b>Χαίρε, ${esc(n)}!</b> Welcome back to Winear.me!`:L0};
+  window.dzHello=()=>{if(el.isConnected&&i===0&&STEPS[0].say===L0){const p=el.querySelector(".dz-bub p");if(p&&p.innerHTML!==hello())p.innerHTML=hello()}};
   function line(n){i=n;clearTimeout(timer);clearTimeout(talk);
     const st=STEPS[i];
     if(st.sign&&skipSign())return line(i+1);
-    let txt=st.k?(pre?pre+" ":"")+st.say:st.say||thanks();if(st.k)pre="";
+    let txt=st.k?(pre?pre+" ":"")+st.say:st.say===L0?hello():st.say||thanks();if(st.k)pre="";
     if(st.say&&!st.k&&!st.sign&&pre&&STEPS[i-1]&&STEPS[i-1].sign){txt=pre+" "+txt;pre=""}
     if(!st.k&&!st.say)save();
     el.querySelector(".dz-bub").innerHTML=`<p>${txt}</p>`;dots.forEach((d,k)=>d.classList.toggle("on",k<=i));

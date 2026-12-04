@@ -453,6 +453,7 @@ path.leaflet-interactive:focus{outline:none}
 .dz-acts .dz-opt[aria-pressed="true"]::before{content:"✓ "}
 .dz-acts .dz-si{display:inline-flex;align-items:center;gap:8px}.dz-acts .dz-si svg{flex:none}
 .dz-acts .dz-f{background:#1877F2;border-color:#1877F2;color:#fff}.dz-acts .dz-f.off{opacity:.38;cursor:not-allowed}
+.dz-acts .si-mail{flex:1 1 100%}.dz-acts .si-mail label{color:#2A1A1E}.dz-acts .si-mrow button{min-height:46px;border:0;border-radius:12px;background:#B3141F;color:#fff}
 .dz-acts .dz-later{border:0;background:none;color:#6b5a5e;text-decoration:underline;font-weight:600;padding:0 8px;min-height:40px}
 @media(max-width:700px){.dz-acts{gap:8px}.dz-acts button{min-height:42px;font-size:14px;padding:0 14px}.dz-acts .dz-opt{padding:7px 14px}}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
@@ -736,7 +737,11 @@ body.touring .join{display:none}
 .si-g{background:#fff;color:#1f1f1f;border:1px solid #c7c7c7}.si-g:hover{background:#f6f6f6}
 .si-f{background:#1877F2;color:#fff;border:1px solid #1877F2}.si-f:hover{background:#166fe5}
 .si-b:disabled{opacity:.6;cursor:wait}
-.si-f.off,.si-f.off:hover{opacity:.38;cursor:not-allowed;background:#1877F2}
+.si-e{background:#B3141F;color:#fff;border:1px solid #B3141F}.si-e:hover{background:#9a1019}
+.si-ebox{margin-top:12px;text-align:left}.si-mail label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.si-mrow{display:flex;gap:8px}.si-mrow input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid #c7b4b8;padding:0 12px;font:16px inherit;background:#fff;color:#1f1f1f}
+.si-send{flex:none;min-height:46px;border-radius:12px;border:0;background:#B3141F;color:#fff;font-weight:700;padding:0 16px;cursor:pointer}.si-send:disabled{opacity:.6}
+.si-sent{display:block;margin-top:12px;text-align:left;padding:12px 14px;border-radius:12px;background:#eaf6ee;color:#1c4d2e;border:1px solid #b9dfc6;font-size:14px}.si-sent>b{display:block;font-size:15px;margin-bottom:2px}
 .si-s{margin-top:16px;font-size:12.5px}.si-s a{color:inherit}
 </style>
 <script>
@@ -3745,8 +3750,35 @@ const G_SVG=`<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
 const FB_SVG=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22h3.4z"/></svg>`;
 // Facebook login: set to true once the Facebook app is Live and enabled in Firebase.
 const FACEBOOK_ON=false;
-const fbBtn=cls=>FACEBOOK_ON?`<button type="button" class="${cls} si-f" data-si="facebook">${FB_SVG}<span>Continue with Facebook</span></button>`
-  :`<button type="button" class="${cls} si-f off" disabled aria-disabled="true" title="Coming soon">${FB_SVG}<span>Facebook · coming soon</span></button>`;
+const fbBtn=cls=>FACEBOOK_ON?`<button type="button" class="${cls} si-f" data-si="facebook">${FB_SVG}<span>Continue with Facebook</span></button>`:"";
+/* Email sign-in with a link (no password). Firebase → Authentication → Sign-in method →
+   Email/Password → enable "Email link (passwordless sign-in)". */
+const MAIL_SVG=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
+const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||"").trim());
+async function sendEmailLink(email){
+  email=String(email||"").trim().toLowerCase();
+  if(!okMail(email)){toast("Please type a valid email address.");return false}
+  if(!S.fb){toast("Sign-in is still loading. Please try again in a moment.");return false}
+  try{await S.fb.sendSignInLinkToEmail(email,{url:location.origin+"/?signin=email",handleCodeInApp:true});
+    try{localStorage.setItem("winear.emailForSignIn",email)}catch{}return true}
+  catch(e){const c=e&&e.code||"";console.warn("email link",c||e);
+    toast(c==="auth/operation-not-allowed"?"Email sign-in isn't switched on yet. Please use Google for now.":c==="auth/invalid-email"?"Please type a valid email address.":
+      c==="auth/quota-exceeded"||c==="auth/too-many-requests"?"Too many sign-in emails right now. Please try again later.":c==="auth/unauthorized-continue-uri"||c==="auth/unauthorized-domain"?"This address isn't allowed in Firebase yet.":"Couldn't send the email. Please try again.");
+    return false}
+}
+// opening the link from the email: finish signing in
+async function finishEmailLink(){
+  if(!S.fb||!S.fb.isSignInWithEmailLink(location.href))return;
+  let email="";try{email=localStorage.getItem("winear.emailForSignIn")||""}catch{}
+  if(!email)email=(prompt("To finish signing in, please type your email address again:")||"").trim();
+  const clean=()=>history.replaceState(null,"",location.pathname);
+  if(!email){clean();return}
+  try{await S.fb.signInWithEmailLink(email,location.href);try{localStorage.removeItem("winear.emailForSignIn")}catch{}
+    clean();toast("✓ You're signed in with "+email+".")}
+  catch(e){clean();const c=e&&e.code||"";toast(c==="auth/invalid-action-code"||c==="auth/expired-action-code"?"This sign-in link has expired or was already used. Please ask for a new one.":c==="auth/invalid-email"?"That email doesn't match the link. Please ask for a new one.":"Couldn't sign you in. Please try again.")}
+}
+const mailForm=(pre)=>`<form class="si-mail" novalidate><label for="${pre}Mail">Your email address</label><div class="si-mrow"><input type="email" id="${pre}Mail" autocomplete="email" inputmode="email" placeholder="name@example.com" required><button type="submit" class="si-send">Send link</button></div></form>`;
+const mailSent=email=>`<div class="si-sent" role="status"><b>📬 Check your inbox</b><span>We sent a sign-in link to <b>${esc(email)}</b>. Open it on this device to finish. No password needed. Can't see it? Look in Spam.</span></div>`;
 let siDone=null;
 function signIn(reason){
   if(!S.fb){toast("Sign-in is still loading. Please try again in a moment.");return Promise.resolve(null)}
@@ -3756,7 +3788,9 @@ function signIn(reason){
     <h2 id="siT">Sign in to Winear.me</h2><p class="note">${esc(reason||"Save wineries and events, book visits, and follow your favourite wineries.")}</p>
     <button type="button" class="si-b si-g" data-si="google">${G_SVG}<span>Continue with Google</span></button>
     ${fbBtn("si-b")}
-    <p class="note si-s">With Google you can choose which Gmail account to use. We only get your name, email and profile photo. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>`;
+    <button type="button" class="si-b si-e" data-si="email">${MAIL_SVG}<span>Continue with email</span></button>
+    <div class="si-ebox" hidden>${mailForm("si")}</div>
+    <p class="note si-s">With Google you choose which Gmail account to use. With email you get a sign-in link, no password. We only keep your name, email and photo. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>`;
   siWrap.hidden=false;setTimeout(()=>siWrap.querySelector(".si-g")?.focus(),30);
   return new Promise(res=>{siDone=u=>{siDone=null;siWrap.hidden=true;siWrap.innerHTML="";res(u)}});
 }
@@ -3789,8 +3823,12 @@ siWrap.addEventListener("click",e=>{
   if(e.target===siWrap)return siDone&&siDone(null);
   const b=e.target.closest("[data-si]");if(!b)return;
   if(b.dataset.si==="close")return siDone&&siDone(null);
+  if(b.dataset.si==="email"){b.hidden=true;const bx=siWrap.querySelector(".si-ebox");bx.hidden=false;bx.querySelector("input").focus();return}
   siProvider(b.dataset.si,b);
 });
+siWrap.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,inp=f.querySelector("input"),btn=f.querySelector("button");
+  btn.disabled=true;btn.textContent="Sending…";const ok=await sendEmailLink(inp.value);
+  if(ok)f.outerHTML=mailSent(inp.value.trim());else{btn.disabled=false;btn.textContent="Send link";inp.focus()}});
 siWrap.addEventListener("keydown",e=>{if(e.key==="Escape")siDone&&siDone(null)});
 
 if(!window.claude&&FB&&FB.apiKey){
@@ -3802,7 +3840,7 @@ if(!window.claude&&FB&&FB.apiKey){
       try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();goldInit()}catch{S.fs=null}
       S.fb.onAuthStateChanged(async u=>{S.realUser=u;S.viewAs=u&&realAdmin(u)?lsJ("winear.viewAs",null):null;S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;renderAuth();viewBar();
         if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender();payAfterAuth()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
-      $("#gBtn").hidden=false;
+      $("#gBtn").hidden=false;finishEmailLink();
       $("#gBtn").onclick=()=>signIn();
     }catch{ /* sign-in unavailable: map keeps working */ }
   })();
@@ -3906,7 +3944,7 @@ function dzWelcome(opt){
         +(st.multi?`<button class="dz-opt" data-tall>I like them all</button><button class="pri" data-tnext>Next</button>`:"")
         +`<button class="dz-later" data-tskip>Skip the questions</button>`;
       acts.querySelector("button").focus();return}
-    if(st.sign){acts.innerHTML=`<button class="dz-opt dz-si" data-dzs="guest">🍷 Continue as guest</button><button class="dz-opt dz-si dz-g" data-dzs="google">${G_SVG}<span>Google account</span></button>${fbBtn("dz-opt dz-si dz-f")}`;
+    if(st.sign){acts.innerHTML=`<button class="dz-opt dz-si" data-dzs="guest">🍷 Continue as guest</button><button class="dz-opt dz-si dz-g" data-dzs="google">${G_SVG}<span>Google account</span></button>${fbBtn("dz-opt dz-si dz-f")}<button class="dz-opt dz-si" data-dzs="email">${MAIL_SVG}<span>Email</span></button>`;
       acts.querySelector("button").focus();return}
     if(i<STEPS.length-1){acts.innerHTML=`<button class="pri" data-dz="next">Next</button>`;const nx=STEPS[i+1];timer=setTimeout(()=>line(i+1),nx&&(nx.k||(nx.sign&&!skipSign()))?2600:Math.max(3600,txt.length*40))}
     else{acts.innerHTML=quizOnly?`<button class="pri" data-dz="done">Done</button>`:`<button class="pri" data-dz="enjoy">Enjoy!</button><button data-dz="ask">Ask Dionysus</button>`;acts.querySelector("button").focus()}}
@@ -3924,6 +3962,8 @@ function dzWelcome(opt){
     const st=STEPS[i];
     if(st&&st.sign){const w=b.dataset.dzs;if(!w)return;
       if(w==="guest"){tSet("winear.guestAt",String(Date.now()));pre="Welcome, guest! You can sign in any time, top right.";return line(i+1)}
+      if(w==="email"){clearTimeout(timer);acts.innerHTML=mailForm("dz")+`<button class="dz-later" data-dzs="back">← Other ways</button>`;acts.querySelector("input").focus();return}
+      if(w==="back")return line(i);
       if(w==="google"){b.disabled=true;siProvider("google",b).then(()=>{const u=S.fb&&S.fb.currentUser;
         if(u){pre=`Welcome, <b>${esc((u.displayName||"friend").split(" ")[0])}</b>! You're signed in.`;line(i+1)}else b.disabled=false})}
       return}
@@ -3934,6 +3974,9 @@ function dzWelcome(opt){
       return}
     const a=b.dataset.dz;if(a==="next")line(Math.min(i+1,STEPS.length-1));else if(a)close(a==="ask")});
   el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close(false)}});
+  el.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,inp=f.querySelector("input"),btn=f.querySelector("button");
+    btn.disabled=true;btn.textContent="Sending…";const em=inp.value.trim();
+    if(await sendEmailLink(em)){pre=`📬 I sent a sign-in link to <b>${esc(em)}</b>. Open it on this device when you like.`;line(i+1)}else{btn.disabled=false;btn.textContent="Send link";inp.focus()}});
   setTimeout(()=>{line(0);const f=el.querySelector(".dz-acts button");f&&f.focus()},350);
 }
 window.dzWelcome=dzWelcome;

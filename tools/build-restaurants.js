@@ -23,7 +23,7 @@ const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 async function getJson(url, opt = {}, tries = 4) {
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(url, { ...opt, headers: { "User-Agent": UA, "Accept": "application/json", ...(opt.headers || {}) } });
+      const r = await fetch(url, { signal: AbortSignal.timeout(60e3), ...opt, headers: { "User-Agent": UA, "Accept": "application/json", ...(opt.headers || {}) } });
       if (r.ok) return await r.json();
       console.warn("  HTTP", r.status, url.slice(0, 90));
     } catch (e) { console.warn("  ", e.message); }
@@ -41,20 +41,26 @@ async function geocode(q) {
   return (geoCache[q] = hit);
 }
 
-const areaCache = {};
-async function placesAround(c, rKm) {
-  const key = c.lat.toFixed(3) + "," + c.lng.toFixed(3) + "," + rKm;
-  if (areaCache[key]) return areaCache[key];
-  const q = `[out:json][timeout:120];(nwr(around:${rKm * 1000},${c.lat},${c.lng})[amenity~"^(restaurant|cafe|bar|pub|fast_food|food_court)$"][name];` +
-    `nwr(around:${rKm * 1000},${c.lat},${c.lng})[tourism~"^(hotel|resort)$"][name];);out center tags;`;
+// One Overpass query for every named place to eat/drink and hotel in Greece (~1 call instead of one per town).
+let allPlaces = null;
+async function loadGreece() {
+  const q = `[out:json][timeout:600][maxsize:1073741824];area["ISO3166-1"="GR"][admin_level=2]->.gr;` +
+    `(nwr(area.gr)[amenity~"^(restaurant|cafe|bar|pub|fast_food|food_court)$"][name];nwr(area.gr)[tourism~"^(hotel|resort)$"][name];);out center tags;`;
   let j = null;
-  for (const ep of OVERPASS) { j = await getJson(ep, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 2); if (j) break; }
-  const list = (j && j.elements || []).map(e => ({
+  for (const ep of OVERPASS) {
+    console.log("Overpass:", ep);
+    j = await getJson(ep, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(660e3) }, 2);
+    if (j) break;
+  }
+  if (!j) { console.warn("Overpass failed: every restaurant will be placed near its town."); return []; }
+  return (j.elements || []).map(e => ({
     id: e.type + "/" + e.id, lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon, t: e.tags || {},
     names: [e.tags.name, e.tags["name:en"], e.tags["name:el"], e.tags.alt_name, e.tags.old_name, e.tags.brand].filter(Boolean).map(norm).filter(Boolean)
   })).filter(e => e.lat != null);
-  await sleep(1500);
-  return (areaCache[key] = list);
+}
+async function placesAround(c, rKm) {
+  if (!allPlaces) { allPlaces = await loadGreece(); console.log(allPlaces.length, "named places in Greece from OpenStreetMap"); }
+  return allPlaces.filter(p => km(c, p) <= rKm);
 }
 
 const km = (a, b) => { const R = 6371, d = x => x * Math.PI / 180, dl = d(b.lat - a.lat), dg = d(b.lng - a.lng);

@@ -501,7 +501,8 @@ const taIds = readJson(TA_FILE, {}); // restaurant id → Tripadvisor location_i
 async function taGet(pathQ) {
   const r = await fetch("https://api.content.tripadvisor.com/api/v1/" + pathQ + (pathQ.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(TA_KEY),
     { headers: { accept: "application/json", Referer: TA_REF }, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error("Tripadvisor " + r.status);
+  if (!r.ok) { let m = ""; try { const j = await r.json(); m = (j.error && (j.error.message || j.error.type)) || j.message || j.Message || ""; } catch {}
+    const e = new Error("Tripadvisor " + r.status + (m ? ": " + m : "")); e.why = ("tripadvisor " + r.status + (m ? " " + m : "")).slice(0, 160); throw e; }
   return r.json();
 }
 const taNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9α-ω]+/g, " ").trim();
@@ -514,18 +515,20 @@ async function serveTa(req, res) {
   if (!/^r-[a-z0-9-]+$/.test(id) || !name || !isFinite(lat) || !isFinite(lng)) return sendJson(res, 400, { ok: false });
   try {
     let loc = taIds[id];
+    if (loc === "" && taIds[id + "@"] && Date.now() - taIds[id + "@"] > 7 * 864e5) loc = undefined; // not found: look again after a week
     if (loc === undefined) {
       const j = await taGet(`location/search?searchQuery=${encodeURIComponent(name)}&category=restaurants&latLong=${lat},${lng}&radius=5&radiusUnit=km&language=en`);
       const want = taNorm(name), hits = (j.data || []);
       const hit = hits.find(h => taNorm(h.name) === want) || hits.find(h => taNorm(h.name).includes(want) || want.includes(taNorm(h.name)));
       loc = hit ? String(hit.location_id) : "";
-      taIds[id] = loc; writeJson(TA_FILE, taIds);
+      taIds[id] = loc; if (!loc) taIds[id + "@"] = Date.now(); writeJson(TA_FILE, taIds);
+      if (!loc) return sendJson(res, 200, { ok: false, why: "not found on Tripadvisor (" + hits.length + " results nearby)" });
     }
-    if (!loc) return sendJson(res, 200, { ok: false });
+    if (!loc) return sendJson(res, 200, { ok: false, why: "not found on Tripadvisor" });
     const d = await taGet(`location/${encodeURIComponent(loc)}/details?language=en&currency=EUR`);
     return sendJson(res, 200, { ok: true, rating: d.rating || null, num: +d.num_reviews || 0, img: d.rating_image_url || "",
       url: d.web_url || "", rank: d.ranking_data && d.ranking_data.ranking_string || "" });
-  } catch (e) { console.error("ta", e.message); return sendJson(res, 200, { ok: false }); }
+  } catch (e) { console.error("ta", e.message); return sendJson(res, 200, { ok: false, why: e.why || "network error: " + String(e.message).slice(0, 80) }); }
 }
 
 async function api(req, res, p) {

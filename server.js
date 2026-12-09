@@ -15,7 +15,7 @@
 //                      Firestore (collections serverFeedback, pushSubs, serverState) instead of DATA_DIR, so
 //                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
-//   TRIPADVISOR_KEY    Tripadvisor Content API key: restaurant cards then show live Tripadvisor ratings
+//   TRIPADVISOR_KEY    Tripadvisor Terra API key (tripadvisor.com/developers): restaurant cards then show live Tripadvisor ratings
 //                      (/api/ta). Without it the cards show only the awards and a "Find on Tripadvisor" link.
 //   TRIPADVISOR_REFERER  sent as Referer to Tripadvisor (default https://winear.me): set the key's
 //                      domain restriction to winear.me in the Tripadvisor developer portal.
@@ -488,54 +488,74 @@ async function pushApi(req, res, p) {
   return sendJson(res, 404, { error: "Not found" });
 }
 
-/* ---------- Tripadvisor live ratings for restaurants (9 Dec 2026) ----------
-   GET /api/ta?id=<restaurant id>&n=<name>&lat=..&lng=.. → { ok, rating, num, img, url, rank } or { ok:false }.
-   Tripadvisor's Content API rules: only the location_id may be stored (DATA_DIR/ta-ids.json); ratings,
-   review counts and links are fetched fresh for every card that opens and never stored. The bubble image
-   comes straight from Tripadvisor's own URL. Free tier = 5,000 calls a month: one call per card opened,
-   plus one search the first time a restaurant is opened. */
-const TA_KEY = process.env.TRIPADVISOR_KEY || "";
+/* ---------- Tripadvisor live ratings for restaurants (9 Dec 2026, Terra API) ----------
+   GET /api/ta?id=<restaurant id>&n=<name>&t=<town>&lat=..&lng=.. → { ok, rating, num, img, url } or { ok:false, why }.
+   Uses Tripadvisor's Terra API (https://terra.tripadvisor.com/api, key in the X-API-Key header); the old
+   Content API was retired on 31 Aug 2026 and refuses Terra keys with 403.
+   First time a restaurant is opened: /locations/nearby (restaurants within 3 km of the pin), else
+   /locations/search (name + town), matched by name. Only the Tripadvisor location id is kept
+   (DATA_DIR/ta-terra-ids.json); rating, review count and link are fetched fresh from /locations/{id}
+   for every card opened and never stored. The bubble image comes from Tripadvisor's own URL. */
+const TA_KEY = (process.env.TRIPADVISOR_KEY || "").trim();
 const TA_REF = process.env.TRIPADVISOR_REFERER || "https://winear.me";
-const TA_FILE = path.join(DATA_DIR, "ta-ids.json");
-const taIds = readJson(TA_FILE, {}); // restaurant id → Tripadvisor location_id ("" = not found)
+const TA_FILE = path.join(DATA_DIR, "ta-terra-ids.json");
+const taIds = readJson(TA_FILE, {}); // restaurant id → Tripadvisor location id ("" = not found, retried after a week)
 async function taGet(pathQ) {
-  const r = await fetch("https://api.content.tripadvisor.com/api/v1/" + pathQ + (pathQ.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(TA_KEY),
-    { headers: { accept: "application/json", Referer: TA_REF }, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) { let m = ""; try { const j = await r.json(); m = (j.error && (j.error.message || j.error.type)) || j.message || j.Message || ""; } catch {}
-    const e = new Error("Tripadvisor " + r.status + (m ? ": " + m : "")); e.why = ("tripadvisor " + r.status + (m ? " " + m : "")).slice(0, 160); throw e; }
+  const r = await fetch("https://terra.tripadvisor.com/api/" + pathQ,
+    { headers: { accept: "application/json", "X-API-Key": TA_KEY, Referer: TA_REF }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) { let m = ""; try { const j = await r.json(); m = (j.error && (j.error.message || j.error.type)) || j.message || j.Message || j.detail || ""; } catch {}
+    const e = new Error("Tripadvisor " + r.status + (m ? ": " + m : "")); e.why = ("tripadvisor " + r.status + (m ? " " + m : "")).slice(0, 200); throw e; }
   return r.json();
 }
-const taNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9α-ω]+/g, " ").trim();
+const taNorm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ς/g, "σ")
+  .replace(/[^a-z0-9α-ω]+/g, " ").replace(/(^| )(restaurant|taverna|the|bar|by|and)(?= |$)/g, " ").replace(/\s+/g, " ").trim();
+const taNames = l => (l && l.names || []).map(x => x && x.value).filter(Boolean);
+function taPick(items, name, lat, lng) {
+  const want = taNorm(name); let top = null;
+  for (const it of items) {
+    const l = it && (it.location || it); if (!l || l.id == null) continue;
+    let s = 0;
+    for (const n of taNames(l).map(taNorm)) {
+      if (!n) continue;
+      if (n === want) s = Math.max(s, 3);
+      else if (want.length >= 4 && (" " + n + " ").includes(" " + want + " ")) s = Math.max(s, 2);
+      else if (n.length >= 4 && (" " + want + " ").includes(" " + n + " ")) s = Math.max(s, 2);
+    }
+    if (!s) continue;
+    const c = l.coordinates || {}, d = isFinite(c.latitude) ? Math.hypot(c.latitude - lat, (c.longitude - lng) * Math.cos(lat * Math.PI / 180)) * 111 : 50;
+    if (d > 25) continue;
+    if (!top || s > top.s || (s === top.s && d < top.d)) top = { id: String(l.id), s, d };
+  }
+  return top && top.id;
+}
 async function serveTa(req, res) {
   if (!TA_KEY) return sendJson(res, 200, { ok: false, off: true });
   if (limited(req, "ta", 60, 10 * 60 * 1000)) return sendJson(res, 429, { ok: false });
   const q = new URL(req.url, "http://x").searchParams;
-  const id = String(q.get("id") || "").slice(0, 80), name = String(q.get("n") || "").slice(0, 120);
+  const id = String(q.get("id") || "").slice(0, 80), name = String(q.get("n") || "").slice(0, 120), town = String(q.get("t") || "").slice(0, 60);
   const lat = +q.get("lat"), lng = +q.get("lng");
   if (!/^r-[a-z0-9-]+$/.test(id) || !name || !isFinite(lat) || !isFinite(lng)) return sendJson(res, 400, { ok: false });
   try {
     let loc = taIds[id];
     if (loc === "" && !(Date.now() - (taIds[id + "@"] || 0) < 7 * 864e5)) loc = undefined; // not found: look again after a week
     if (loc === undefined) {
-      const j = await taGet(`location/search?searchQuery=${encodeURIComponent(name)}&category=restaurants&latLong=${lat},${lng}&radius=5&radiusUnit=km&language=en`);
-      const want = taNorm(name), hits = (j.data || []);
-      const hit = hits.find(h => taNorm(h.name) === want) || hits.find(h => taNorm(h.name).includes(want) || want.includes(taNorm(h.name)));
-      loc = hit ? String(hit.location_id) : "";
-      taIds[id] = loc; if (!loc) taIds[id + "@"] = Date.now(); writeJson(TA_FILE, taIds);
-      if (!loc) return sendJson(res, 200, { ok: false, why: "not found on Tripadvisor (" + hits.length + " results nearby)" });
+      const near = await taGet(`locations/nearby?lat=${lat}&lon=${lng}&radius=3&unit=KM&category=RESTAURANT&sort=distance&size=20`);
+      loc = taPick(near.data || [], name, lat, lng) || "";
+      if (!loc) {
+        const s = await taGet(`locations/search?query=${encodeURIComponent(name)}&category=RESTAURANT&country_code=GR${town ? "&geo_name=" + encodeURIComponent(town) : ""}&size=20`);
+        loc = taPick(s.data || [], name, lat, lng) || "";
+      }
+      taIds[id] = loc; if (!loc) taIds[id + "@"] = Date.now(); else delete taIds[id + "@"]; writeJson(TA_FILE, taIds);
     }
     if (!loc) return sendJson(res, 200, { ok: false, why: "not found on Tripadvisor" });
-    const d = await taGet(`location/${encodeURIComponent(loc)}/details?language=en&currency=EUR`);
-    return sendJson(res, 200, { ok: true, rating: d.rating || null, num: +d.num_reviews || 0, img: d.rating_image_url || "",
-      url: d.web_url || "", rank: d.ranking_data && d.ranking_data.ranking_string || "" });
+    const d = await taGet(`locations/${encodeURIComponent(loc)}`);
+    const o = d && d.traveler_ratings && d.traveler_ratings.overall || {};
+    const url = d && d.urls && d.urls.tripadvisor && d.urls.tripadvisor.main || "";
+    if (o.rating == null) return sendJson(res, 200, { ok: false, why: "no Tripadvisor rating yet", url });
+    return sendJson(res, 200, { ok: true, rating: o.rating, num: +o.count || 0, img: o.icon_url || "", url, rank: "" });
   } catch (e) {
     console.error("ta", e.message);
-    let why = e.why || "network error: " + String(e.message).slice(0, 80);
-    if (/tripadvisor 40[13]/.test(why)) { // key refused: say which address our server calls from, for the key's IP restriction
-      if (!serveTa.ip) try { serveTa.ip = (await (await fetch("https://api.ipify.org", { signal: AbortSignal.timeout(4000) })).text()).trim().slice(0, 45); } catch {}
-      if (serveTa.ip) why += " (server address: " + serveTa.ip + ", sent as Referer: " + TA_REF + ")";
-    }
-    return sendJson(res, 200, { ok: false, why });
+    return sendJson(res, 200, { ok: false, why: e.why || "network error: " + String(e.message).slice(0, 80) });
   }
 }
 

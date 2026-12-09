@@ -4061,10 +4061,10 @@ window.dzWelcome=dzWelcome;
     ${r.p==="area"?`<div class="rapx">Pin shows the area (${esc(r.town)}); the exact spot isn't on the map yet.</div>`:""}`}
   const taFallback=r=>`<a class="tab" href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(r.n+" "+(r.town||""))}" target="_blank" rel="noopener">Find it on Tripadvisor</a>`;
   async function fillTa(r,el){
-    try{const u=`/api/ta?id=${encodeURIComponent(r.id)}&n=${encodeURIComponent(r.n)}&lat=${r.lat}&lng=${r.lng}`;
+    try{const u=`/api/ta?id=${encodeURIComponent(r.id)}&n=${encodeURIComponent(r.n)}&t=${encodeURIComponent(r.town||"")}&lat=${r.lat}&lng=${r.lng}`;
       const j=await(await fetch(u)).json();if(!el.isConnected)return;
-      if(!j.ok||!j.img){el.innerHTML=taFallback(r);return}
-      el.innerHTML=`<div><img src="${esc(j.img)}" alt="${esc(j.rating)} of 5 bubbles" referrerpolicy="no-referrer-when-downgrade"> <b>${esc(j.rating)}</b> · ${(+j.num).toLocaleString("en")} reviews on <span class="tab">Tripadvisor</span></div>
+      if(!j.ok){el.innerHTML=j.url?`<a class="tab" href="${esc(j.url)}" target="_blank" rel="noopener">See it on Tripadvisor</a>`:taFallback(r);return}
+      el.innerHTML=`<div>${j.img?`<img src="${esc(j.img)}" alt="${esc(j.rating)} of 5 bubbles" referrerpolicy="no-referrer-when-downgrade"> `:""}<b>${esc(j.rating)}</b> · ${(+j.num).toLocaleString("en")} reviews on <span class="tab">Tripadvisor</span></div>
         ${j.rank?`<div style="color:#6d5d65;font-size:12.5px;margin-top:2px">${esc(j.rank)}</div>`:""}
         <a class="tab" href="${esc(j.url)}" target="_blank" rel="noopener">Read the reviews on Tripadvisor</a>`;
     }catch{if(el.isConnected)el.innerHTML=taFallback(r)}}

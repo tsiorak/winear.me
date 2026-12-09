@@ -233,6 +233,10 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;margin:0;font-we
 .srow a{color:var(--wine);text-decoration:none}
 .srow a:hover{text-decoration:underline}
 .snote{color:var(--mute);font-size:12.5px}
+.viv{grid-column:2/4;margin-top:4px;font-size:14px}
+.viv a{color:var(--wine);text-decoration:none}
+.viv a:hover{text-decoration:underline}
+.viv .vs{font-weight:700;color:var(--ink)}
 .ev{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .ev h3{font:700 17px "DM Sans",sans-serif}
 .ev .when{color:var(--wine);font-weight:500;font-size:14px;margin:4px 0 6px}
@@ -1120,6 +1124,21 @@ function priceList(x){
   return `<div class="src">${x.prices.map(q=>{const u=/^https:\/\//.test(q.url||"")?q.url:"";
     return `<div class="srow"><span class="sp">${esc(money(q.price,q.cur))}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(q.shop)} ↗</a>`:esc(q.shop)}${q.note?` <span class="snote">· ${esc(q.note)}</span>`:""}</div>`}).join("")}<div class="snote">Shop prices as listed online${x.checked?", "+esc(x.checked):""}. Prices may have changed.</div></div>`;
 }
+/* Vivino: link only (Vivino has no public API and its terms forbid scraping). The score is typed in by the winery. */
+const vivOk=u=>/^https:\/\/(www\.)?vivino\.com\//i.test(String(u||""));
+function vivinoLine(w,x){
+  const url=vivOk(x.vivino)?x.vivino:"https://www.vivino.com/search/wines?q="+encodeURIComponent((w.name+" "+x.name).trim());
+  const sc=+x.vivinoScore,has=sc>=1&&sc<=5,n=Math.round(+x.vivinoCount)||0;
+  const asof=x.vivinoAt?new Date(x.vivinoAt+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"}):"";
+  return `<div class="viv">${has?`<span class="vs">★ ${sc.toFixed(1)}</span> on Vivino${n?` · ${n.toLocaleString("en-GB")} ratings`:""}${asof?` <span class="snote">(as of ${esc(asof)})</span>`:""} · <a href="${esc(url)}" target="_blank" rel="noopener">See on Vivino ↗</a>`:`<a href="${esc(url)}" target="_blank" rel="noopener">See ratings on Vivino ↗</a>`}</div>`;
+}
+function vivSave(x){
+  let v=String(x.vivino||"").trim();if(v&&!/^https?:\/\//i.test(v))v="https://"+v;v=v.replace(/^http:/i,"https:");if(!vivOk(v))v="";
+  const sc=Math.round(parseFloat(String(x.vivinoScore??"").replace(",","."))*10)/10,ok=sc>=1&&sc<=5;
+  const n=Math.round(+String(x.vivinoCount??"").replace(/[^\d]/g,""))||0;
+  const now=new Date().toISOString().slice(0,7),same=ok&&+x._vivPrev===sc;
+  return{vivino:v||undefined,vivinoScore:ok?sc:undefined,vivinoCount:ok&&n>0?n:undefined,vivinoAt:ok?(same&&x.vivinoAt?x.vivinoAt:now):undefined,_vivPrev:undefined};
+}
 function contactBlock(w){
   const web=/^https?:\/\//i.test(w.website||"")?w.website:"",tel=String(w.phone||"").replace(/[^\d+]/g,""),mail=/^[^\s@]+@[^\s@]+$/.test(w.email||"")?w.email:"";
   const dir=`https://www.google.com/maps/dir/?api=1&destination=${+w.lat},${+w.lng}`;
@@ -1142,7 +1161,7 @@ function renderWinery(){
   }
   const promo=w.tier==="gold"||!w.managed;
   if(S.tab==="wines")body=(w.wines||[]).length?(promo?[...w.wines].sort((a,b)=>!!b.feat-!!a.feat):w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
-    return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b>${promo&&x.feat?'<span class="feat">★ Featured</span>':""}<span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
+    return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b>${promo&&x.feat?'<span class="feat">★ Featured</span>':""}<span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${vivinoLine(w,x)}${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
   if(S.tab==="events"){const evs=[...(w.events||[])].filter(e=>e&&e.start).sort((a,b)=>new Date(a.start)-new Date(b.start));const up=evs.filter(e=>new Date(e.end||e.start)>=NOW);if(promo)up.sort((a,b)=>!!b.feat-!!a.feat);body=up.length?up.map(e=>evCard(w,e,false)).join(""):'<p class="empty">No upcoming events.</p>'}
   const hd=`<div class="ph${cover?" cov":""}"${cover?` style="background-image:linear-gradient(180deg,#0000 0%,#0008 50%,#000d),url('${cover}')"`:""}><button class="x" aria-label="Close">×</button>${cover?`<button class="czoom" data-zoom="${esc(w.id)}|cover" aria-label="Bigger cover photo"></button>`:""}<div class="tt">${logo?`<img class="logo" src="${logo}" alt="">`:""}<div><h2>${esc(w.name)}</h2><div class="sub">${esc(w.region)} · ${esc(w.country)}</div></div></div>${meta}</div>`;
   show(hd+`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</div><div class="pb">${body}</div>`,"winery");
@@ -1986,7 +2005,7 @@ async function openEditor(id){
   d=JSON.parse(JSON.stringify(d));
   d.wines=Array.isArray(d.wines)?d.wines:[];d.events=Array.isArray(d.events)?d.events:[];
   d.events.forEach(x=>{x.start=String(x.start||"").slice(0,16);x.end=String(x.end||"").slice(0,16)});
-  d.wines.forEach(x=>{if(!x.wid)x.wid="w"+Math.random().toString(36).slice(2,9)});
+  d.wines.forEach(x=>{if(!x.wid)x.wid="w"+Math.random().toString(36).slice(2,9);x._vivPrev=x.vivinoScore});
   if(!Array.isArray(d.team))d.team=[];
   d.page=pageOf(d);
   E={id,d,tab:"details",dirty:false,exists};loadPhotos({id,photos:d.photos});hideMenu();closeAccount();renderEd();ed.hidden=false;ed.querySelector("#edX").focus();
@@ -2024,6 +2043,9 @@ function edBody(){
      <div class="row"><div><label for="w${i}p">Price per bottle</label><input id="w${i}p" data-w="${i}" data-f="price" value="${esc(x.price??"")}" inputmode="decimal"></div><div><label for="w${i}c">Currency</label><input id="w${i}c" data-w="${i}" data-f="cur" value="${esc(x.cur||"EUR")}" maxlength="3"></div></div>
      <label for="w${i}o">Tasting notes</label><textarea id="w${i}o" data-w="${i}" data-f="notes" maxlength="800">${esc(x.notes??"")}</textarea>
      <label for="w${i}u">Where to buy (link)</label><input id="w${i}u" data-w="${i}" data-f="url" value="${esc(x.url??"")}" maxlength="300" placeholder="https://your-shop…">
+     <label for="w${i}vl">Vivino page (link)</label><input id="w${i}vl" data-w="${i}" data-f="vivino" value="${esc(x.vivino??"")}" maxlength="300" placeholder="https://www.vivino.com/…/w/123456">
+     <div class="row"><div><label for="w${i}vs">Vivino score (1–5)</label><input id="w${i}vs" data-w="${i}" data-f="vivinoScore" value="${esc(x.vivinoScore??"")}" inputmode="decimal" placeholder="e.g. 4.1"></div><div><label for="w${i}vc">Number of Vivino ratings</label><input id="w${i}vc" data-w="${i}" data-f="vivinoCount" value="${esc(x.vivinoCount??"")}" inputmode="numeric" placeholder="optional"></div></div>
+     <p class="note" style="margin-top:4px">Copy the score from your wine's Vivino page. Without a link, visitors get a Vivino search for this wine.</p>
      ${edCan(E.id,"gold")?`<label class="chk feat-chk"><input type="checkbox" data-feat="w,${i}" ${x.feat?"checked":""}> ★ Promote this wine (shown first, up to ${FEAT_MAX} wines or events)</label>`:""}
      ${(()=>{const sl="w_"+x.wid,has=d.photos&&d.photos[sl],src=has?photoUrl(E.id,sl):"";return`<div class="wph"><div class="pprev sm">${src?`<img src="${src}" alt="">`:'<span class="note">🍾</span>'}</div><label class="btn"><input type="file" accept="image/*" data-photo="${esc(sl)}" hidden>${has?"Replace bottle photo":"Add bottle photo"}</label>${has?`<button type="button" class="btn" data-rmphoto="${esc(sl)}">Remove</button>`:""}</div>`})()}
    </div>`).join("")+`${d.wines.length?"":'<p class="note">No wines yet. Add your first bottle.</p>'}<p style="margin-top:12px"><button type="button" class="btn" data-add="w">＋ Add a wine</button></p>`;
@@ -2115,7 +2137,7 @@ ed.addEventListener("submit",async e=>{
   const s=k=>String(d[k]??"").trim();
   let web=s("website");if(web&&!/^https?:\/\//i.test(web))web="https://"+web;
   const wines=d.wines.filter(x=>String(x.name||"").trim()).map(x=>{let url=String(x.url||"").trim();if(url&&!/^https?:\/\//i.test(url))url="https://"+url;
-    return clean({...x,wid:x.wid||"w"+Math.random().toString(36).slice(2,9),name:String(x.name).trim(),type:WTYPES.includes(x.type)?x.type:"Red",vintage:String(x.vintage??"").trim(),price:numOr(x.price),cur:(String(x.cur||"EUR").trim().toUpperCase()||"EUR").slice(0,3),notes:String(x.notes??"").trim(),url})});
+    return clean({...x,wid:x.wid||"w"+Math.random().toString(36).slice(2,9),name:String(x.name).trim(),type:WTYPES.includes(x.type)?x.type:"Red",vintage:String(x.vintage??"").trim(),price:numOr(x.price),cur:(String(x.cur||"EUR").trim().toUpperCase()||"EUR").slice(0,3),notes:String(x.notes??"").trim(),url,...vivSave(x)})});
   const events=d.events.filter(x=>String(x.title||"").trim()&&x.start).map(x=>({id:x.id||"e"+Math.random().toString(36).slice(2,8),title:String(x.title).trim(),start:x.start,end:x.end&&x.end>=x.start?x.end:x.start,price:numOr(x.price),desc:String(x.desc??"").trim(),...(x.feat?{feat:true}:{}),...(Math.round(+x.cap)>0?{cap:Math.min(10000,Math.round(+x.cap))}:{})}));
   const doc=clean({name,region:s("region"),country:s("country"),founded:s("founded"),style:STYLES[d.style]?d.style:"red",hours:s("hours"),address:s("address"),phone:s("phone"),email:s("email"),website:web,story:s("story"),
     story_el:s("story_el"),bookable:d.bookable!==false,

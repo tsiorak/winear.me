@@ -515,7 +515,7 @@ async function serveTa(req, res) {
   if (!/^r-[a-z0-9-]+$/.test(id) || !name || !isFinite(lat) || !isFinite(lng)) return sendJson(res, 400, { ok: false });
   try {
     let loc = taIds[id];
-    if (loc === "" && taIds[id + "@"] && Date.now() - taIds[id + "@"] > 7 * 864e5) loc = undefined; // not found: look again after a week
+    if (loc === "" && !(Date.now() - (taIds[id + "@"] || 0) < 7 * 864e5)) loc = undefined; // not found: look again after a week
     if (loc === undefined) {
       const j = await taGet(`location/search?searchQuery=${encodeURIComponent(name)}&category=restaurants&latLong=${lat},${lng}&radius=5&radiusUnit=km&language=en`);
       const want = taNorm(name), hits = (j.data || []);

@@ -1,0 +1,27 @@
+name: Build restaurants
+# Rebuilds public/restaurants.json (map positions from OpenStreetMap) whenever the restaurant list changes,
+# or by hand: Actions → Build restaurants → Run workflow. Commits the result to the same branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/restaurants-list.json, tools/build-restaurants.js]
+permissions:
+  contents: write
+concurrency: { group: restaurants, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/build-restaurants.js public/restaurants.json
+      - name: Commit if changed
+        run: |
+          git config user.name "winear-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/restaurants.json
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git commit -m "Restaurants: rebuild map positions from OpenStreetMap"
+          git pull --rebase origin main && git push

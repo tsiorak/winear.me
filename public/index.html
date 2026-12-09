@@ -747,6 +747,24 @@ body.touring .join{display:none}
 .si-send{flex:none;min-height:46px;border-radius:12px;border:0;background:#B3141F;color:#fff;font-weight:700;padding:0 16px;cursor:pointer}.si-send:disabled{opacity:.6}
 .si-sent{display:block;margin-top:12px;text-align:left;padding:12px 14px;border-radius:12px;background:#eaf6ee;color:#1c4d2e;border:1px solid #b9dfc6;font-size:14px}.si-sent>b{display:block;font-size:15px;margin-bottom:2px}
 .si-s{margin-top:16px;font-size:12.5px}.si-s a{color:inherit}
+/* ---------- restaurants (9 Dec 2026) ---------- */
+.rpin{width:32px;height:40px;filter:drop-shadow(0 3px 4px #0006)}
+.rpin svg{display:block}
+.rpin b{position:absolute;right:-8px;top:-7px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:#B3141F;font:700 11px/18px "DM Sans",sans-serif;text-align:center;padding:0 3px;box-shadow:0 1px 4px #0005;white-space:nowrap}
+.rclu{width:38px;height:38px;border-radius:50%;background:#B3141F;border:2.5px solid #E0BC62;color:#fff;display:grid;place-items:center;font:700 13px "DM Sans",sans-serif;box-shadow:0 3px 8px #0005;position:relative}
+.rclu i{position:absolute;left:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 4px #0004}
+.rpop .leaflet-popup-content{margin:14px 16px;font:14px/1.4 "DM Sans",sans-serif;min-width:220px}
+.rpop h4{margin:0 0 2px;font:600 19px/1.2 Fraunces,serif;color:#B3141F}
+.rpop .rsub{color:#6d5d65;font-size:13px;margin-bottom:8px}
+.rpop .raw{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.rpop .raw span{border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700;background:#f7f1e6;color:#4a0f24;border:1px solid #e6d6b4}
+.rpop .raw .mi{background:#B3141F;color:#fff;border-color:#B3141F}
+.rpop .rta{border-top:1px solid #eee;padding-top:8px;margin-top:4px;min-height:24px;font-size:13px}
+.rpop .rta img{height:18px;vertical-align:-4px;background:#fff}
+.rpop .rta .tab{color:#00AA6C;font-weight:700}
+.rpop .rln{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px}
+.rpop .rln a{color:#6d1a36;font-weight:700}
+.rpop .rapx{font-size:12px;color:#8a7a62;margin-top:6px}
 </style>
 <script>
 // installed app / service worker
@@ -996,6 +1014,7 @@ function renderFilters(){
   <div class="fb">
    ${f.ids?`<div class="fids"><span>From the chat: <b>${esc(f.idsLabel||"selected wineries")}</b></span><button class="btn" id="fIds">Remove</button></div>`:""}
    <h3>Visiting</h3><div class="chips"><button class="chip" data-opennow aria-pressed="${!!f.openNow}"><i style="background:#2e8b57"></i>Open now<small class="n">${list.filter(isOpenNow).length}</small></button></div>
+   ${window.restFilterHtml?restFilterHtml():""}
    <h3>Wine colour</h3><div class="chips">${COLS.map(([k,l])=>`<button class="chip" data-col="${k}" aria-pressed="${f.cols.has(k)}"><i style="background:${STYLES[k][1]}"></i>${l}</button>`).join("")}</div>
    <h3>Price per bottle</h3><div class="chips">${PRICES.map(([k,l])=>`<button class="chip" data-price="${k}" aria-pressed="${f.prices.has(k)}">${l}</button>`).join("")}</div>
    <h3><label for="fCountry">Country</label></h3><div class="fsel"><select id="fCountry"><option value="">All countries (${list.length} wineries)</option>${f.countries.size>1?`<option value="*" selected>${f.countries.size} countries selected</option>`:""}${ctry.map(c=>`<option value="${esc(c)}" ${f.countries.size===1&&f.countries.has(c)?"selected":""}>${esc(c)} (${nBy[c]||0})</option>`).join("")}</select></div>
@@ -1024,6 +1043,7 @@ $("#fsheet").addEventListener("click",e=>{
   if(t.closest(".x")||t.closest("#fDone")){closeFilters();return}
   if(t.closest("#fClear")){S.f.areas.clear();S.f.cols.clear();S.f.prices.clear();S.f.countries.clear();S.f.showAll=false;S.f.ids=null;S.f.openNow=false;applyFilters();return}
   if(t.closest("#fIds")){S.f.ids=null;applyFilters();return}
+  if(t.closest("[data-rest]")){window.restToggle?.();return}
   if(t.closest("[data-opennow]")){S.f.openNow=!S.f.openNow;applyFilters();return}
   const c=t.closest("[data-col]");if(c){const k=c.dataset.col;S.f.cols.has(k)?S.f.cols.delete(k):S.f.cols.add(k);applyFilters();return}
   const k2=t.closest("[data-country]");if(k2){const k=k2.dataset.country,cs=S.f.countries;cs.has(k)?cs.delete(k):cs.add(k);applyFilters();fitCountries();return}
@@ -4008,6 +4028,77 @@ function dzWelcome(opt){
   setTimeout(()=>{line(0);const f=el.querySelector(".dz-acts button");f&&f.focus()},350);
 }
 window.dzWelcome=dzWelcome;
+/* ---------- Restaurants (9 Dec 2026) ----------
+   Award-winning restaurants in Greece from public/restaurants.json (built by tools/build-restaurants.js
+   from tools/restaurants-list.json: MICHELIN Guide 2027, Athinorama Golden Chef's Hats 2026 and Greek
+   Cuisine Awards 2026; positions from OpenStreetMap). Hidden until Filters → "Award-winning restaurants"
+   is switched on (remembered in localStorage winear.rest; ?restaurants in the URL switches it on).
+   Pins: red fork-and-knife pin, gold pin for MICHELIN stars. Card = Leaflet popup with the awards,
+   live Tripadvisor rating from /api/ta (server.js, needs TRIPADVISOR_KEY; nothing is stored but the
+   Tripadvisor location id), links to Tripadvisor, Google Maps and directions. */
+(function(){
+  const R={on:false,list:null,loading:null,layer:L.layerGroup()};
+  map.createPane("restPane").style.zIndex=610;
+  const FK=c=>`<g fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"><path d="M12.5 9v4.2c0 1.1.8 1.8 1.8 1.8M16.1 9v4.2c0 1.1-.8 1.8-1.8 1.8M14.3 9v13"/><path d="M21 22V9c-1.9.6-2.9 2.6-2.9 5v2.5H21"/></g>`;
+  const pinSvg=(fill,stroke,ink)=>`<svg width="32" height="40" viewBox="0 0 32 40" aria-hidden="true"><path d="M16 39C16 39 3 24.6 3 15.5a13 13 0 0 1 26 0C29 24.6 16 39 16 39z" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><g transform="translate(-1.3 -.5)">${FK(ink)}</g></svg>`;
+  const stars=r=>r.m==="2*"?2:r.m==="1*"?1:0;
+  const icon=r=>{const s=stars(r);return L.divIcon({className:"",iconSize:[32,40],iconAnchor:[16,39],tooltipAnchor:[0,-36],popupAnchor:[0,-34],
+    html:`<div class="rpin" style="position:relative">${s?pinSvg("#C9A34E","#fff","#4a0f24"):pinSvg("#B3141F","#E0BC62","#fff")}${s?`<b>${"★".repeat(s)}</b>`:r.m==="bib"?"<b>Bib</b>":""}</div>`})};
+  const awards=r=>{const a=[];
+    if(r.m==="2*")a.push('<span class="mi">MICHELIN ★★</span>');else if(r.m==="1*")a.push('<span class="mi">MICHELIN ★</span>');
+    else if(r.m==="bib")a.push('<span class="mi">MICHELIN Bib Gourmand</span>');else if(r.m==="sel")a.push('<span class="mi">MICHELIN Guide</span>');
+    if(r.h!=null)a.push(`<span title="Athinorama Golden Chef's Hats 2026">Golden Chef's Hat ${r.h}/20</span>`);
+    if(r.g!=null)a.push(`<span title="Athinorama Greek Cuisine Awards 2026">Greek Cuisine Award ${r.g}/20</span>`);
+    return a.join("")};
+  const rank=r=>stars(r)*100+(r.m==="bib"?40:r.m==="sel"?30:0)+(r.h||0)+(r.g||0)/2;
+  function card(r){const q=encodeURIComponent(r.n+", "+(r.town||"Greece")+", Greece");
+    return`<h4>${esc(r.n)}</h4><div class="rsub">${esc([r.c,r.town].filter(Boolean).join(" · "))}</div>
+    <div class="raw">${awards(r)}</div>
+    <div class="rta" data-ta="${esc(r.id)}">Checking Tripadvisor…</div>
+    <div class="rln">${r.web?`<a href="${esc(r.web)}" target="_blank" rel="noopener">Website</a>`:""}
+      <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>
+      <a href="https://www.google.com/maps/dir/?api=1&destination=${r.p==="area"?q:r.lat+","+r.lng}" target="_blank" rel="noopener">Directions</a></div>
+    ${r.p==="area"?`<div class="rapx">Pin shows the area (${esc(r.town)}); the exact spot isn't on the map yet.</div>`:""}`}
+  const taFallback=r=>`<a class="tab" href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(r.n+" "+(r.town||""))}" target="_blank" rel="noopener">Find it on Tripadvisor</a>`;
+  async function fillTa(r,el){
+    try{const u=`/api/ta?id=${encodeURIComponent(r.id)}&n=${encodeURIComponent(r.n)}&lat=${r.lat}&lng=${r.lng}`;
+      const j=await(await fetch(u)).json();if(!el.isConnected)return;
+      if(!j.ok||!j.img){el.innerHTML=taFallback(r);return}
+      el.innerHTML=`<div><img src="${esc(j.img)}" alt="${esc(j.rating)} of 5 bubbles" referrerpolicy="no-referrer-when-downgrade"> <b>${esc(j.rating)}</b> · ${(+j.num).toLocaleString("en")} reviews on <span class="tab">Tripadvisor</span></div>
+        ${j.rank?`<div style="color:#6d5d65;font-size:12.5px;margin-top:2px">${esc(j.rank)}</div>`:""}
+        <a class="tab" href="${esc(j.url)}" target="_blank" rel="noopener">Read the reviews on Tripadvisor</a>`;
+    }catch{if(el.isConnected)el.innerHTML=taFallback(r)}}
+  function openR(r){map.closePopup();
+    const pp=L.popup({className:"rpop",maxWidth:320,autoPanPaddingTopLeft:[10,80]}).setLatLng([r.lat,r.lng]).setContent(card(r)).openOn(map);
+    const el=pp.getElement()?.querySelector("[data-ta]");if(el)fillTa(r,el)}
+  function draw(){R.layer.clearLayers();if(!R.on||!R.list)return;
+    const z=map.getZoom(),b=map.getBounds().pad(.3),vis=R.list.filter(r=>b.contains([r.lat,r.lng]));
+    if(z>=12){vis.forEach(add);return}
+    const cell=z>=9?46:58,g={};
+    for(const r of vis){const p=map.project([r.lat,r.lng],z),k=Math.floor(p.x/cell)+":"+Math.floor(p.y/cell);(g[k]=g[k]||[]).push(r)}
+    for(const k in g){const rs=g[k];if(rs.length===1){add(rs[0]);continue}
+      rs.sort((a,b)=>rank(b)-rank(a));
+      const lat=rs.reduce((s,r)=>s+r.lat,0)/rs.length,lng=rs.reduce((s,r)=>s+r.lng,0)/rs.length;
+      L.marker([lat,lng],{pane:"restPane",title:rs.length+" award-winning restaurants",keyboard:true,
+        icon:L.divIcon({className:"",iconSize:[38,38],html:`<div class="rclu"><i><svg width="16" height="16" viewBox="8 7 16 17">${FK("#B3141F")}</svg></i>${rs.length}</div>`})})
+        .bindTooltip(rs.slice(0,3).map(r=>esc(r.n)).join(", ")+(rs.length>3?"…":""),{direction:"top"})
+        .on("click",()=>{const bb=L.latLngBounds(rs.map(r=>[r.lat,r.lng]));map.flyToBounds(bb.pad(.3),{maxZoom:Math.max(z+2,13),duration:.6})}).addTo(R.layer)}}
+  function add(r){L.marker([r.lat,r.lng],{pane:"restPane",icon:icon(r),keyboard:true,title:r.n,zIndexOffset:rank(r)})
+    .bindTooltip(esc(r.n),{direction:"top"}).on("click",()=>openR(r)).addTo(R.layer)}
+  function load(){return R.loading||(R.loading=fetch("restaurants.json?v=20261209",{cache:"no-cache"}).then(r=>r.json()).then(j=>{R.list=(j.list||[]).filter(r=>isFinite(r.lat)&&isFinite(r.lng));return R.list}).catch(()=>{R.loading=null;toast("Couldn't load the restaurants.");return null}))}
+  async function set(on,fly){R.on=on;try{localStorage.setItem("winear.rest",on?"1":"0")}catch{}
+    if(on){R.layer.addTo(map);await load();draw();
+      if(fly&&R.list)map.flyToBounds(L.latLngBounds(R.list.map(r=>[r.lat,r.lng])).pad(.05),{maxZoom:8,duration:.8});
+      if(R.list)toast(`${R.list.length} award-winning restaurants on the map`)}
+    else{R.layer.remove();map.closePopup()}
+    if(!$("#fsheet").hidden)renderFilters()}
+  map.on("zoomend moveend",()=>{if(R.on)draw()});
+  window.restFilterHtml=()=>`<h3>Places to eat</h3><div class="chips"><button class="chip" data-rest aria-pressed="${R.on}"><svg width="16" height="16" viewBox="8 7 16 17" aria-hidden="true">${FK("currentColor")}</svg>Award-winning restaurants${R.list?`<small class="n">${R.list.length}</small>`:""}</button></div>
+    <p class="fnote" style="margin:6px 0 0">Greece: MICHELIN Guide 2027, Golden Chef's Hats 2026 and Greek Cuisine Awards 2026, with live Tripadvisor ratings.</p>`;
+  window.restToggle=()=>set(!R.on,!R.on);
+  let want=false;try{want=localStorage.getItem("winear.rest")==="1"}catch{}
+  const qs=new URLSearchParams(location.search);if(qs.has("restaurants"))set(true,true);else if(want)set(true,false);
+})();
 }
 const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label="Dionysus, god of wine, smiling and swirling a cup of wine"><ellipse cx="150" cy="420" rx="90" ry="9" fill="#2A1A1E" opacity="0.08"/><path d="M92 150 L86 416" stroke="#8A5A3A" stroke-width="5" stroke-linecap="round"/><ellipse cx="92" cy="136" rx="11" ry="18" fill="#C9A34E"/><path d="M83 128 L101 144 M83 140 L101 128 M84 150 L100 136" stroke="#A8843A" stroke-width="1.5"/><path d="M92 156 Q80 160 78 172 Q88 170 92 160 Z M92 156 Q104 160 106 172 Q96 170 92 160 Z" fill="#4E7A3A"/><path d="M128 332 L124 404 H140 L146 332 Z" fill="#D59B72"/><path d="M154 332 L160 404 H176 L172 332 Z" fill="#D59B72"/><path d="M118 402 H144 A5 5 0 0 1 144 412 H114 A5 5 0 0 1 118 402 Z" fill="#7A4E30"/><path d="M156 402 H182 A5 5 0 0 1 186 412 H156 A5 5 0 0 1 156 402 Z" fill="#7A4E30"/><path d="M126 386 L142 380 M126 394 L142 388 M158 380 L174 386 M158 388 L174 394" stroke="#7A4E30" stroke-width="2.5"/><path d="M110 188 Q150 178 190 188 L198 336 Q150 346 102 336 Z" fill="#FFFDF8" stroke="#E2D8C6" stroke-width="2"/><path d="M128 290 L124 336 M150 292 V340 M172 290 L176 336" stroke="#E2D8C6" stroke-width="2"/><path d="M108 186 Q96 240 104 304 L119 300 Q112 240 122 196 Z" fill="#8E1219"/><path d="M112 182 Q128 175 142 180 L198 300 Q192 322 176 324 L116 210 Z" fill="#B3141F"/><path d="M130 196 L178 300 M146 186 L192 286" stroke="#8E1219" stroke-width="2" opacity="0.6"/><path d="M106 262 Q150 271 196 262 L196 271 Q150 280 106 271 Z" fill="#C9A34E"/><path d="M112 196 Q94 230 92 270" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="92" cy="276" r="10" fill="#D59B72"/><path d="M188 194 Q220 180 230 138" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><g class="dz-cup"><path d="M212 92 H250 Q248 118 231 121 Q214 118 212 92 Z" fill="#C9A34E"/><ellipse cx="231" cy="93" rx="19" ry="4" fill="#8E1219"/><path d="M213 97 Q200 96 202 106 Q204 114 215 110 M249 97 Q262 96 260 106 Q258 114 247 110" stroke="#C9A34E" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="228" y="120" width="6" height="7" fill="#A8843A"/><ellipse cx="231" cy="128" rx="10" ry="3" fill="#A8843A"/></g><circle cx="231" cy="134" r="10" fill="#D59B72"/><rect x="140" y="148" width="20" height="26" fill="#C48A62"/><ellipse cx="150" cy="118" rx="30" ry="34" fill="#D59B72"/><circle cx="124" cy="100" r="12" fill="#4A2E22"/><circle cx="135" cy="86" r="12" fill="#4A2E22"/><circle cx="150" cy="82" r="13" fill="#4A2E22"/><circle cx="165" cy="86" r="12" fill="#4A2E22"/><circle cx="176" cy="100" r="12" fill="#4A2E22"/><circle cx="121" cy="116" r="9" fill="#4A2E22"/><circle cx="179" cy="116" r="9" fill="#4A2E22"/><path d="M122 122 Q123 158 150 162 Q177 158 178 122 Q170 142 150 144 Q130 142 122 122 Z" fill="#4A2E22"/><path d="M134 108 Q140 105 146 108 M154 108 Q160 105 166 108" stroke="#4A2E22" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M136 116 Q140 112 144 116 M156 116 Q160 112 164 116" stroke="#2A1A1E" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M150 116 Q147 125 152 127" stroke="#B07A54" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="133" cy="128" r="5" fill="#D9735E" opacity="0.35"/><circle cx="167" cy="128" r="5" fill="#D9735E" opacity="0.35"/><g class="dz-mouth"><ellipse cx="150" cy="139" rx="8" ry="5.5" fill="#5A1A1E"/><ellipse cx="150" cy="142" rx="4.5" ry="2" fill="#D9735E"/></g><path d="M118 94 Q150 74 182 94" stroke="#3E6B30" stroke-width="3" fill="none"/><path d="M120 92 Q112 80 120 74 Q126 84 120 92 Z" fill="#4E7A3A"/><path d="M134 82 Q128 68 138 64 Q142 76 134 82 Z" fill="#5E8C46"/><path d="M150 78 Q146 63 154 60 Q158 72 150 78 Z" fill="#4E7A3A"/><path d="M166 82 Q162 68 172 66 Q174 78 166 82 Z" fill="#5E8C46"/><path d="M180 92 Q182 78 190 76 Q190 88 180 92 Z" fill="#4E7A3A"/><circle cx="114" cy="104" r="4" fill="#5B2A6B"/><circle cx="120" cy="106" r="4" fill="#6E3A80"/><circle cx="116" cy="111" r="4" fill="#5B2A6B"/><circle cx="111" cy="98" r="4" fill="#6E3A80"/><circle cx="117" cy="99" r="4" fill="#5B2A6B"/><circle cx="184" cy="104" r="4" fill="#5B2A6B"/><circle cx="189" cy="98" r="4" fill="#6E3A80"/><circle cx="183" cy="98" r="4" fill="#5B2A6B"/><circle cx="182" cy="110" r="4" fill="#6E3A80"/></svg>`;
 

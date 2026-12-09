@@ -15,6 +15,10 @@
 //                      Firestore (collections serverFeedback, pushSubs, serverState) instead of DATA_DIR, so
 //                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
+//   TRIPADVISOR_KEY    Tripadvisor Content API key: restaurant cards then show live Tripadvisor ratings
+//                      (/api/ta). Without it the cards show only the awards and a "Find on Tripadvisor" link.
+//   TRIPADVISOR_REFERER  sent as Referer to Tripadvisor (default https://winear.me): set the key's
+//                      domain restriction to winear.me in the Tripadvisor developer portal.
 const http = require("http");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -483,6 +487,47 @@ async function pushApi(req, res, p) {
   }
   return sendJson(res, 404, { error: "Not found" });
 }
+
+/* ---------- Tripadvisor live ratings for restaurants (9 Dec 2026) ----------
+   GET /api/ta?id=<restaurant id>&n=<name>&lat=..&lng=.. → { ok, rating, num, img, url, rank } or { ok:false }.
+   Tripadvisor's Content API rules: only the location_id may be stored (DATA_DIR/ta-ids.json); ratings,
+   review counts and links are fetched fresh for every card that opens and never stored. The bubble image
+   comes straight from Tripadvisor's own URL. Free tier = 5,000 calls a month: one call per card opened,
+   plus one search the first time a restaurant is opened. */
+const TA_KEY = process.env.TRIPADVISOR_KEY || "";
+const TA_REF = process.env.TRIPADVISOR_REFERER || "https://winear.me";
+const TA_FILE = path.join(DATA_DIR, "ta-ids.json");
+const taIds = readJson(TA_FILE, {}); // restaurant id → Tripadvisor location_id ("" = not found)
+async function taGet(pathQ) {
+  const r = await fetch("https://api.content.tripadvisor.com/api/v1/" + pathQ + (pathQ.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(TA_KEY),
+    { headers: { accept: "application/json", Referer: TA_REF }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error("Tripadvisor " + r.status);
+  return r.json();
+}
+const taNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9α-ω]+/g, " ").trim();
+async function serveTa(req, res) {
+  if (!TA_KEY) return sendJson(res, 200, { ok: false, off: true });
+  if (limited(req, "ta", 60, 10 * 60 * 1000)) return sendJson(res, 429, { ok: false });
+  const q = new URL(req.url, "http://x").searchParams;
+  const id = String(q.get("id") || "").slice(0, 80), name = String(q.get("n") || "").slice(0, 120);
+  const lat = +q.get("lat"), lng = +q.get("lng");
+  if (!/^r-[a-z0-9-]+$/.test(id) || !name || !isFinite(lat) || !isFinite(lng)) return sendJson(res, 400, { ok: false });
+  try {
+    let loc = taIds[id];
+    if (loc === undefined) {
+      const j = await taGet(`location/search?searchQuery=${encodeURIComponent(name)}&category=restaurants&latLong=${lat},${lng}&radius=5&radiusUnit=km&language=en`);
+      const want = taNorm(name), hits = (j.data || []);
+      const hit = hits.find(h => taNorm(h.name) === want) || hits.find(h => taNorm(h.name).includes(want) || want.includes(taNorm(h.name)));
+      loc = hit ? String(hit.location_id) : "";
+      taIds[id] = loc; writeJson(TA_FILE, taIds);
+    }
+    if (!loc) return sendJson(res, 200, { ok: false });
+    const d = await taGet(`location/${encodeURIComponent(loc)}/details?language=en&currency=EUR`);
+    return sendJson(res, 200, { ok: true, rating: d.rating || null, num: +d.num_reviews || 0, img: d.rating_image_url || "",
+      url: d.web_url || "", rank: d.ranking_data && d.ranking_data.ranking_string || "" });
+  } catch (e) { console.error("ta", e.message); return sendJson(res, 200, { ok: false }); }
+}
+
 async function api(req, res, p) {
   if (p.startsWith("/api/push/")) return pushApi(req, res, p);
   if (p.startsWith("/api/pay/")) return pay.api(req, res, p);
@@ -519,6 +564,7 @@ async function api(req, res, p) {
     if (!FEEDBACK_KEY || key !== FEEDBACK_KEY) return sendJson(res, 404, { error: "Not found" });
     const fb = await readFeedback(); return sendJson(res, 200, { count: fb.length, feedback: fb });
   }
+  if (p === "/api/ta" && req.method === "GET") return serveTa(req, res);
   if (p === "/api/wineries/index" && req.method === "GET") return serveTiles(req, res, null);
   if (p === "/api/wineries/tiles" && req.method === "GET") return serveTiles(req, res, new URL(req.url, "http://x").searchParams.get("k") || "");
   if (p === "/api/live" && req.method === "GET") return serveLive(req, res);

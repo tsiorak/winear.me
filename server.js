@@ -528,7 +528,15 @@ async function serveTa(req, res) {
     const d = await taGet(`location/${encodeURIComponent(loc)}/details?language=en&currency=EUR`);
     return sendJson(res, 200, { ok: true, rating: d.rating || null, num: +d.num_reviews || 0, img: d.rating_image_url || "",
       url: d.web_url || "", rank: d.ranking_data && d.ranking_data.ranking_string || "" });
-  } catch (e) { console.error("ta", e.message); return sendJson(res, 200, { ok: false, why: e.why || "network error: " + String(e.message).slice(0, 80) }); }
+  } catch (e) {
+    console.error("ta", e.message);
+    let why = e.why || "network error: " + String(e.message).slice(0, 80);
+    if (/tripadvisor 40[13]/.test(why)) { // key refused: say which address our server calls from, for the key's IP restriction
+      if (!serveTa.ip) try { serveTa.ip = (await (await fetch("https://api.ipify.org", { signal: AbortSignal.timeout(4000) })).text()).trim().slice(0, 45); } catch {}
+      if (serveTa.ip) why += " (server address: " + serveTa.ip + ", sent as Referer: " + TA_REF + ")";
+    }
+    return sendJson(res, 200, { ok: false, why });
+  }
 }
 
 async function api(req, res, p) {

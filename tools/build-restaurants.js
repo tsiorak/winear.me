@@ -12,7 +12,7 @@ const fs = require("fs"), path = require("path");
 const SRC = path.join(__dirname, "restaurants-list.json");
 const OUT = process.argv[2] || path.join(__dirname, "..", "public", "restaurants.json");
 const UA = "Winear.me restaurant map builder (https://winear.me" + (process.env.OSM_CONTACT ? "; " + process.env.OSM_CONTACT : "") + ")";
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
@@ -41,26 +41,24 @@ async function geocode(q) {
   return (geoCache[q] = hit);
 }
 
-// One Overpass query for every named place to eat/drink and hotel in Greece (~1 call instead of one per town).
-let allPlaces = null;
-async function loadGreece() {
-  const q = `[out:json][timeout:600][maxsize:1073741824];area["ISO3166-1"="GR"][admin_level=2]->.gr;` +
-    `(nwr(area.gr)[amenity~"^(restaurant|cafe|bar|pub|fast_food|food_court)$"][name];nwr(area.gr)[tourism~"^(hotel|resort)$"][name];);out center tags;`;
+// One Overpass query per search area (cached; the radius is the largest any restaurant in that area asks for).
+const areaCache = {};
+async function placesAround(c, rKm, key) {
+  if (areaCache[key]) return areaCache[key];
+  const q = `[out:json][timeout:170];(nwr(around:${rKm * 1000},${c.lat},${c.lng})[amenity~"^(restaurant|cafe|bar|pub)$"][name];` +
+    `nwr(around:${rKm * 1000},${c.lat},${c.lng})[tourism~"^(hotel|resort)$"][name];);out center tags;`;
   let j = null;
   for (const ep of OVERPASS) {
-    console.log("Overpass:", ep);
-    j = await getJson(ep, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(660e3) }, 2);
+    j = await getJson(ep, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(200e3) }, 2);
     if (j) break;
   }
-  if (!j) { console.warn("Overpass failed: every restaurant will be placed near its town."); return []; }
-  return (j.elements || []).map(e => ({
+  const list = (j && j.elements || []).map(e => ({
     id: e.type + "/" + e.id, lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon, t: e.tags || {},
     names: [e.tags.name, e.tags["name:en"], e.tags["name:el"], e.tags.alt_name, e.tags.old_name, e.tags.brand].filter(Boolean).map(norm).filter(Boolean)
   })).filter(e => e.lat != null);
-}
-async function placesAround(c, rKm) {
-  if (!allPlaces) { allPlaces = await loadGreece(); console.log(allPlaces.length, "named places in Greece from OpenStreetMap"); }
-  return allPlaces.filter(p => km(c, p) <= rKm);
+  console.log(`  ${key}: ${j ? list.length + " named places" : "Overpass failed"} within ${rKm} km`);
+  await sleep(2000);
+  return (areaCache[key] = list);
 }
 
 const km = (a, b) => { const R = 6371, d = x => x * Math.PI / 180, dl = d(b.lat - a.lat), dg = d(b.lng - a.lng);
@@ -94,7 +92,8 @@ const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "
 
 (async () => {
   const src = JSON.parse(fs.readFileSync(SRC, "utf8"));
-  const out = [], ids = new Set();
+  const out = [], ids = new Set(), maxR = {};
+  for (const r of src.list) maxR[r.q] = Math.max(maxR[r.q] || 0, r.r || 10);
   let exact = 0;
   for (const r of src.list) {
     let id = "r-" + slug(r.n + " " + (r.q || "").split(",")[0]); while (ids.has(id)) id += "-2"; ids.add(id);
@@ -104,7 +103,7 @@ const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "
     const c = await geocode(r.q + ", Greece") || await geocode(r.q);
     if (!c) { console.warn("✗ no town for", r.n, "(", r.q, ")"); continue; }
     const want = [r.n, ...(r.el || [])].map(norm).filter(Boolean);
-    const hit = best(await placesAround(c, r.r || 10), want, c);
+    const hit = best((await placesAround(c, maxR[r.q], r.q)).filter(p => km(c, p) <= (r.r || 10)), want, c);
     if (hit && hit.s >= 2) {
       Object.assign(o, { lat: +hit.p.lat.toFixed(6), lng: +hit.p.lng.toFixed(6), p: "osm", osm: hit.p.id });
       const w = hit.p.t.website || hit.p.t["contact:website"]; if (w) o.web = w;

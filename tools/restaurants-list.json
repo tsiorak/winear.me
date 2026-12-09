@@ -124,7 +124,7 @@
     {"n":"To Thalassaki","el":["Το Θαλασσάκι"],"q":"Tinos","r":15,"g":14.5,"c":"Seafood"},
     {"n":"Marathia","el":["Μαραθιά"],"q":"Tinos","r":15,"g":14.5},
     {"n":"Iliovasilema","el":["Ηλιοβασίλεμα","Sunset"],"q":"Syros","r":12,"g":14.5},
-    {"n":"Araklia","q":"Irakleia, Cyclades","r":5,"g":14},
+    {"n":"Araklia","q":"Iraklia, Naxos","r":5,"g":14},
 
     {"n":"Noble Gourmet","q":"Rhodes","r":40,"h":15.5,"g":15.5,"c":"Modern cuisine"},
     {"n":"Hellas","q":"Rhodes","r":40,"g":14.75},
@@ -144,7 +144,7 @@
     {"n":"Taverna Daios Cove","el":["Daios Cove"],"q":"Agios Nikolaos, Lasithi","r":8,"g":14.5},
     {"n":"The Yacht Club","el":["Yacht Club"],"q":"Elounda","r":5,"g":14.5},
     {"n":"Alekos","el":["Αλέκος"],"q":"Armeni, Rethymno","r":5,"g":14},
-    {"n":"O Leventis","el":["Ο Λεβέντης","Leventis"],"q":"Ano Stalos, Chania","r":5,"g":14},
+    {"n":"O Leventis","el":["Ο Λεβέντης","Leventis"],"q":"Stalos, Chania","r":5,"g":14},
     {"n":"Onisimos","el":["Ονήσιμος"],"q":"Peza, Heraklion","r":6,"g":14},
     {"n":"Peskesi","el":["Πεσκέσι"],"q":"Heraklion","r":5,"g":14,"c":"Cretan"},
     {"n":"Chrysostomos","el":["Χρυσόστομος"],"q":"Chania","r":6,"g":14,"c":"Cretan"},

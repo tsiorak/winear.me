@@ -3,7 +3,7 @@
   "list": [
     {"n":"Delta","q":"Stavros Niarchos Foundation Cultural Center, Kallithea","r":2,"m":"1*","h":16.5,"c":"Modern cuisine"},
     {"n":"Aleria","q":"Metaxourgeio, Athens","r":4,"m":"1*","h":15,"g":15,"c":"Modern Greek"},
-    {"n":"see|ds","el":["Seeds","see ds","seeds restaurant"],"q":"Athens","r":25,"m":"1*","h":15,"c":"Modern cuisine"},
+    {"n":"see|ds","el":["see ds","seeds restaurant"],"q":"Athens","r":25,"m":"1*","h":15,"c":"Modern cuisine"},
     {"n":"SENSE","el":["Sense","Sense Athens"],"q":"Athens","r":25,"m":"1*","g":14.75,"c":"Modern Greek"},
     {"n":"Simul","q":"Athens","r":25,"m":"1*","c":"Modern cuisine"},
     {"n":"Makris Athens","el":["Makris"],"q":"Athens","r":25,"m":"1*","h":15.5,"c":"Modern cuisine"},

@@ -40,13 +40,15 @@ async function geocode(q) {
   return (geoCache[q] = hit);
 }
 
+// Places that share a name with a restaurant but are something else.
+const BAD = /\b(studios?|apartments?|apartmetns|rooms|villas?|jewell?ery|chargespot|charging|parking|kiosk|atm|pharmacy)\b/i;
 // Look the restaurant up by name with Nominatim, inside a box of r km around the town (1 request a second).
 async function findByName(name, c, rKm) {
   const dLat = rKm / 111, dLng = rKm / (111 * Math.cos(c.lat * Math.PI / 180));
   const box = [c.lng - dLng, c.lat + dLat, c.lng + dLng, c.lat - dLat].map(v => v.toFixed(5)).join(",");
   const u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&countrycodes=gr&extratags=1&namedetails=1&bounded=1&viewbox=" + box + "&q=" + encodeURIComponent(name);
   const j = await getJson(u, {}, 3); await sleep(1100);
-  return (j || []).filter(e => /^(amenity|tourism|leisure|building|shop)$/.test(e.category))
+  return (j || []).filter(e => /^(amenity|tourism)$/.test(e.category) && !BAD.test(e.name || ""))
     .map(e => { const nd = e.namedetails || {}, t = { ...(e.extratags || {}), name: nd.name || e.name, amenity: e.category === "amenity" ? e.type : undefined };
       return { id: e.osm_type + "/" + e.osm_id, lat: +e.lat, lng: +e.lon, t,
         names: [nd.name, nd["name:en"], nd["name:el"], nd.alt_name, nd.old_name, e.name].filter(Boolean).map(norm).filter(Boolean) }; });

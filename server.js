@@ -492,8 +492,9 @@ async function pushApi(req, res, p) {
    GET /api/ta?id=<restaurant id>&n=<name>&t=<town>&lat=..&lng=.. → { ok, rating, num, img, url } or { ok:false, why }.
    Uses Tripadvisor's Terra API (https://terra.tripadvisor.com/api, key in the X-API-Key header); the old
    Content API was retired on 31 Aug 2026 and refuses Terra keys with 403.
-   First time a restaurant is opened: /locations/nearby (restaurants within 3 km of the pin), else
-   /locations/search (name + town), matched by name. Only the Tripadvisor location id is kept
+   All calls add version=1. First time a restaurant is opened: /catalog/locations/nearby (restaurants within
+   3 km of the pin), else /catalog/locations/search (name + town), matched by name – the catalog endpoints
+   are not limited by the account's allowlist. /locations/{id} may need the id on the allowlist (Account API). Only the Tripadvisor location id is kept
    (DATA_DIR/ta-terra-ids.json); rating, review count and link are fetched fresh from /locations/{id}
    for every card opened and never stored. The bubble image comes from Tripadvisor's own URL. */
 const TA_KEY = (process.env.TRIPADVISOR_KEY || "").trim();
@@ -501,7 +502,7 @@ const TA_REF = process.env.TRIPADVISOR_REFERER || "https://winear.me";
 const TA_FILE = path.join(DATA_DIR, "ta-terra-ids.json");
 const taIds = readJson(TA_FILE, {}); // restaurant id → Tripadvisor location id ("" = not found, retried after a week)
 async function taGet(pathQ) {
-  const r = await fetch("https://terra.tripadvisor.com/api/" + pathQ,
+  const r = await fetch("https://terra.tripadvisor.com/api/" + pathQ + (pathQ.includes("?") ? "&" : "?") + "version=1",
     { headers: { accept: "application/json", "X-API-Key": TA_KEY, Referer: TA_REF }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) { let m = ""; try { const j = await r.json(); m = (j.error && (j.error.message || j.error.type)) || j.message || j.Message || j.detail || ""; } catch {}
     const e = new Error("Tripadvisor " + r.status + (m ? ": " + m : "")); e.why = ("tripadvisor " + r.status + (m ? " " + m : "")).slice(0, 200); throw e; }
@@ -539,10 +540,10 @@ async function serveTa(req, res) {
     let loc = taIds[id];
     if (loc === "" && !(Date.now() - (taIds[id + "@"] || 0) < 7 * 864e5)) loc = undefined; // not found: look again after a week
     if (loc === undefined) {
-      const near = await taGet(`locations/nearby?lat=${lat}&lon=${lng}&radius=3&unit=KM&category=RESTAURANT&sort=distance&size=20`);
+      const near = await taGet(`catalog/locations/nearby?lat=${lat}&lon=${lng}&radius=3&unit=KM&category=RESTAURANT&sort=distance&size=20`);
       loc = taPick(near.data || [], name, lat, lng) || "";
       if (!loc) {
-        const s = await taGet(`locations/search?query=${encodeURIComponent(name)}&category=RESTAURANT&country_code=GR${town ? "&geo_name=" + encodeURIComponent(town) : ""}&size=20`);
+        const s = await taGet(`catalog/locations/search?query=${encodeURIComponent(name)}&category=RESTAURANT&country_code=GR${town ? "&geo_name=" + encodeURIComponent(town) : ""}&size=20`);
         loc = taPick(s.data || [], name, lat, lng) || "";
       }
       taIds[id] = loc; if (!loc) taIds[id + "@"] = Date.now(); else delete taIds[id + "@"]; writeJson(TA_FILE, taIds);

@@ -3957,7 +3957,7 @@ async function tasteAdmin(body){
 window.dzFirst=()=>{const u=S.fbUser;if(!u)return"";
   const n=String((S.profile&&S.profile.name)||u.displayName||"").trim().split(/\s+/)[0]||"";
   return n.length>1&&n.length<=30?n:""};
-/* ---------- welcome by Dionysus (every visit; questions once) ---------- */
+/* ---------- welcome by Dionysus (first visit only; later visits go straight to the visitor's location) ---------- */
 function dzWelcome(opt){
   opt=opt||{};
   const quizOnly=!!opt.quizOnly,quiz=quizOnly||!!opt.quiz;
@@ -4002,7 +4002,7 @@ function dzWelcome(opt){
     if(quiz&&!saved){skipped=true;save()}
     tSet("winear-welcome","1");el.remove();
     if(quizOnly){toast("Thanks! Dionysus saved your taste.");if(!ac.hidden)renderTaste();return}
-    setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},3000);
+    setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},300); // fly to the visitor right after the welcome
     try{if(openAsk)window.openChat();else{const fb=document.getElementById("chatBtn");if(fb){fb.classList.add("dz-hint");setTimeout(()=>fb.classList.remove("dz-hint"),3200);fb.focus()}}}catch(e){console.error(e)}}
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(b.classList.contains("dz-skip"))return close(false);
@@ -4105,8 +4105,10 @@ const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label=
 (function(){
   if(/[?&](w|tour)=/.test(location.search))return; // shared Gold page or tour link: no welcome over it
   // asked until answered or skipped once on this browser; ?taste shows the questions again
-  let had=null;try{had=localStorage.getItem("winear.taste")}catch{}
+  let had=null,seen=null;try{had=localStorage.getItem("winear.taste");seen=localStorage.getItem("winear-welcome")}catch{}
   const ask=/[?&]taste\b/.test(location.search)||!had;
+  // Dionysus welcomes only on the first visit on this browser (or with ?taste / ?welcome); afterwards the map zooms straight to the visitor
+  if(seen&&!/[?&](taste|welcome)\b/.test(location.search)){setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},600);return}
   window.dzWelcome({quiz:ask});
 })();
 </script>

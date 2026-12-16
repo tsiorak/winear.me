@@ -490,6 +490,15 @@ path.leaflet-interactive:focus{outline:none}
 .btn.goldbtn:hover{filter:brightness(1.06)}.btn.goldbtn.big{min-height:48px;font-size:16px;padding:0 22px}
 .ph .meta button.svw.gold{background:linear-gradient(135deg,#E0BC62,#C9A34E);color:#2a1a00;font-weight:700}
 .ph .meta span.gb{background:linear-gradient(135deg,#E0BC62,#C9A34E);color:#2a1a00;font-weight:700}
+.tpinw{filter:drop-shadow(0 2px 2px #0005)}.tpinw svg{display:block}
+.tpinw.t-gold{filter:drop-shadow(0 0 3px #E8C766) drop-shadow(0 2px 2px #0005)}
+.tbg{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.ph .meta span.tbg.t-gold{background:linear-gradient(135deg,#F3DE9C,#E0BC62);color:#3a2700}
+.ph .meta span.tbg.t-silver{background:linear-gradient(135deg,#EEF0F2,#C9CED4);color:#2b3138}
+.ph .meta span.tbg.t-bronze{background:linear-gradient(135deg,#F1D3B4,#D29A62);color:#3d2410}
+.gp-badge svg,.tb svg{vertical-align:-2px;margin-right:4px}
+.pcard h3 .ppin{flex:none;filter:drop-shadow(0 1px 1px #0003)}
+.lgt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 0}.lgt span{display:inline-flex;align-items:center;gap:3px}.lgt small{color:var(--mute)}
 .gpin{position:relative;width:26px;height:44px}
 .gpin .bottle{filter:drop-shadow(0 0 3px #E0BC62) drop-shadow(0 0 1px #8a6a1a)}
 .gpin::after{content:"★";position:absolute;top:-7px;right:-9px;width:17px;height:17px;border-radius:50%;background:#C9A34E;color:#fff;font-size:11px;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff,0 2px 4px #0004}
@@ -892,6 +901,26 @@ L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc"
 function bottleSvg(c,cap="#2a0d18"){return `<svg class="bottle" width="26" height="44" viewBox="0 0 26 44"><ellipse cx="13" cy="42.5" rx="9" ry="1.6" fill="#0003"/><path d="M10 1h6v10c0 3 6 6 6 13v17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V24c0-7 6-10 6-13z" fill="${c}" stroke="#2a0d18" stroke-width="1.2"/><rect x="9.6" y=".6" width="6.8" height="${cap==="#2a0d18"?4:9}" rx="1" fill="${cap}"/><rect x="6" y="25" width="14" height="10" rx="1.2" fill="#fbf6ee" stroke="#2a0d18" stroke-width=".6"/><path d="M8 17c1.5-2 2.5-3 2.5-6" stroke="#fff8" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`}
 const icons={};
 for(const k in STYLES)icons[k]=L.divIcon({className:"",html:bottleSvg(STYLES[k][1],k==="champagne"?"#d7ae4e":undefined),iconSize:[26,44],iconAnchor:[13,43],tooltipAnchor:[0,-42]});
+/* ---------- plan-level grape pins (Gold / Silver / Bronze; yellow or red grapes) ---------- */
+const METAL={gold:["#C9A34E","#E8C766","#8A6A1A"],silver:["#9EA6AF","#D3D8DD","#5E666F"],bronze:["#B07A45","#D29A62","#76491F"]};
+const GRAPE={y:["#E3C268","#A8822C","#F6E3A6"],r:["#A3283C","#6E1424","#D9707F"]};
+const grapeOf=style=>style==="red"||style==="rose"?"r":"y";
+function tierPinSvg(t,g,w,cls){const m=METAL[t]||METAL.gold,c=GRAPE[g]||GRAPE.y,h=Math.round(w*1.3);
+  const P="M20 50 C14 41 3 32 3 19 A17 17 0 0 1 37 19 C37 32 26 41 20 50 Z";
+  const B=[[12.2,16.6],[17.6,16.6],[23,16.6],[28.4,16.6],[14.9,21.3],[20.3,21.3],[25.7,21.3],[17.6,26],[23,26],[20.3,30.7]];
+  return`<svg${cls?` class="${cls}"`:""} width="${w}" height="${h}" viewBox="0 0 40 52" aria-hidden="true"><path d="${P}" fill="#FBF6EC" stroke="${m[0]}" stroke-width="2.8"/>`
+   +`<path d="${P}" transform="translate(20 20) scale(.84) translate(-20 -20)" fill="none" stroke="${m[1]}" stroke-width="1.3"/>`
+   +`<path d="M20.2 14.5 C20.2 12.4 20.8 10.6 21.8 9" stroke="${c[1]}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+   +`<path d="M20 11.8 C17 7.6 12.4 7.6 11.4 10.6 C13 10.7 13 12.3 11.8 13.1 C14 14.3 17.6 13.8 20 11.8 Z" fill="${c[0]}" stroke="${c[1]}" stroke-width=".8"/><path d="M19.4 11.8 C17 10.8 15 10.8 13.4 11.2" stroke="${c[1]}" stroke-width=".5" fill="none"/>`
+   +`<path d="M21.6 9.8 C23.4 6.9 26.6 7.3 26.7 9.7 C26.8 11.4 24.9 11.6 24.7 10.3" stroke="${c[1]}" stroke-width=".9" fill="none" stroke-linecap="round"/>`
+   +B.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.9" fill="${c[0]}" stroke="${c[1]}" stroke-width=".7"/><circle cx="${x-.9}" cy="${y-1}" r=".8" fill="${c[2]}"/>`).join("")+`</svg>`}
+const tierIcons={};
+for(const t of["bronze","silver","gold"])for(const g of["y","r"]){const w=t==="gold"?40:36,h=Math.round(w*1.3);
+  tierIcons[t+g]=L.divIcon({className:"",html:`<div class="tpinw t-${t}">${tierPinSvg(t,g,w)}</div>`,iconSize:[w,h],iconAnchor:[w/2,h-1],tooltipAnchor:[0,-h+2]})}
+const tierIcon=w=>tierIcons[(w.tier||"gold")+grapeOf(w.style)]||tierIcons.goldy;
+const tierZ={bronze:200,silver:350,gold:500};
+const tierBadge=(w,cls="tbg")=>{const t=w.tier;return`<span class="${cls} t-${t}" title="${TIER_N[t]} member${w.managed?" · Verified Listing: managed by the winery":""}">${tierPinSvg(t,grapeOf(w.style),12)}${TIER_N[t]}${w.managed?" · ✓ Verified":""}</span>`};
+
 const markers=L.layerGroup().addTo(map);
 const TILES={idx:null,loaded:new Set(),loading:new Map(),cat:new Set(),all:null},TILE_MINZ=7;
 
@@ -930,7 +959,7 @@ function drawMarkers(){
   }
   for(const g of groups.values()){if(g.length===1&&g[0].w)singles.push(g[0]);else drawGroup(g,z)}
   for(const q of singles){const w=q.w;
-    L.marker([q.lat,q.lng],{icon:w.gold?(goldIcons[w.style]||goldIcons.red):(icons[w.style]||icons.red),zIndexOffset:w.gold?500:0,keyboard:true,title:w.name+(w.gold?" (Gold)":"")}).bindTooltip(esc(w.name),{direction:"top"}).on("click",()=>openWinery(w.id)).addTo(markers)}
+    L.marker([q.lat,q.lng],{icon:w.tier&&w.tier!=="free"?tierIcon(w):(icons[w.style]||icons.red),zIndexOffset:tierZ[w.tier]||0,keyboard:true,title:w.name+(w.tier&&w.tier!=="free"?` (${TIER_N[w.tier]} member)`:"")}).bindTooltip(esc(w.name),{direction:"top"}).on("click",()=>openWinery(w.id)).addTo(markers)}
 }
 function drawGroup(g,z){
   const n=g.reduce((a,q)=>a+q.n,0),sz=34+Math.min(20,Math.round(Math.sqrt(n)*3));
@@ -1081,7 +1110,7 @@ Promise.all(["pdo.json?v=20261125a","areas-europe.json?v=20261125a"].map(u=>fetc
 }).catch(()=>{});
 
 /* ---------- legend ---------- */
-$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
+$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -1170,7 +1199,7 @@ function renderWinery(){
   const st=STYLES[w.style]||STYLES.red;
   const fbS=!!S.fbUser,svW=fbS&&isSavedW(w.id);loadPhotos(w);
   const ph=showT(w,"silver")?(w.photos||{}):{},cover=ph.cover?photoUrl(w.id,"cover"):"",logo=ph.logo?photoUrl(w.id,"logo"):"",on=openState(w);
-  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.gold?'<span class="gb" title="Gold member">✦ Gold</span>':""}${w.managed?(w.tier&&w.tier!=="free"?'<span class="vb" title="Verified Listing: managed by the winery, a Winear.me member">✓ Verified</span>':'<span title="This page is managed by the winery">By the winery</span>'):""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>`:""}${(isManager(w.id)||isAdminUser(S.fbUser))&&!w.gold?`<button class="svw gold" data-gold="${esc(w.id)}">★ ${w.tier&&w.tier!=="free"?"Upgrade plan":"Plans"}</button>`:""}</div>`;
+  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.tier&&w.tier!=="free"?tierBadge(w):w.managed?'<span title="This page is managed by the winery">By the winery</span>':""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>`:""}${(isManager(w.id)||isAdminUser(S.fbUser))&&!w.gold?`<button class="svw gold" data-gold="${esc(w.id)}">★ ${w.tier&&w.tier!=="free"?"Upgrade plan":"Plans"}</button>`:""}</div>`;
   const tabs=[["story","Story"],["wines",`Wines (${(w.wines||[]).length})`],["events",`Events (${(w.events||[]).length})`]];
   let body="";
   if(S.tab==="story"){
@@ -2731,7 +2760,7 @@ function gpRender(){
   const html=`<div class="gp-top"><button type="button" class="gp-back">← Map</button><b>${esc(w.name)}</b><span class="sp"></span><button type="button" data-gshare>Share</button>${canEdit(id)?`<button type="button" data-gedit>✎ Edit</button>`:""}</div>
   ${GP.preview?`<div class="gp-prev"><span><b>Preview.</b> Visitors see this page once ${esc(w.name)} is a Gold member.</span>${isManager(id)||isAdminUser(S.fbUser)?`<button type="button" class="btn goldbtn" data-gjoin>★ Become a Gold member</button>`:""}</div>`:""}
   <header class="gp-hero${cover?" cov":""}"${cover?` style="background-image:linear-gradient(180deg,#0003 0%,#0007 55%,#000c),url('${cover}')"`:""}><div class="gp-hin">
-    ${ph.logo?gpImg(id,"logo","","gp-logo"):""}<span class="gp-badge">✦ Gold winery</span>
+    ${ph.logo?gpImg(id,"logo","","gp-logo"):""}<span class="gp-badge">${tierPinSvg("gold",grapeOf(w.style),15)}Gold winery</span>
     <h1>${esc(w.name)}</h1><p class="gp-loc">${esc([w.region,w.country].filter(Boolean).join(" · "))}${w.founded?` · since ${esc(w.founded)}`:""} · ${esc(st[0])} specialist</p>
     ${p.tagline?`<p class="gp-tag">${esc(p.tagline)}</p>`:""}
     ${on?`<span class="gp-open ${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}
@@ -2765,7 +2794,7 @@ function gpRender(){
   setTimeout(()=>{const el=$("#gpMap");if(!el||el._leaflet_id||!GP||GP.id!==id||!okLL(w))return;if(GP_MAP){try{GP_MAP.remove()}catch{}}
     GP_MAP=L.map(el,{zoomControl:true,scrollWheelZoom:false,dragging:!L.Browser.mobile,attributionControl:true}).setView([+w.lat,+w.lng],13);
     L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:17,attribution:'&copy; OpenStreetMap, OpenTopoMap'}).addTo(GP_MAP);
-    L.marker([+w.lat,+w.lng],{icon:goldIcons[w.style]||goldIcons.red}).addTo(GP_MAP)},50);
+    L.marker([+w.lat,+w.lng],{icon:tierIcon({...w,tier:"gold"})}).addTo(GP_MAP)},50);
 }
 gp.addEventListener("click",async e=>{
   if(!GP)return;const id=GP.id,w=find(id);
@@ -2960,7 +2989,7 @@ async function goldAdmin(body){
       <div class="acts" style="margin-top:10px"><button class="btn goldbtn" data-pon="${esc(r.id)}" data-tier="${pl(r)}" data-per="${r.period==="year"?"year":"month"}">Switch ${TIER_N[pl(r)]} on</button><button class="btn" data-gno="${esc(r.id)}">Decline</button><button class="btn" data-view="${esc(r.id)}">View on map</button></div></div>`).join("")||'<p class="note">No plan requests waiting.</p>'}
     <p class="note">No online payment yet: contact the winery, agree the payment, then switch the plan on. Plans: <button type="button" class="lnk" data-plans>see the public price page</button>.</p>
     <h2 class="adm-h">✦ Members <span class="badge">${mem.length}</span></h2>
-    ${mem.map(([id,g])=>{const t=tierOf(id);return`<div class="req orow"><div><b>${esc((find(id)||{}).name||g.wineryName||id)}</b> <span class="tb t-${t}">${TIER_N[t]}</span><small>${g.period==="year"?"Yearly":"Monthly"} · ${esc(priceTxt(t,g.period))}${g.since?" · since "+esc(dShort(g.since)):""}</small></div>
+    ${mem.map(([id,g])=>{const t=tierOf(id);return`<div class="req orow"><div><b>${esc((find(id)||{}).name||g.wineryName||id)}</b> <span class="tb t-${t}">${t!=="free"?tierPinSvg(t,"y",10):""}${TIER_N[t]}</span><small>${g.period==="year"?"Yearly":"Monthly"} · ${esc(priceTxt(t,g.period))}${g.since?" · since "+esc(dShort(g.since)):""}</small></div>
       <div class="acts"><select data-mtier="${esc(id)}" aria-label="Plan for ${esc(g.wineryName||id)}">${TIERS.map(k=>`<option value="${k}" ${k===t?"selected":""}>${TIER_N[k]}</option>`).join("")}</select><select data-mper="${esc(id)}" aria-label="Billing period"><option value="month">Monthly</option><option value="year" ${g.period==="year"?"selected":""}>Yearly</option></select><button class="btn" data-mset="${esc(id)}">Apply</button>${t==="gold"?`<button class="btn" data-gpg="${esc(id)}">Gold page</button>`:""}<button class="btn" data-edit="${esc(id)}">✎ Edit</button></div></div>`}).join("")||'<p class="note">No members yet. To try it, open any winery → ✎ Edit page → Plan → Administrator.</p>'}`;
   const before=body.querySelector(".adm-done");if(before)body.insertBefore(box,before);else body.appendChild(box);
 }
@@ -3030,7 +3059,7 @@ function planCards(o){
     }else if(o.cur&&p.k===o.cur)cta=`<span class="pcur">✓ Your plan</span>`;
     else if(o.cur&&i<ci)cta=`<span class="pinc">Included in your plan</span>`;
     else cta=`<button type="button" class="btn ${p.k==="gold"?"goldbtn":p.k==="free"?"":"pri"}" data-pgo="${p.k}">${p.k==="free"?"Claim your listing":"Choose "+p.n}</button>`;
-    return`<article class="pcard t-${p.k}${p.k===o.cur?" cur":""}"><h3><i aria-hidden="true"></i>${p.n}</h3><div class="pprice">${price}</div>${alt}<p class="pfor">${esc(p.for)}</p>
+    return`<article class="pcard t-${p.k}${p.k===o.cur?" cur":""}"><h3>${p.k==="free"?'<i aria-hidden="true"></i>':tierPinSvg(p.k,"r",30,"ppin")}${p.n}</h3><div class="pprice">${price}</div>${alt}<p class="pfor">${esc(p.for)}</p>
       <ul>${p.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><details class="pnow"><summary>What you get on Winear.me today</summary><p>${esc(p.now)}</p></details><div class="pcta">${cta}</div></article>`}).join("")}</div>`;
 }
 

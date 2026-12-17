@@ -461,9 +461,39 @@ path.leaflet-interactive:focus{outline:none}
 .dz-acts .dz-later{border:0;background:none;color:#6b5a5e;text-decoration:underline;font-weight:600;padding:0 8px;min-height:40px}
 @media(max-width:700px){.dz-acts{gap:8px}.dz-acts button{min-height:42px;font-size:14px;padding:0 14px}.dz-acts .dz-opt{padding:7px 14px}}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.tbar{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
-.tbar i{height:10px;border-radius:99px;background:#eee3e5;overflow:hidden}.tbar i b{display:block;height:100%;background:#B3141F;border-radius:99px}
-.tbar small{color:#6b5a5e;white-space:nowrap}
+.tsbar,.ua-bar{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.tsbar i,.ua-bar>i{height:10px;border-radius:99px;background:light-dark(#eee3e5,#3a2c33);overflow:hidden}.tsbar i b,.ua-bar>i b{display:block;height:100%;background:var(--wine);border-radius:99px}
+.tsbar small,.ua-bar small{color:var(--mute);white-space:nowrap;display:inline}
+.uadm .req{background:var(--card)}
+.ua-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.ua-tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.ua-tile b{display:block;font-size:26px;color:var(--wine);line-height:1.1}.ua-tile small{color:var(--mute);font-size:13px}
+.ua-hd{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.ua-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.ua-seg button{border:0;background:none;color:var(--ink);padding:6px 14px;min-height:36px;font-weight:500}
+.ua-seg button[aria-pressed=true]{background:var(--wine);color:#fff}
+.ua-svg{width:100%;height:auto;display:block;margin-top:8px;font-size:12px}
+.ua-svg text{fill:var(--mute)}.ua-svg .g{stroke:var(--line)}.ua-svg .b{fill:var(--wine);opacity:.85}.ua-svg .v{fill:var(--ink);font-weight:600}
+.ua-svg .c{fill:none;stroke:var(--gold);stroke-width:2.5}.ua-svg .cd{fill:var(--gold)}.ua-svg .ct{fill:#a07a1c;font-weight:700}
+.ua-key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:4px 0 0}
+.ua-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.ua-key .kb{background:var(--wine)}.ua-key .kc{background:var(--gold);height:3px;vertical-align:3px}
+.ua-tools{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.ua-tools input,.ua-tools select{min-height:44px;border:1px solid var(--border);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);font:inherit}
+.ua-tools input{flex:1 1 260px}
+.ua-h3{font-size:19px;margin:18px 0 10px}.ua-h3 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.ua-dw{display:flex;flex-direction:column;gap:6px;align-items:stretch}.ua-dw>div{flex:1;min-width:0}.ua-dw .ua-bar{grid-template-columns:minmax(64px,1fr) minmax(40px,1fr) auto}
+.ua-donut{width:120px;height:120px;flex:none;align-self:center;margin-top:6px}.ua-donut .dn{font-size:28px;font-weight:700;fill:var(--ink)}.ua-donut .dl{font-size:13px;fill:var(--mute)}
+.ua-bar .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ua-sel{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:14px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ua-sel.on{border-color:var(--wine);box-shadow:0 6px 18px #0002}.ua-sel>span{color:var(--mute);font-size:14px;flex:1 1 180px}.ua-sel>b{flex:1 1 100px}
+.ua-row{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}.ua-row.sel{border-color:var(--wine);background:var(--soft)}
+.ua-ck{padding-top:2px}.ua-ck input{width:22px;height:22px;accent-color:var(--wine)}
+.ua-main{flex:1;min-width:0}.ua-main small{overflow-wrap:anywhere;margin-top:2px}.ua-main a{color:var(--wine)}
+.ua-nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ua-chip{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.ua-chip.isadm{background:var(--wine);color:#fff;border-color:var(--wine)}.ua-chip.own{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.ua-det{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:14px}.ua-det p{margin:4px 0}
+@media(max-width:560px){.ua-tile b{font-size:22px}.ua-tiles{grid-template-columns:repeat(2,1fr)}}
 @keyframes dzIn{from{opacity:0}}
 @keyframes dzPop{from{opacity:0;transform:translateY(6px)}}
 @keyframes dzBob{50%{transform:translateY(-6px) rotate(-.6deg)}}
@@ -1771,7 +1801,10 @@ const giveUp=setTimeout(()=>{if(!S.id){$("#gTxt").textContent="Sign-in unavailab
 const FB=window.WINEAR_FIREBASE;
 // Administrator accounts (also enforced in the Firestore security rules)
 const ADMIN_EMAILS=["tsiorak@gmail.com"];
-const realAdmin=u=>!!(u&&u.emailVerified&&ADMIN_EMAILS.includes(String(u.email||"").toLowerCase()));
+// main administrators (fixed list) + extra administrators chosen on the Users admin page (users/{uid}.admin == true)
+const mainAdmin=u=>!!(u&&u.emailVerified&&ADMIN_EMAILS.includes(String(u.email||"").toLowerCase()));
+S.adminUid=null;
+const realAdmin=u=>mainAdmin(u)||!!(u&&u.emailVerified&&S.adminUid===u.uid);
 S.viewAs=null;S.realUser=null; // admin test view: null or {mode:"guest"|"user"|"winery",wid}
 const isAdminUser=u=>realAdmin(u)&&!S.viewAs;
 S.role=null;S.profile=null;
@@ -1780,16 +1813,34 @@ async function loadRole(u){
   S.role=null;S.profile=null;if(S.profUnsub){S.profUnsub();S.profUnsub=null}if(!u||!S.fs)return;
   try{
     const ref=S.fs.collection("users").doc(u.uid),snap=await ref.get();
-    if(snap.exists){S.profile=snap.data();S.role=S.profile.role||"user"}
-    else{S.role="user";S.profile={email:u.email||"",name:u.displayName||"",role:"user"};await ref.set({...S.profile,createdAt:FV().serverTimestamp()})}
+    // how they sign in and when the account was made (for the Users admin page)
+    const pv=(u.providerData||[]).map(p=>p&&p.providerId).filter(Boolean);
+    const provider=pv.includes("google.com")?"google":pv.includes("facebook.com")?"facebook":pv.includes("password")||pv.includes("emailLink")?"email":"";
+    const authCreated=u.metadata&&u.metadata.creationTime&&!isNaN(Date.parse(u.metadata.creationTime))?new Date(u.metadata.creationTime).toISOString():"";
+    if(snap.exists){S.profile=snap.data();S.role=S.profile.role||"user";
+      const up={};if(provider&&S.profile.provider!==provider)up.provider=provider;if(authCreated&&S.profile.authCreated!==authCreated)up.authCreated=authCreated;
+      if(Date.now()-tsMs(S.profile.lastSeen)>12*3600e3)up.lastSeen=FV().serverTimestamp();
+      if(Object.keys(up).length)ref.set(up,{merge:true}).catch(e=>console.warn("profile",e.code||e))}
+    else{S.role="user";S.profile={email:u.email||"",name:u.displayName||"",role:"user"};if(provider)S.profile.provider=provider;if(authCreated)S.profile.authCreated=authCreated;
+      await ref.set({...S.profile,createdAt:FV().serverTimestamp(),lastSeen:FV().serverTimestamp()})}
+    adminFlag(u,true);
     // Dionysus's taste questions: the account copy wins; answers given before signing in move into the account
     if(S.profile.taste&&typeof S.profile.taste==="object")tJS("winear.taste",S.profile.taste);
     else{const lt=tJ("winear.taste");if(lt&&!S.viewAs){S.profile.taste=tasteClean(lt);ref.set({taste:S.profile.taste,updatedAt:FV().serverTimestamp()},{merge:true}).catch(e=>console.warn("taste",e.code||e))}}
-    S.profUnsub=ref.onSnapshot(d=>{if(!d.exists||!S.fbUser||S.fbUser.uid!==u.uid)return;const was=S.role;S.profile=d.data();S.role=S.profile.role||"user";
+    S.profUnsub=ref.onSnapshot(d=>{if(!d.exists||!S.fbUser||S.fbUser.uid!==u.uid)return;const was=S.role;S.profile=d.data();S.role=S.profile.role||"user";adminFlag(u);
       if(was!=="winery"&&S.role==="winery")toast("Your winery account is approved! Open the menu → My winery.");
       S.plans=svList("savedEvents").slice();watchInbox();
       rerender();if(!ac.hidden){renderSaved();renderWinerySection()}},()=>{});
   }catch(e){console.warn("role",e.code||e)}
+  rerender();
+}
+// extra administrator: users/{uid}.admin == true (set on Administrator → Users by a main administrator)
+function adminFlag(u,first){
+  const on=!!(u&&S.profile&&S.profile.admin===true&&u.emailVerified),was=S.adminUid===(u&&u.uid);
+  S.adminUid=on?u.uid:null;if(on===was||mainAdmin(u))return;
+  if(on){if(!first)toast("You are now an administrator of Winear.me. Open the menu → Administrator.");
+    const v=lsJ("winear.viewAs",null);if(v&&!S.viewAs)setTimeout(()=>setViewAs(v),0)}
+  else{if(S.viewAs){S.viewAs=null;lsJS("winear.viewAs",null);S.fbUser=S.realUser;S.id=S.fbUser?S.fbUser.uid:null;viewBar()}closeAdmin();if(!first)toast("Your administrator access was removed.")}
   rerender();
 }
 function openAdmin(){
@@ -2505,7 +2556,7 @@ async function renderAdminPage(){
       <div class="acts">${o.wineryId?`<button class="btn" data-edit="${esc(o.wineryId)}">✎ Edit page</button>`:""}<button class="btn" data-revoke="${esc(o.id)}">Remove access</button></div></div>`).join("")||'<p class="note">No winery owners yet.</p>'}
     <details class="adm-done"><summary>Handled requests (${done.length})</summary>${done.map(card).join("")||'<p class="note">None yet.</p>'}</details>
     <p class="note" style="margin-top:24px">Tip: as administrator you can also edit any winery: open it on the map and tap “✎ Edit page”.</p>`;
-  window.toursAdmin?.(body);goldAdmin(body);tasteAdmin(body);
+  window.toursAdmin?.(body);usersAdmin(body);goldAdmin(body);tasteAdmin(body);
 }
 $("#adminPage").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||!S.fs)return;const ts=firebase.firestore.FieldValue.serverTimestamp();
@@ -3974,13 +4025,220 @@ async function tasteAdmin(body){
   catch(e){box.querySelector(".note").textContent=e&&e.code==="permission-denied"?"Publish the latest firestore.rules in the Firebase console, then reload.":"Couldn't load.";return}
   const n=d.answers||0;
   if(!n){box.querySelector(".note").textContent="No answers yet. Visitors answer Dionysus's questions on their first visit.";return}
-  const bar=(lab,v)=>{const p=Math.round((v||0)*100/n);return`<div class="tbar"><span>${esc(lab)}</span><i><b style="width:${p}%"></b></i><small>${p}% · ${v||0}</small></div>`};
+  const bar=(lab,v)=>{const p=Math.round((v||0)*100/n);return`<div class="tsbar"><span>${esc(lab)}</span><i><b style="width:${p}%"></b></i><small>${p}% · ${v||0}</small></div>`};
   const G=[["Wines they like",[["Red","red"],["White","white"],["Rosé","rose"]]],["Sparkling",[["Love it","spLove"],["Not a fan","spNo"]]],
     ["Wine events",[["Often","evOften"],["Rarely","evRarely"],["Would like to, never hear about them","evWant"],["Not their thing","evNo"]]],
     ["Want to be informed about events",[["Yes","infYes"],["No","infNo"]]],["Wine tourism",[["Fan","tourYes"],["Sometimes","tourSome"],["Not really","tourNo"]]]];
   box.innerHTML=`<h2 class="adm-h">Visitor taste <span class="badge">${n}</span></h2><p class="note">Anonymous answers to Dionysus's first-visit questions (one per browser${d.skipped?`; ${d.skipped} skipped some or all`:""}).</p>
     <div class="tgrid">${G.map(([h,rows])=>`<div class="req"><b>${esc(h)}</b>${rows.map(([l,k])=>bar(l,d[k])).join("")}</div>`).join("")}</div>`;
 }
+
+/* ---------- Administrator page → Users (17 Dec 2026) ----------
+   Everyone with an account (users/{uid}): profile, sign-in method, sign-up date,
+   saved items, bookings, tour seats and taste answers. Sign-ups per week or month,
+   activity totals, taste charts (they follow the search and filter), searchable list,
+   CSV download, and administrators: users/{uid}.admin == true (only the main
+   administrators in ADMIN_EMAILS can add or remove them; firestore.rules enforce it). */
+const UA={users:[],bk:{},tb:{},q:"",f:"all",sort:"new",per:"week",sel:new Set(),show:60,open:null};
+const uaJoined=u=>{const a=tsMs(u.createdAt),b=Date.parse(u.authCreated||"")||0;return a&&b?Math.min(a,b):a||b};
+const uaSeen=u=>tsMs(u.lastSeen);
+const uaName=u=>{const fl=[u.firstName,u.lastName].filter(Boolean).join(" ").trim();return fl||u.name||u.email||"No name"};
+const uaProv=u=>u.provider==="google"?"Google":u.provider==="email"?"Email":u.provider==="facebook"?"Facebook":"";
+const uaMain=u=>ADMIN_EMAILS.includes(String(u.email||"").toLowerCase());
+const uaIsAdmin=u=>uaMain(u)||u.admin===true;
+const uaN=(u,k)=>Array.isArray(u[k])?u[k].length:0;
+const uaTaste=u=>{const t=u.taste;return t&&typeof t==="object"&&((t.colors||[]).length||t.sparkling||t.events||t.informed||t.tourism)?t:null};
+function uaTasteText(t){const w=tasteWords(t),o=[w?"Likes "+w:"No favourite colour"];if(t.sparkling==="no")o.push("not sparkling");
+  const L={events:{often:"goes to wine events often",rarely:"rarely goes to wine events",want:"would like more wine events",no:"not into wine events"},
+    informed:{yes:"wants event news",no:"no event news"},tourism:{yes:"wine tourism fan",some:"visits wineries sometimes",no:"not into wine tourism"}};
+  for(const k of["events","informed","tourism"])if(t[k]&&L[k][t[k]])o.push(L[k][t[k]]);return o.join(" · ")}
+const uaDate=ms=>ms?new Date(ms).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
+const uaWinery=u=>{if(!u.wineryId)return"";const w=find(u.wineryId)||S.live[u.wineryId];return w?w.name:u.wineryId};
+const UA_FILTERS=[["all","Everyone"],["admin","Administrators"],["owner","Winery owners"],["google","Signed in with Google"],["email","Signed in with email"],
+  ["unknown","Sign-in method not known yet"],["taste","Answered the taste questions"],["saved","Saved something"],["booked","Booked a visit or event"],
+  ["tour","Booked a wine tour"],["new30","Joined in the last 30 days"]];
+function uaPass(u){
+  const f=UA.f;
+  if(f==="admin"&&!uaIsAdmin(u))return false;if(f==="owner"&&u.role!=="winery")return false;
+  if(f==="google"&&u.provider!=="google")return false;if(f==="email"&&u.provider!=="email")return false;if(f==="unknown"&&uaProv(u))return false;
+  if(f==="taste"&&!uaTaste(u))return false;if(f==="saved"&&!(uaN(u,"savedWineries")+uaN(u,"savedWines")+uaN(u,"savedEvents")))return false;
+  if(f==="booked"&&!UA.bk[u.id])return false;if(f==="tour"&&!UA.tb[u.id])return false;
+  if(f==="new30"&&!(uaJoined(u)>Date.now()-30*864e5))return false;
+  const q=UA.q.trim().toLowerCase();if(!q)return true;
+  return [uaName(u),u.name,u.firstName,u.lastName,u.email,u.phone,u.place,u.organization,uaWinery(u),u.id].some(v=>String(v||"").toLowerCase().includes(q));
+}
+function uaList(){
+  const L=UA.users.filter(uaPass),by={new:(a,b)=>uaJoined(b)-uaJoined(a),old:(a,b)=>(uaJoined(a)||9e15)-(uaJoined(b)||9e15),
+    name:(a,b)=>uaName(a).localeCompare(uaName(b)),seen:(a,b)=>uaSeen(b)-uaSeen(a)};
+  return L.sort(by[UA.sort]||by.new)}
+async function usersAdmin(body){
+  const box=document.createElement("div");box.className="uadm";box.id="uadm";body.insertBefore(box,body.firstChild);
+  box.innerHTML='<h2 class="adm-h">Users</h2><p class="note">Loading…</p>';
+  try{
+    const[us,bk,tb]=await Promise.all([S.fs.collection("users").get(),
+      S.fs.collection("bookings").get().catch(e=>{console.warn("bookings",e.code||e);return null}),
+      S.fs.collection("tourBookings").get().catch(e=>{console.warn("tourBookings",e.code||e);return null})]);
+    UA.users=us.docs.map(d=>({id:d.id,...d.data()}));UA.bk={};UA.tb={};UA.bkOk=!!bk;UA.tbOk=!!tb;
+    if(bk)bk.docs.forEach(d=>{const x=d.data();if(x.uid)UA.bk[x.uid]=(UA.bk[x.uid]||0)+1});
+    if(tb)tb.docs.forEach(d=>{const x=d.data();if(x.uid&&x.status==="booked")UA.tb[x.uid]=(UA.tb[x.uid]||0)+(+x.seats||0)});
+  }catch(e){console.warn("users",e);box.innerHTML=`<h2 class="adm-h">Users</h2><p class="note">${e&&e.code==="permission-denied"?"Publish the latest firestore.rules in the Firebase console, then reload.":"Couldn't load the users."}</p>`;return}
+  UA.sel=new Set([...UA.sel].filter(id=>UA.users.some(u=>u.id===id)));
+  uaRender(true);
+}
+function uaRender(full){
+  const box=$("#uadm");if(!box)return;
+  if(full){
+    box.innerHTML=`<h2 class="adm-h">Users <span class="badge">${UA.users.length}</span></h2>
+      <div id="uaTop"></div>
+      <div class="req"><div class="ua-hd"><b>Sign-ups</b><span class="ua-seg" role="group" aria-label="Group sign-ups by">
+        <button type="button" data-uaper="week" aria-pressed="${UA.per==="week"}">Weeks</button><button type="button" data-uaper="month" aria-pressed="${UA.per==="month"}">Months</button></span></div>
+        <div id="uaChart"></div></div>
+      <div class="ua-tools">
+        <input type="search" id="uaQ" placeholder="Search name, email, phone, place, winery…" aria-label="Search users" value="${esc(UA.q)}">
+        <select id="uaF" aria-label="Show">${UA_FILTERS.map(([k,l])=>`<option value="${k}"${UA.f===k?" selected":""}>${esc(l)}</option>`).join("")}</select>
+        <select id="uaS" aria-label="Sort">${[["new","Newest first"],["old","Oldest first"],["name","Name A–Z"],["seen","Last seen"]].map(([k,l])=>`<option value="${k}"${UA.sort===k?" selected":""}>${l}</option>`).join("")}</select>
+      </div>
+      <div id="uaAct"></div>
+      <div id="uaTaste"></div>
+      <div id="uaSelBar"></div>
+      <div id="uaRows"></div>`;
+    $("#uaQ").addEventListener("input",e=>{UA.q=e.target.value;UA.show=60;uaRender()});
+    $("#uaF").addEventListener("change",e=>{UA.f=e.target.value;UA.show=60;uaRender()});
+    $("#uaS").addEventListener("change",e=>{UA.sort=e.target.value;uaRender()});
+    uaTop();uaChart();
+  }
+  const L=uaList();
+  uaActivity(L);uaTasteCharts(L);uaSelBar(L);
+  const rows=$("#uaRows");
+  rows.innerHTML=`<p class="note">${L.length===UA.users.length?`${L.length} people`:`${L.length} of ${UA.users.length} people`}${L.length?` · <button type="button" class="lnk" data-uaall="1">${L.every(u=>UA.sel.has(u.id))?"Unselect all shown":"Select all shown"}</button>`:""}</p>
+    ${L.slice(0,UA.show).map(uaRow).join("")||'<p class="note">Nobody matches.</p>'}
+    ${L.length>UA.show?`<button type="button" class="btn" data-uamore="1" style="margin-top:8px">Show more (${L.length-UA.show} left)</button>`:""}`;
+}
+function uaTop(){
+  const U=UA.users,now=Date.now(),c=f=>U.filter(f).length;
+  const tiles=[["People with an account",U.length],["New in the last 7 days",c(u=>uaJoined(u)>now-7*864e5)],["New in the last 30 days",c(u=>uaJoined(u)>now-30*864e5)],
+    ["Seen in the last 30 days",c(u=>uaSeen(u)>now-30*864e5)],["Google",c(u=>u.provider==="google")],["Email link",c(u=>u.provider==="email")]];
+  if(U.some(u=>u.provider==="facebook"))tiles.push(["Facebook",c(u=>u.provider==="facebook")]);
+  const unk=c(u=>!uaProv(u));tiles.push(["Administrators",c(uaIsAdmin)],["Winery owners",c(u=>u.role==="winery")]);
+  $("#uaTop").innerHTML=`<div class="ua-tiles">${tiles.map(([l,v])=>`<div class="ua-tile"><b>${v}</b><small>${esc(l)}</small></div>`).join("")}</div>
+    ${unk?`<p class="note">${unk} ${unk===1?"person signed":"people signed"} up before the site started recording the sign-in method and last visit; it fills in the next time they visit.</p>`:""}`;
+}
+function uaChart(){
+  const el=$("#uaChart");if(!el)return;const per=UA.per,N=12,now=new Date();
+  const start=d=>{d=new Date(d);d.setHours(0,0,0,0);if(per==="week"){d.setDate(d.getDate()-((d.getDay()+6)%7))}else d.setDate(1);return d};
+  const B=[];let s=start(now);
+  for(let i=0;i<N;i++){B.unshift(new Date(s));s=new Date(s);if(per==="week")s.setDate(s.getDate()-7);else s.setMonth(s.getMonth()-1)}
+  const edges=B.map(d=>d.getTime()),cnt=new Array(N).fill(0);let before=0,unknown=0;
+  for(const u of UA.users){const j=uaJoined(u);if(!j){unknown++;continue}if(j<edges[0]){before++;continue}
+    let i=N-1;while(i>0&&j<edges[i])i--;cnt[i]++}
+  const cum=[];let run=before;cnt.forEach(v=>cum.push(run+=v));
+  const W=Math.round(Math.max(300,Math.min(760,el.clientWidth||640))),H=W<480?200:230,pl=30,pr=34,pt=14,pb=34,cw=(W-pl-pr)/N,step=per==="week"?(cw<44?3:2):(cw<34?2:1),mx=Math.max(1,...cnt),mc=Math.max(1,...cum);
+  const y1=v=>pt+(H-pt-pb)*(1-v/mx),y2=v=>pt+(H-pt-pb)*(1-v/mc);
+  const lab=(d,i)=>per==="week"?d.toLocaleDateString(undefined,{day:"numeric",month:"short"}):d.toLocaleDateString(undefined,i===0||d.getMonth()===0?{month:"short",year:"numeric"}:{month:"short"});
+  const tk=[0,Math.round(mx/2),mx].filter((v,i,a)=>a.indexOf(v)===i);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="ua-svg" role="img" aria-label="New sign-ups per ${per} and total accounts">
+    ${tk.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y1(v)}" y2="${y1(v)}" class="g"/><text x="${pl-6}" y="${y1(v)+4}" text-anchor="end">${v}</text>`).join("")}
+    ${cnt.map((v,i)=>{const x=pl+i*cw+cw*.18,w=cw*.64,y=y1(v);return`<g><title>${esc(per==="week"?"Week of "+lab(B[i]):B[i].toLocaleDateString(undefined,{month:"long",year:"numeric"}))}: ${v} new · ${cum[i]} in total</title><rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,H-pb-y)}" rx="3" class="b"/>${v?`<text x="${x+w/2}" y="${y-4}" text-anchor="middle" class="v">${v}</text>`:""}</g>`}).join("")}
+    <polyline class="c" points="${cum.map((v,i)=>`${pl+i*cw+cw/2},${y2(v)}`).join(" ")}"/>
+    ${cum.map((v,i)=>`<circle cx="${pl+i*cw+cw/2}" cy="${y2(v)}" r="3" class="cd"/>`).join("")}
+    <text x="${W-pr+6}" y="${y2(cum[N-1])+4}" class="ct">${cum[N-1]}</text>
+    ${B.map((d,i)=>(N-1-i)%step===0?`<text x="${pl+i*cw+cw/2}" y="${H-12}" text-anchor="middle">${esc(lab(d,i))}</text>`:"").join("")}
+  </svg>
+  <p class="ua-key"><span><i class="kb"></i>New sign-ups per ${per}</span><span><i class="kc"></i>Total accounts</span></p>
+  ${unknown?`<p class="note">${unknown} older ${unknown===1?"account has":"accounts have"} no sign-up date yet; it is added when they next visit (from their Google or email sign-in record).</p>`:""}`;
+}
+addEventListener("resize",()=>{clearTimeout(uaChart.t);uaChart.t=setTimeout(()=>{if($("#uaChart")&&!$("#adminPage").hidden)uaChart()},200)});
+function uaActivity(L){
+  const n=L.length,p=v=>n?Math.round(v*100/n):0,c=f=>L.filter(f).length;
+  const rows=[["❤️ Saved wineries",c(u=>uaN(u,"savedWineries"))],["🍷 Saved wines",c(u=>uaN(u,"savedWines"))],["☆ Saved events to their plans",c(u=>uaN(u,"savedEvents"))],
+    ["📅 Booked a visit or event",UA.bkOk?c(u=>UA.bk[u.id]):null],["🚌 Booked a wine tour",UA.tbOk?c(u=>UA.tb[u.id]):null],["🍇 Answered the taste questions",c(uaTaste)]];
+  $("#uaAct").innerHTML=`<div class="req"><b>What they do${n!==UA.users.length?` <small style="display:inline">(${n} shown)</small>`:""}</b>
+    ${rows.map(([l,v])=>v==null?`<div class="ua-bar"><span>${l}</span><small>couldn't load</small></div>`:`<div class="ua-bar"><span>${l}</span><i><b style="width:${p(v)}%"></b></i><small>${v} · ${p(v)}%</small></div>`).join("")}</div>`;
+}
+function uaTasteCharts(L){
+  const T=L.map(uaTaste).filter(Boolean),n=T.length,el=$("#uaTaste");
+  if(!n){el.innerHTML=`<div class="req"><b>Their taste</b><p class="note">${L.length?"Nobody here has answered Dionysus's taste questions yet.":""}</p></div>`;return}
+  const cnt=(k,v)=>T.filter(t=>k==="colors"?(t.colors||[]).includes(v):t[k]===v).length;
+  const G=[["Wines they like","colors",[["red","Red"],["white","White"],["rose","Rosé"]]],["Sparkling","sparkling",[["love","Love it"],["no","Not a fan"]]],
+    ["Wine events","events",[["often","Often"],["rarely","Rarely"],["want","Would like to, never hear about them"],["no","Not their thing"]]],
+    ["Event news near them","informed",[["yes","Yes, keep me informed"],["no","No, thanks"]]],["Wine tourism","tourism",[["yes","Fan"],["some","Sometimes"],["no","Not really"]]]];
+  const COL={red:"#9b1b30",white:"#d9c27a",rose:"#e58fa3"};
+  // donut for wine colours: share of all colour picks
+  const picks=G[0][2].map(([k,l])=>[k,l,cnt("colors",k)]),tot=picks.reduce((a,x)=>a+x[2],0)||1;let a0=-Math.PI/2;
+  const arc=(v,col,l)=>{const a1=a0+2*Math.PI*v/tot,r=52,R=80,cx=90,cy=90,lg=a1-a0>Math.PI?1:0;
+    const P=(rr,a)=>`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+    const d=v>=tot?`M${cx},${cy-R}A${R},${R} 0 1 1 ${cx-.01},${cy-R}L${cx-.01},${cy-r}A${r},${r} 0 1 0 ${cx},${cy-r}Z`:`M${P(R,a0)}A${R},${R} 0 ${lg} 1 ${P(R,a1)}L${P(r,a1)}A${r},${r} 0 ${lg} 0 ${P(r,a0)}Z`;
+    a0=a1;return v?`<path d="${d}" fill="${col}"><title>${esc(l)}: ${v}</title></path>`:""};
+  const donut=`<svg viewBox="0 0 180 180" class="ua-donut" role="img" aria-label="Wine colours they like">${picks.map(([k,l,v])=>arc(v,COL[k],l)).join("")}<text x="90" y="88" text-anchor="middle" class="dn">${n}</text><text x="90" y="106" text-anchor="middle" class="dl">answered</text></svg>`;
+  const bars=([h,k,opts])=>`<div class="req"><b>${esc(h)}</b>${k==="colors"?`<div class="ua-dw">${donut}<div>${opts.map(([v,l])=>{const c=cnt(k,v),p=Math.round(c*100/n);return`<div class="ua-bar"><span><i class="sw" style="background:${COL[v]}"></i>${esc(l)}</span><i><b style="width:${p}%;background:${COL[v]}"></b></i><small>${c} · ${p}%</small></div>`}).join("")}</div></div>`:
+    opts.map(([v,l])=>{const c=cnt(k,v),p=Math.round(c*100/n);return`<div class="ua-bar"><span>${esc(l)}</span><i><b style="width:${p}%"></b></i><small>${c} · ${p}%</small></div>`}).join("")}</div>`;
+  el.innerHTML=`<h3 class="ua-h3">Their taste <small>${n} of ${L.length} ${L.length===UA.users.length?"people":"shown"} answered · charts follow the search and filter</small></h3><div class="tgrid">${G.map(bars).join("")}</div>`;
+}
+function uaSelBar(){
+  const n=UA.sel.size,el=$("#uaSelBar"),main=uaMain({email:(S.realUser||S.fbUser||{}).email});
+  el.innerHTML=`<div class="ua-sel${n?" on":""}">${n?`<b>${n} selected</b>`:`<span>Tick people to change many at once.</span>`}
+    ${n&&main?`<button type="button" class="btn pri" data-uamk="1">🛡 Make administrator</button><button type="button" class="btn" data-uarm="1">Remove administrator</button>`:""}
+    <button type="button" class="btn" data-uacsv="${n?"sel":"all"}">⬇ Download CSV${n?" (selected)":" (everyone shown)"}</button>${n?`<button type="button" class="lnk" data-uaclr="1">Clear</button>`:""}</div>
+    ${n&&!main?`<p class="note">Only the main administrator can add or remove administrators.</p>`:""}`;
+}
+function uaRow(u){
+  const t=uaTaste(u),open=UA.open===u.id,prov=uaProv(u),win=uaWinery(u);
+  const chips=[uaMain(u)?'<span class="ua-chip isadm">🛡 Main administrator</span>':u.admin===true?'<span class="ua-chip isadm">🛡 Administrator</span>':"",
+    u.role==="winery"?`<span class="ua-chip own">🍇 ${win?"Owner · "+esc(win):"Winery owner"}</span>`:"",prov?`<span class="ua-chip">${esc(prov)}</span>`:""].join("");
+  const facts=[u.email&&`<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>`,u.phone&&`<a href="tel:${esc(String(u.phone).replace(/[^\d+]/g,""))}">${esc(u.phone)}</a>`,u.place&&esc(u.place),u.organization&&esc(u.organization)].filter(Boolean).join(" · ");
+  const pl=(n,a,b)=>n?`${n} ${n===1?a:b}`:"",sv=[pl(uaN(u,"savedWineries"),"winery","wineries"),pl(uaN(u,"savedWines"),"wine","wines"),pl(uaN(u,"savedEvents"),"event","events")].filter(Boolean);
+  const nums=[`Joined ${uaDate(uaJoined(u))||"date not known"}`,uaSeen(u)?`last seen ${uaDate(uaSeen(u))}`:""].filter(Boolean).join(" · ");
+  const acts=[sv.length?"Saved "+sv.join(", "):"",pl(UA.bk[u.id]||0,"booking","bookings"),pl(UA.tb[u.id]||0,"tour seat","tour seats")].filter(Boolean).join(" · ");
+  const fl=[u.firstName,u.lastName].filter(Boolean).join(" ");
+  return`<div class="req ua-row${UA.sel.has(u.id)?" sel":""}"><label class="ua-ck"><input type="checkbox" data-uack="${esc(u.id)}"${UA.sel.has(u.id)?" checked":""} aria-label="Select ${esc(uaName(u))}"></label>
+    <div class="ua-main"><div class="ua-nm"><b>${esc(uaName(u))}</b>${chips}</div>
+      ${facts?`<small>${facts}</small>`:""}<small>${nums}</small>${acts?`<small>${esc(acts)}</small>`:""}${t?`<small>🍇 ${esc(uaTasteText(t))}</small>`:""}
+      <button type="button" class="lnk" data-uaopen="${esc(u.id)}" aria-expanded="${open}">${open?"Hide details":"Details"}</button>
+      ${open?`<div class="ua-det">
+        <p><b>Name on the account:</b> ${esc(u.name||"—")}</p><p><b>First / last name:</b> ${esc(fl||"—")}</p>
+        <p><b>Email:</b> ${esc(u.email||"—")}</p><p><b>Phone:</b> ${esc(u.phone||"—")}</p><p><b>City / country:</b> ${esc(u.place||"—")}</p>
+        <p><b>Organization:</b> ${esc(u.organization||"—")}</p>${u.about?`<p><b>About:</b> <span style="white-space:pre-wrap">${esc(u.about)}</span></p>`:""}
+        <p><b>Signed in with:</b> ${esc(prov||"not known yet")}</p><p><b>Joined:</b> ${esc(uaDate(uaJoined(u))||"not known")} · <b>Last seen:</b> ${esc(uaDate(uaSeen(u))||"not known")}</p>
+        ${win?`<p><b>Winery:</b> ${esc(win)} <button type="button" class="lnk" data-view="${esc(u.wineryId)}">View on map</button></p>`:""}
+        ${t?`<p><b>Taste:</b> ${esc(uaTasteText(t))}</p>`:""}
+        <p><small>Account id: ${esc(u.id)}</small></p></div>`:""}
+    </div></div>`;
+}
+function uaCsv(list){
+  const q=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const iso=ms=>ms?new Date(ms).toISOString().slice(0,10):"";
+  const H=["Name","First name","Last name","Email","Phone","City / country","Organization","About","Signed in with","Joined","Last seen","Administrator","Winery owner","Winery",
+    "Saved wineries","Saved wines","Saved events","Visit/event bookings","Tour seats","Likes red","Likes white","Likes rosé","Sparkling","Wine events","Event news","Wine tourism","Account id"];
+  const R=list.map(u=>{const t=uaTaste(u)||{},c=t.colors||[];return[u.name,u.firstName,u.lastName,u.email,u.phone,u.place,u.organization,u.about,uaProv(u),iso(uaJoined(u)),iso(uaSeen(u)),
+    uaIsAdmin(u)?"yes":"",u.role==="winery"?"yes":"",uaWinery(u),uaN(u,"savedWineries"),uaN(u,"savedWines"),uaN(u,"savedEvents"),UA.bk[u.id]||0,UA.tb[u.id]||0,
+    c.includes("red")?"yes":"",c.includes("white")?"yes":"",c.includes("rose")?"yes":"",t.sparkling||"",t.events||"",t.informed||"",t.tourism||"",u.id]});
+  const csv=[H,...R].map(r=>r.map(q).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download=`winear-users-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+async function uaSetAdmin(on){
+  const me=S.realUser||S.fbUser;if(!uaMain({email:me&&me.email}))return toast("Only the main administrator can do this.");
+  const pick=UA.users.filter(u=>UA.sel.has(u.id)&&!uaMain(u)&&(on?u.admin!==true:u.admin===true));
+  if(!pick.length)return toast(on?"Everyone selected is already an administrator.":"Nobody selected is an administrator.");
+  const names=pick.slice(0,5).map(uaName).join(", ")+(pick.length>5?` and ${pick.length-5} more`:"");
+  if(on&&pick.some(u=>u.provider==="facebook"))return toast("Facebook accounts can't be administrators. Ask them to sign in with Google or email.");
+  if(!confirm(on?`Make ${names} ${pick.length>1?"administrators":"an administrator"}?\n\nThey will be able to: approve wineries and edit any winery page, manage tours and plans, refund bookings, and see every user's details (names, emails, phone numbers).\n\nOnly you can remove it.`
+    :`Remove administrator rights from ${names}?`))return;
+  const ts=FV().serverTimestamp(),batch=S.fs.batch();
+  pick.forEach(u=>batch.set(S.fs.collection("users").doc(u.id),on?{admin:true,updatedAt:ts}:{admin:false,updatedAt:ts},{merge:true}));
+  try{await batch.commit();pick.forEach(u=>u.admin=on);UA.sel.clear();toast(on?`${pick.length} ${pick.length>1?"people are":"person is"} now ${pick.length>1?"administrators":"an administrator"}. They see the Administrator page after reloading.`:"Administrator rights removed.");uaRender(true)}
+  catch(e){console.warn(e);toast(e&&e.code==="permission-denied"?"Not allowed: publish the latest firestore.rules.":"Couldn't update. Please try again.")}
+}
+document.addEventListener("change",e=>{const c=e.target.closest&&e.target.closest("[data-uack]");if(!c)return;
+  if(c.checked)UA.sel.add(c.dataset.uack);else UA.sel.delete(c.dataset.uack);c.closest(".ua-row").classList.toggle("sel",c.checked);uaSelBar()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#uadm button");if(!b)return;const d=b.dataset;
+  if(d.uaper){UA.per=d.uaper;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));uaChart()}
+  else if(d.uaopen){UA.open=UA.open===d.uaopen?null:d.uaopen;uaRender()}
+  else if(d.uamore){UA.show+=100;uaRender()}
+  else if(d.uaall){const L=uaList(),allOn=L.every(u=>UA.sel.has(u.id));L.forEach(u=>allOn?UA.sel.delete(u.id):UA.sel.add(u.id));uaRender()}
+  else if(d.uaclr){UA.sel.clear();uaRender()}
+  else if(d.uacsv){uaCsv(d.uacsv==="sel"?UA.users.filter(u=>UA.sel.has(u.id)):uaList())}
+  else if(d.uamk)uaSetAdmin(true);else if(d.uarm)uaSetAdmin(false);
+});
 
 /* first name of the signed-in visitor, for Dionysus ("" for guests) */
 window.dzFirst=()=>{const u=S.fbUser;if(!u)return"";

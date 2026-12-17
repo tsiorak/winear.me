@@ -5,10 +5,18 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    function isAdmin() {
+    // Main administrators (fixed list; also ADMIN_EMAILS in public/index.html and payments.js).
+    function mainAdmin() {
       return signedIn()
         && request.auth.token.email_verified == true
         && request.auth.token.email in ['tsiorak@gmail.com'];
+    }
+    // Extra administrators: users/{uid}.admin == true, set only by a main administrator (Administrator → Users).
+    function myUserDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function isAdmin() {
+      return mainAdmin()
+        || (signedIn() && request.auth.token.email_verified == true
+            && exists(myUserDoc()) && get(myUserDoc()).data.get('admin', false) == true);
     }
     function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
     function optList(d, k) { return !(k in d) || (d[k] is list && d[k].size() <= 500); }
@@ -17,11 +25,15 @@ service cloud.firestore {
     function profileOk(d) {
       return d.keys().hasOnly(['email', 'name', 'role', 'createdAt', 'updatedAt',
           'firstName', 'lastName', 'organization', 'phone', 'place', 'about',
-          'savedWineries', 'savedWines', 'savedEvents', 'wineryId', 'taste'])
+          'savedWineries', 'savedWines', 'savedEvents', 'wineryId', 'taste',
+          'provider', 'authCreated', 'lastSeen', 'admin'])
         && optStr(d, 'name', 100) && optStr(d, 'firstName', 100) && optStr(d, 'lastName', 100)
         && optStr(d, 'organization', 150) && optStr(d, 'phone', 40) && optStr(d, 'place', 100)
         && optStr(d, 'about', 1000)
         && optList(d, 'savedWineries') && optList(d, 'savedWines') && optList(d, 'savedEvents')
+        && optStr(d, 'provider', 20) && optStr(d, 'authCreated', 40)
+        && (!('lastSeen' in d) || d.lastSeen is timestamp)
+        && (!('admin' in d) || d.admin is bool)
         && tasteOk(d);
     }
     // Answers to Dionysus's first-visit questions (wine colours, sparkling, events, alerts, wine tourism)
@@ -34,20 +46,26 @@ service cloud.firestore {
     }
 
     // One document per signed-in person: profile, saved wineries/wines, role.
-    // Only the administrator can change role ("user" | "winery") or wineryId.
+    // Only an administrator can change role ("user" | "winery") or wineryId.
+    // Only a main administrator can change "admin" (who is an extra administrator).
+    function sameAdminFlag() {
+      return request.resource.data.get('admin', false) == (resource == null ? false : resource.data.get('admin', false));
+    }
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create: if isAdmin()
+      allow create: if (isAdmin() && (sameAdminFlag() || mainAdmin()))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.role == 'user'
             && !('wineryId' in request.resource.data)
+            && !('admin' in request.resource.data)
             && profileOk(request.resource.data));
-      allow update: if isAdmin()
+      allow update: if (isAdmin() && (sameAdminFlag() || mainAdmin()))
         || (signedIn() && request.auth.uid == uid
             && request.resource.data.role == resource.data.role
             && request.resource.data.get('wineryId', null) == resource.data.get('wineryId', null)
+            && sameAdminFlag()
             && profileOk(request.resource.data));
-      allow delete: if isAdmin();
+      allow delete: if mainAdmin() || (isAdmin() && resource.data.get('admin', false) != true);
     }
 
     // "I'm a winery" messages to the administrator, one per person.
@@ -274,6 +292,7 @@ service cloud.firestore {
         && optStr(d, 'wineryName', 120) && optStr(d, 'date', 10) && optStr(d, 'time', 5);
     }
     match /bookings/{bid} {
+      allow list: if isAdmin();
       allow read: if signedIn()
         && (resource.data.uid == request.auth.uid || canManage(resource.data.wineryId));
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid

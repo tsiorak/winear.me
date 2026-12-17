@@ -139,7 +139,10 @@ module.exports = function payments(ctx) {
     const now = Date.now() / 1000;
     if (!ok || pay.aud !== PROJECT || pay.iss !== "https://securetoken.google.com/" + PROJECT || !(pay.exp > now) || !(pay.iat < now + 300) || !pay.sub) return null;
     const email = String(pay.email || "").toLowerCase(), verified = pay.email_verified === true;
-    return { uid: String(pay.sub), email, verified, name: clean(pay.name, 100), admin: verified && ADMINS.includes(email) };
+    let admin = verified && ADMINS.includes(email);
+    // extra administrators: users/{uid}.admin == true (set by a main administrator on Administrator → Users)
+    if (!admin && verified) { try { const me = await fsData("users", String(pay.sub)); admin = !!(me && me.admin === true); } catch { } }
+    return { uid: String(pay.sub), email, verified, name: clean(pay.name, 100), admin };
   }
   async function canManage(u, wid) {
     if (u.admin) return true;

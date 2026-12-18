@@ -254,6 +254,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;margin:0;font-we
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 
 /* calendar */
+.ev-near{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 8px}.ev-near label{font-weight:600}
+.ev-near select{min-height:40px;border:1px solid var(--border);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);font:inherit}
 .cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cal-h h3{font-size:24px}
 .cal-h button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
@@ -479,7 +481,9 @@ path.leaflet-interactive:focus{outline:none}
 .ua-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.ua-key .kb{background:var(--wine)}.ua-key .kc{background:var(--gold);height:3px;vertical-align:3px}
 .ua-tools{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
 .ua-tools input,.ua-tools select{min-height:44px;border:1px solid var(--border);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);font:inherit}
-.ua-tools input{flex:1 1 260px}
+.ua-tools input{flex:1 1 260px}#uaGeoSel select{flex:1 1 220px}
+.ua-where .req>small{display:block;margin-top:2px}.ua-bar.on span .lnk{font-weight:700}.ua-bar.on>i b{background:var(--gold)}
+.ua-bar span .lnk{padding:0;text-align:left;min-height:0;color:var(--ink);text-decoration:underline dotted}
 .ua-h3{font-size:19px;margin:18px 0 10px}.ua-h3 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
 .ua-dw{display:flex;flex-direction:column;gap:6px;align-items:stretch}.ua-dw>div{flex:1;min-width:0}.ua-dw .ua-bar{grid-template-columns:minmax(64px,1fr) minmax(40px,1fr) auto}
 .ua-donut{width:120px;height:120px;flex:none;align-self:center;margin-top:6px}.ua-donut .dn{font-size:28px;font-weight:700;fill:var(--ink)}.ua-donut .dl{font-size:13px;fill:var(--mute)}
@@ -1167,7 +1171,7 @@ function evCard(w,e,showWinery){
   const sv=saved(w,e);
   return `<div class="ev"><h3>${esc(e.title)}${isLive(e)?'<span class="live">Happening now</span>':""}</h3>
   <div class="when">${esc(when(e))}${e.price!==""&&e.price!=null?" · "+esc(money(e.price,(w.wines?.[0]?.cur)||"EUR")):""}</div>
-  ${showWinery?`<div class="who">${esc(w.name)} · ${esc(w.region)}, ${esc(w.country)}</div>`:""}
+  ${showWinery?`<div class="who">${esc(w.name)} · ${esc(w.region)}, ${esc(w.country)}${S.evKm?(d=>d!=null?` · ${d<10?d.toFixed(1):Math.round(d)} km away`:"")(S.evKm({w})):""}</div>`:""}
   ${e.desc?`<p>${esc(e.desc)}</p>`:""}
   <div class="acts">
    <a class="btn" href="${esc(gcal(w,e))}" target="_blank" rel="noopener">＋ Google Calendar</a>
@@ -1248,9 +1252,18 @@ function renderWinery(){
 
 /* ---------- events calendar ---------- */
 $("#evBtn").addEventListener("click",()=>{S.view==="events"?closePanel():renderEvents()});
+/* events near the visitor: radius in km (0 = everywhere), remembered on this browser; default 350 km once we know where they are */
+const EV_RADII=[100,200,350,500,0];
+S.evRad=(()=>{try{const v=localStorage.getItem("winear.evRad");return v!=null&&EV_RADII.includes(+v)?+v:350}catch{return 350}})();
+const evLoc=()=>S.myLoc||chat.loc||null;
 function renderEvents(){
-  let list=allEvents().filter(x=>new Date(x.e.end||x.e.start)>=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()));
+  const upcoming=allEvents().filter(x=>new Date(x.e.end||x.e.start)>=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()));
+  let list=upcoming;
+  const loc=evLoc(),rad=S.evRad,near=!!(loc&&rad);
+  const km=x=>loc&&x.w.lat!=null?distKm(loc[0],loc[1],+x.w.lat,+x.w.lng):null;
+  if(near)list=list.filter(x=>{const d=km(x);return d!=null&&d<=rad});
   if(S.inView){const b=map.getBounds();list=list.filter(x=>b.contains([+x.w.lat,+x.w.lng]))}
+  S.evKm=loc?km:null;
   const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
   const days=new Set(list.map(x=>new Date(x.e.start).toDateString()));
   const first=(new Date(y,mo,1).getDay()+6)%7,start=new Date(y,mo,1-first);
@@ -1261,13 +1274,22 @@ function renderEvents(){
   show(head("Wine events","Tastings, open cellars, festivals and dinners")+`<div class="pb">
    <div class="cal-h"><button id="pm" aria-label="Previous month">‹</button><h3>${m.toLocaleString(undefined,{month:"long",year:"numeric"})}</h3><button id="nm" aria-label="Next month">›</button></div>
    <div class="cal">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells}</div>
+   <div class="ev-near"><label for="evRad">📍 Events</label><select id="evRad">${EV_RADII.map(r=>`<option value="${r}"${r===rad?" selected":""}>${r?`within ${r} km of me`:"everywhere"}</option>`).join("")}</select>
+     ${rad&&!loc?`<button type="button" class="btn" id="evLocBtn">Use my location</button>`:""}</div>
+   ${rad&&!loc?`<p class="note">Allow your location to see events within ${rad} km. Showing events everywhere for now.</p>`:""}
+   ${near&&!list.length&&upcoming.length?`<p class="note">No upcoming events within ${rad} km of you. <button type="button" class="lnk" data-evrad="0">Show events everywhere</button></p>`:""}
    <label class="chk"><input type="checkbox" id="inview" ${S.inView?"checked":""}> Only wineries in the visible map area</label>
    ${!S.calDay&&live.length?`<h3 style="font-size:22px;margin:4px 0 10px">Happening now</h3>${live.map(x=>evCard(x.w,x.e,true)).join("")}<h3 style="font-size:22px;margin:18px 0 10px">Coming up</h3>`:`<h3 style="font-size:22px;margin:4px 0 10px">${S.calDay?esc(dfmt.format(new Date(S.calDay))):"Coming up"}${S.calDay?' <button class="btn" id="clr" style="margin-left:8px">Show all</button>':""}</h3>`}
-   ${(S.calDay?shown:shown.filter(x=>!isLive(x.e))).map(x=>evCard(x.w,x.e,true)).join("")||'<p class="empty">No events on this day.</p>'}
+   ${(S.calDay?shown:shown.filter(x=>!isLive(x.e))).map(x=>evCard(x.w,x.e,true)).join("")||`<p class="empty">${S.calDay?"No events on this day.":near?`No upcoming events within ${rad} km.`:"No upcoming events."}</p>`}
   </div>`,"events");
   $("#pm").onclick=()=>{S.calMonth=new Date(y,mo-1,1);renderEvents()};
   $("#nm").onclick=()=>{S.calMonth=new Date(y,mo+1,1);renderEvents()};
   $("#inview").onchange=e=>{S.inView=e.target.checked;renderEvents()};
+  const setRad=r=>{S.evRad=r;try{localStorage.setItem("winear.evRad",String(r))}catch{}renderEvents()};
+  $("#evRad").onchange=e=>setRad(+e.target.value);
+  panel.querySelector("[data-evrad]")?.addEventListener("click",()=>setRad(0));
+  $("#evLocBtn")?.addEventListener("click",async e=>{e.target.disabled=true;e.target.textContent="Finding you…";const l=await getLoc();
+    if(l){S.myLoc=S.myLoc||l;renderEvents()}else{toast("Couldn't get your location. Check that location is allowed for winear.me.");e.target.disabled=false;e.target.textContent="Use my location"}});
   $("#clr")?.addEventListener("click",()=>{S.calDay=null;renderEvents()});
   panel.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{const k=new Date(+b.dataset.day).toDateString();S.calDay=S.calDay===k?null:k;renderEvents()});
 }
@@ -1586,7 +1608,14 @@ chatEl.querySelector(".x").addEventListener("click",()=>{closeChat();fab.focus()
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&chat.open){e.stopImmediatePropagation();closeChat();fab.focus()}},true);
 chatEl.querySelector("#cin").addEventListener("submit",e=>{e.preventDefault();const v=$("#cq").value.trim();if(!v)return;$("#cq").value="";ask(v)});
 const getLoc=()=>new Promise(ok=>{if(chat.loc)return ok(chat.loc);if(!navigator.geolocation)return ok(null);
-  navigator.geolocation.getCurrentPosition(p=>ok(chat.loc=[p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:9000,maximumAge:600000})});
+  navigator.geolocation.getCurrentPosition(p=>{ok(chat.loc=[p.coords.latitude,p.coords.longitude]);S.myLoc=S.myLoc||chat.loc;uaSaveLoc(chat.loc)},()=>ok(null),{timeout:9000,maximumAge:600000})});
+/* the signed-in visitor's area for the admin statistics: rounded to 0.05° (about 5 km), only when it changes */
+function uaSaveLoc(loc){
+  const u=S.fbUser;if(!u||S.viewAs||!S.fs||!S.profile||!loc)return;
+  const r=[Math.round(loc[0]*20)/20,Math.round(loc[1]*20)/20],o=S.profile.loc;
+  if(Array.isArray(o)&&o[0]===r[0]&&o[1]===r[1])return;
+  S.profile.loc=r;S.fs.collection("users").doc(u.uid).set({loc:r},{merge:true}).catch(e=>console.warn("loc",e.code||e));
+}
 const SHOWN=new Map();let shownN=0;
 async function ask(text){
   if(text===FB_ASK){say(esc(text),"me");chat.fb="asked";return say(`<p>Gladly! I'm all ears. What do you like, what would you change, and which winery or feature is missing? Write anything, it goes straight to the Winear.me team.</p>`)}
@@ -1820,10 +1849,12 @@ async function loadRole(u){
     if(snap.exists){S.profile=snap.data();S.role=S.profile.role||"user";
       const up={};if(provider&&S.profile.provider!==provider)up.provider=provider;if(authCreated&&S.profile.authCreated!==authCreated)up.authCreated=authCreated;
       if(Date.now()-tsMs(S.profile.lastSeen)>12*3600e3)up.lastSeen=FV().serverTimestamp();
+      const tz=uaTZ(),lg=String(navigator.language||"").slice(0,20);if(tz&&S.profile.tz!==tz)up.tz=tz;if(lg&&S.profile.lang!==lg)up.lang=lg;
       if(Object.keys(up).length)ref.set(up,{merge:true}).catch(e=>console.warn("profile",e.code||e))}
     else{S.role="user";S.profile={email:u.email||"",name:u.displayName||"",role:"user"};if(provider)S.profile.provider=provider;if(authCreated)S.profile.authCreated=authCreated;
+      {const tz=uaTZ(),lg=String(navigator.language||"").slice(0,20);if(tz)S.profile.tz=tz;if(lg)S.profile.lang=lg}
       await ref.set({...S.profile,createdAt:FV().serverTimestamp(),lastSeen:FV().serverTimestamp()})}
-    adminFlag(u,true);
+    adminFlag(u,true);if(chat.loc)uaSaveLoc(chat.loc);
     // Dionysus's taste questions: the account copy wins; answers given before signing in move into the account
     if(S.profile.taste&&typeof S.profile.taste==="object")tJS("winear.taste",S.profile.taste);
     else{const lt=tJ("winear.taste");if(lt&&!S.viewAs){S.profile.taste=tasteClean(lt);ref.set({taste:S.profile.taste,updatedAt:FV().serverTimestamp()},{merge:true}).catch(e=>console.warn("taste",e.code||e))}}
@@ -4039,7 +4070,7 @@ async function tasteAdmin(body){
    activity totals, taste charts (they follow the search and filter), searchable list,
    CSV download, and administrators: users/{uid}.admin == true (only the main
    administrators in ADMIN_EMAILS can add or remove them; firestore.rules enforce it). */
-const UA={users:[],bk:{},tb:{},q:"",f:"all",sort:"new",per:"week",sel:new Set(),show:60,open:null};
+const UA={users:[],bk:{},tb:{},q:"",f:"all",sort:"new",per:"week",sel:new Set(),show:60,open:null,c:"",a:""};
 const uaJoined=u=>{const a=tsMs(u.createdAt),b=Date.parse(u.authCreated||"")||0;return a&&b?Math.min(a,b):a||b};
 const uaSeen=u=>tsMs(u.lastSeen);
 const uaName=u=>{const fl=[u.firstName,u.lastName].filter(Boolean).join(" ").trim();return fl||u.name||u.email||"No name"};
@@ -4054,10 +4085,55 @@ function uaTasteText(t){const w=tasteWords(t),o=[w?"Likes "+w:"No favourite colo
   for(const k of["events","informed","tourism"])if(t[k]&&L[k][t[k]])o.push(L[k][t[k]]);return o.join(" · ")}
 const uaDate=ms=>ms?new Date(ms).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
 const uaWinery=u=>{if(!u.wineryId)return"";const w=find(u.wineryId)||S.live[u.wineryId];return w?w.name:u.wineryId};
+/* where each person is: 1) their location (wine-area outlines, else nearest winery within 40 km), 2) the "City and country" field,
+   3) their device time zone, 4) their device language. Country and wine area are worked out here, nothing extra is stored. */
+function uaTZ(){try{return String(Intl.DateTimeFormat().resolvedOptions().timeZone||"").slice(0,60)}catch{return""}}
+const UA_TZ={Athens:"GR",London:"GB",Dublin:"IE",Paris:"FR",Berlin:"DE",Rome:"IT",Madrid:"ES",Lisbon:"PT",Amsterdam:"NL",Brussels:"BE",Luxembourg:"LU",Zurich:"CH",Vienna:"AT",
+  Prague:"CZ",Bratislava:"SK",Budapest:"HU",Warsaw:"PL",Bucharest:"RO",Sofia:"BG",Belgrade:"RS",Zagreb:"HR",Ljubljana:"SI",Sarajevo:"BA",Skopje:"MK",Tirane:"AL",
+  Podgorica:"ME",Nicosia:"CY",Famagusta:"CY",Istanbul:"TR",Copenhagen:"DK",Stockholm:"SE",Oslo:"NO",Helsinki:"FI",Tallinn:"EE",Riga:"LV",Vilnius:"LT",Kiev:"UA",Kyiv:"UA",
+  Chisinau:"MD",Moscow:"RU",Tbilisi:"GE",Yerevan:"AM",Malta:"MT",Monaco:"MC",Andorra:"AD",Canary:"ES",Madeira:"PT",Azores:"PT",Jerusalem:"IL",Tel_Aviv:"IL",Beirut:"LB",Cairo:"EG",
+  Dubai:"AE",New_York:"US",Chicago:"US",Denver:"US",Los_Angeles:"US",Phoenix:"US",Anchorage:"US",Honolulu:"US",Detroit:"US",Toronto:"CA",Vancouver:"CA",Montreal:"CA",Halifax:"CA",
+  Edmonton:"CA",Winnipeg:"CA",Mexico_City:"MX",Sao_Paulo:"BR",Buenos_Aires:"AR",Santiago:"CL",Montevideo:"UY",Lima:"PE",Bogota:"CO",Johannesburg:"ZA",Sydney:"AU",Melbourne:"AU",
+  Adelaide:"AU",Perth:"AU",Brisbane:"AU",Hobart:"AU",Auckland:"NZ",Tokyo:"JP",Shanghai:"CN",Hong_Kong:"HK",Singapore:"SG",Seoul:"KR",Kolkata:"IN",Calcutta:"IN"};
+let UA_CN=null;
+function uaCountryNames(){if(UA_CN)return UA_CN;const m=new Map(),A="ABCDEFGHIJKLMNOPQRSTUVWXYZ";let en=null,el=null;
+  try{en=new Intl.DisplayNames(["en"],{type:"region",fallback:"none"});el=new Intl.DisplayNames(["el"],{type:"region",fallback:"none"})}catch{}
+  const name={};
+  if(en)for(const a of A)for(const b of A){const c=a+b;let n;try{n=en.of(c)}catch{continue}if(!n||n===c||/^(EU|EZ|UN|FX|QO|XK|ZZ|DD|YU|NH|CS|SU|ZR|TP|BU|AN|NT|YD|DY|HV|RH|VD)$/.test(c))continue;name[c]=n;if(!m.has(n.toLowerCase()))m.set(n.toLowerCase(),c);
+    try{const g=el&&el.of(c);if(g&&!m.has(g.toLowerCase()))m.set(g.toLowerCase(),c)}catch{}}
+  for(const[k,c]of Object.entries({usa:"US","u.s.a.":"US","u.s.":"US",us:"US",america:"US","united states of america":"US",uk:"GB","u.k.":"GB",england:"GB",scotland:"GB",wales:"GB",
+    britain:"GB","great britain":"GB",hellas:"GR","ελλάς":"GR",greece:"GR",holland:"NL",czechia:"CZ","czech republic":"CZ",deutschland:"DE",italia:"IT",españa:"ES",espana:"ES",
+    schweiz:"CH",suisse:"CH",österreich:"AT",turkey:"TR","türkiye":"TR",macedonia:"MK","north macedonia":"MK",russia:"RU",korea:"KR","south korea":"KR"}))m.set(k,c);
+  return UA_CN={m,name}}
+const uaCName=c=>(uaCountryNames().name[c])||c;
+const uaCCode=t=>{t=String(t||"").trim().toLowerCase().replace(/[.]$/,"");return t?uaCountryNames().m.get(t)||"":""};
+function uaPip(x,y,ring){let ins=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const[xi,yi]=ring[i],[xj,yj]=ring[j];
+  if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins}return ins}
+function uaZoneAt(lat,lng){for(const z of ZONES){const b=z.bb;if(!b||lng<b[0]||lng>b[2]||lat<b[1]||lat>b[3])continue;
+  const polys=z.geometry.type==="Polygon"?[z.geometry.coordinates]:z.geometry.coordinates;
+  for(const p of polys)if(uaPip(lng,lat,p[0])&&!p.slice(1).some(h=>uaPip(lng,lat,h)))return z}return null}
+function uaGeo(u){
+  if(u._geo)return u._geo;let g={c:"",area:"",reg:"",src:""};
+  const L=Array.isArray(u.loc)&&u.loc.length===2&&isFinite(u.loc[0])&&isFinite(u.loc[1])?u.loc:null;
+  if(L){const z=uaZoneAt(+L[0],+L[1]);let best=null,bd=1e9;
+    for(const w of all()){if(w.lat==null)continue;const d=distKm(+L[0],+L[1],+w.lat,+w.lng);if(d<bd){bd=d;best=w}}
+    if(z)g={c:uaCCode(z.country)||(best&&bd<150?uaCCode(best.country):""),area:z.name,reg:z.region||"",src:"location"};
+    else if(best&&bd<=40){const rg=String(best.region||"").split(",").map(x=>x.trim()).filter(Boolean);g={c:uaCCode(best.country),area:rg[0]||"",reg:rg.slice(1).join(", "),src:"location"}}
+    else if(best&&bd<150)g={c:uaCCode(best.country),area:"",reg:"",src:"location"}}
+  if(!g.c&&u.place){const parts=String(u.place).split(/[,·\-–|]/).map(x=>x.trim()).filter(Boolean);
+    for(let i=parts.length-1;i>=0&&!g.c;i--){const c=uaCCode(parts[i]);if(c)g={...g,c,src:g.src||"place"}}}
+  if(!g.c&&u.tz){const k=String(u.tz).split("/").pop();if(UA_TZ[k])g={...g,c:UA_TZ[k],src:g.src||"tz"}}
+  if(!g.c&&u.lang){const m=/[-_]([A-Za-z]{2})$/.exec(u.lang);if(m)g={...g,c:m[1].toUpperCase(),src:g.src||"lang"}}
+  return u._geo=g}
+const UA_SRC={location:"from their location",place:"from their City and country",tz:"guessed from their device time zone",lang:"guessed from their device language"};
 const UA_FILTERS=[["all","Everyone"],["admin","Administrators"],["owner","Winery owners"],["google","Signed in with Google"],["email","Signed in with email"],
   ["unknown","Sign-in method not known yet"],["taste","Answered the taste questions"],["saved","Saved something"],["booked","Booked a visit or event"],
   ["tour","Booked a wine tour"],["new30","Joined in the last 30 days"]];
+// country / wine-area filter: the tiles, sign-ups chart, activity, taste and list all follow it
+function uaGeoPass(u,skipArea){const g=uaGeo(u);if(UA.c&&(UA.c==="?"?g.c:g.c!==UA.c))return false;if(!skipArea&&UA.a&&(UA.a==="?"?g.area:g.area!==UA.a))return false;return true}
+const uaBase=()=>UA.users.filter(u=>uaGeoPass(u));
 function uaPass(u){
+  if(!uaGeoPass(u))return false;
   const f=UA.f;
   if(f==="admin"&&!uaIsAdmin(u))return false;if(f==="owner"&&u.role!=="winery")return false;
   if(f==="google"&&u.provider!=="google")return false;if(f==="email"&&u.provider!=="email")return false;if(f==="unknown"&&uaProv(u))return false;
@@ -4065,7 +4141,8 @@ function uaPass(u){
   if(f==="booked"&&!UA.bk[u.id])return false;if(f==="tour"&&!UA.tb[u.id])return false;
   if(f==="new30"&&!(uaJoined(u)>Date.now()-30*864e5))return false;
   const q=UA.q.trim().toLowerCase();if(!q)return true;
-  return [uaName(u),u.name,u.firstName,u.lastName,u.email,u.phone,u.place,u.organization,uaWinery(u),u.id].some(v=>String(v||"").toLowerCase().includes(q));
+  const g=uaGeo(u);
+  return [uaName(u),u.name,u.firstName,u.lastName,u.email,u.phone,u.place,u.organization,uaWinery(u),u.id,g.c&&uaCName(g.c),g.area,g.reg].some(v=>String(v||"").toLowerCase().includes(q));
 }
 function uaList(){
   const L=UA.users.filter(uaPass),by={new:(a,b)=>uaJoined(b)-uaJoined(a),old:(a,b)=>(uaJoined(a)||9e15)-(uaJoined(b)||9e15),
@@ -4078,7 +4155,8 @@ async function usersAdmin(body){
     const[us,bk,tb]=await Promise.all([S.fs.collection("users").get(),
       S.fs.collection("bookings").get().catch(e=>{console.warn("bookings",e.code||e);return null}),
       S.fs.collection("tourBookings").get().catch(e=>{console.warn("tourBookings",e.code||e);return null})]);
-    UA.users=us.docs.map(d=>({id:d.id,...d.data()}));UA.bk={};UA.tb={};UA.bkOk=!!bk;UA.tbOk=!!tb;
+    UA.users=us.docs.map(d=>({id:d.id,...d.data()}));
+    if(!ZONES.length)await new Promise(r=>setTimeout(r,1500)); // wine-area outlines still loadingUA.bk={};UA.tb={};UA.bkOk=!!bk;UA.tbOk=!!tb;
     if(bk)bk.docs.forEach(d=>{const x=d.data();if(x.uid)UA.bk[x.uid]=(UA.bk[x.uid]||0)+1});
     if(tb)tb.docs.forEach(d=>{const x=d.data();if(x.uid&&x.status==="booked")UA.tb[x.uid]=(UA.tb[x.uid]||0)+(+x.seats||0)});
   }catch(e){console.warn("users",e);box.innerHTML=`<h2 class="adm-h">Users</h2><p class="note">${e&&e.code==="permission-denied"?"Publish the latest firestore.rules in the Firebase console, then reload.":"Couldn't load the users."}</p>`;return}
@@ -4089,7 +4167,9 @@ function uaRender(full){
   const box=$("#uadm");if(!box)return;
   if(full){
     box.innerHTML=`<h2 class="adm-h">Users <span class="badge">${UA.users.length}</span></h2>
+      <div id="uaGeoSel" class="ua-tools"></div>
       <div id="uaTop"></div>
+      <div id="uaWhere"></div>
       <div class="req"><div class="ua-hd"><b>Sign-ups</b><span class="ua-seg" role="group" aria-label="Group sign-ups by">
         <button type="button" data-uaper="week" aria-pressed="${UA.per==="week"}">Weeks</button><button type="button" data-uaper="month" aria-pressed="${UA.per==="month"}">Months</button></span></div>
         <div id="uaChart"></div></div>
@@ -4105,17 +4185,40 @@ function uaRender(full){
     $("#uaQ").addEventListener("input",e=>{UA.q=e.target.value;UA.show=60;uaRender()});
     $("#uaF").addEventListener("change",e=>{UA.f=e.target.value;UA.show=60;uaRender()});
     $("#uaS").addEventListener("change",e=>{UA.sort=e.target.value;uaRender()});
-    uaTop();uaChart();
+    uaGeoSelects();uaTop();uaChart();uaWhere();
   }
   const L=uaList();
   uaActivity(L);uaTasteCharts(L);uaSelBar(L);
   const rows=$("#uaRows");
-  rows.innerHTML=`<p class="note">${L.length===UA.users.length?`${L.length} people`:`${L.length} of ${UA.users.length} people`}${L.length?` · <button type="button" class="lnk" data-uaall="1">${L.every(u=>UA.sel.has(u.id))?"Unselect all shown":"Select all shown"}</button>`:""}</p>
+  rows.innerHTML=`<p class="note">${L.length===UA.users.length?`${L.length} people`:`${L.length} of ${UA.users.length} people`}${UA.c||UA.a?` in ${esc([UA.a&&UA.a!=="?"?UA.a:"",UA.c&&UA.c!=="?"?uaCName(UA.c):""].filter(Boolean).join(", ")||"the chosen place")}`:""}${L.length?` · <button type="button" class="lnk" data-uaall="1">${L.every(u=>UA.sel.has(u.id))?"Unselect all shown":"Select all shown"}</button>`:""}</p>
     ${L.slice(0,UA.show).map(uaRow).join("")||'<p class="note">Nobody matches.</p>'}
     ${L.length>UA.show?`<button type="button" class="btn" data-uamore="1" style="margin-top:8px">Show more (${L.length-UA.show} left)</button>`:""}`;
 }
+function uaGeoSelects(){
+  const cnt={},areas={};for(const u of UA.users){const g=uaGeo(u);cnt[g.c||"?"]=(cnt[g.c||"?"]||0)+1;
+    if(!UA.c||(UA.c==="?"?!g.c:g.c===UA.c)){const k=g.area||"?";areas[k]=(areas[k]||0)+1}}
+  const cs=Object.keys(cnt).filter(c=>c!=="?").sort((a,b)=>cnt[b]-cnt[a]||uaCName(a).localeCompare(uaCName(b)));
+  const as=Object.keys(areas).filter(a=>a!=="?").sort((a,b)=>areas[b]-areas[a]||a.localeCompare(b));
+  if(UA.a&&UA.a!=="?"&&!areas[UA.a])UA.a="";
+  $("#uaGeoSel").innerHTML=`<select id="uaC" aria-label="Country"><option value="">🌍 All countries (${UA.users.length})</option>${cs.map(c=>`<option value="${esc(c)}"${UA.c===c?" selected":""}>${esc(uaCName(c))} (${cnt[c]})</option>`).join("")}${cnt["?"]?`<option value="?"${UA.c==="?"?" selected":""}>Country not known (${cnt["?"]})</option>`:""}</select>
+    <select id="uaA" aria-label="Wine area"><option value="">🍇 All wine areas</option>${as.map(a=>`<option value="${esc(a)}"${UA.a===a?" selected":""}>${esc(a)} (${areas[a]})</option>`).join("")}${areas["?"]?`<option value="?"${UA.a==="?"?" selected":""}>Not in a wine area / not known (${areas["?"]})</option>`:""}</select>`;
+  $("#uaC").onchange=e=>{UA.c=e.target.value;UA.a="";UA.show=60;uaRender(true)};
+  $("#uaA").onchange=e=>{UA.a=e.target.value;UA.show=60;uaRender(true)};
+}
+function uaWhere(){
+  const B=UA.users.filter(u=>uaGeoPass(u,true)),el=$("#uaWhere");if(!UA.users.length){el.innerHTML="";return}
+  const by=(f,list)=>{const m={};for(const u of list){const k=f(uaGeo(u))||"?";m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>(a[0]==="?")-(b[0]==="?")||b[1]-a[1])};
+  const bars=(rows,kind,n)=>{const top=rows.filter(r=>r[0]!=="?").slice(0,10),rest=rows.filter(r=>r[0]!=="?").slice(10).reduce((a,r)=>a+r[1],0),unk=(rows.find(r=>r[0]==="?")||[0,0])[1];
+    const line=(k,lab,v,click)=>{const p=n?Math.round(v*100/n):0,on=!!k&&(kind==="c"?UA.c===k:UA.a===k);
+      return`<div class="ua-bar${on?" on":""}"><span>${click?`<button type="button" class="lnk" data-uageo="${kind}" data-v="${esc(k)}">${esc(lab)}</button>`:esc(lab)}</span><i><b style="width:${p}%"></b></i><small>${v} · ${p}%</small></div>`};
+    return top.map(([k,v])=>line(k,kind==="c"?uaCName(k):k,v,1)).join("")+(rest?line("","Others",rest,0):"")+(unk?line("?",kind==="c"?"Not known":"Not in a wine area / not known",unk,1):"")};
+  const srcN=k=>UA.users.filter(u=>uaGeo(u).src===k).length;
+  el.innerHTML=`<div class="tgrid ua-where"><div class="req"><b>🌍 Countries</b>${UA.c?`<small>Showing ${esc(UA.c==="?"?"country not known":uaCName(UA.c))} · <button type="button" class="lnk" data-uageo="c" data-v="">All countries</button></small>`:""}${bars(by(g=>g.c,UA.users),"c",UA.users.length)}</div>
+    <div class="req"><b>🍇 Wine areas${UA.c&&UA.c!=="?"?" in "+esc(uaCName(UA.c)):""}</b>${UA.a?`<small>Showing ${esc(UA.a==="?"?"not in a wine area":UA.a)} · <button type="button" class="lnk" data-uageo="a" data-v="">All areas</button></small>`:""}${B.length?bars(by(g=>g.area,B),"a",B.length):'<p class="note">Nobody here.</p>'}</div></div>
+    <p class="note">Where people are: ${srcN("location")} from their location (when they let the site see it), ${srcN("place")} from the City and country they typed, ${srcN("tz")+srcN("lang")} guessed from their device settings. Wine areas need their location. Location is rounded to about 5 km.</p>`;
+}
 function uaTop(){
-  const U=UA.users,now=Date.now(),c=f=>U.filter(f).length;
+  const U=uaBase(),now=Date.now(),c=f=>U.filter(f).length;
   const tiles=[["People with an account",U.length],["New in the last 7 days",c(u=>uaJoined(u)>now-7*864e5)],["New in the last 30 days",c(u=>uaJoined(u)>now-30*864e5)],
     ["Seen in the last 30 days",c(u=>uaSeen(u)>now-30*864e5)],["Google",c(u=>u.provider==="google")],["Email link",c(u=>u.provider==="email")]];
   if(U.some(u=>u.provider==="facebook"))tiles.push(["Facebook",c(u=>u.provider==="facebook")]);
@@ -4129,7 +4232,7 @@ function uaChart(){
   const B=[];let s=start(now);
   for(let i=0;i<N;i++){B.unshift(new Date(s));s=new Date(s);if(per==="week")s.setDate(s.getDate()-7);else s.setMonth(s.getMonth()-1)}
   const edges=B.map(d=>d.getTime()),cnt=new Array(N).fill(0);let before=0,unknown=0;
-  for(const u of UA.users){const j=uaJoined(u);if(!j){unknown++;continue}if(j<edges[0]){before++;continue}
+  for(const u of uaBase()){const j=uaJoined(u);if(!j){unknown++;continue}if(j<edges[0]){before++;continue}
     let i=N-1;while(i>0&&j<edges[i])i--;cnt[i]++}
   const cum=[];let run=before;cnt.forEach(v=>cum.push(run+=v));
   const W=Math.round(Math.max(300,Math.min(760,el.clientWidth||640))),H=W<480?200:230,pl=30,pr=34,pt=14,pb=34,cw=(W-pl-pr)/N,step=per==="week"?(cw<44?3:2):(cw<34?2:1),mx=Math.max(1,...cnt),mc=Math.max(1,...cum);
@@ -4184,6 +4287,7 @@ function uaSelBar(){
 function uaRow(u){
   const t=uaTaste(u),open=UA.open===u.id,prov=uaProv(u),win=uaWinery(u);
   const chips=[uaMain(u)?'<span class="ua-chip isadm">🛡 Main administrator</span>':u.admin===true?'<span class="ua-chip isadm">🛡 Administrator</span>':"",
+    (()=>{const g=uaGeo(u);return g.c||g.area?`<span class="ua-chip" title="${esc(UA_SRC[g.src]||"")}">📍 ${esc([g.area,g.c&&uaCName(g.c)].filter(Boolean).join(" · "))}${g.src==="tz"||g.src==="lang"?"?":""}</span>`:""})(),
     u.role==="winery"?`<span class="ua-chip own">🍇 ${win?"Owner · "+esc(win):"Winery owner"}</span>`:"",prov?`<span class="ua-chip">${esc(prov)}</span>`:""].join("");
   const facts=[u.email&&`<a href="mailto:${esc(u.email)}">${esc(u.email)}</a>`,u.phone&&`<a href="tel:${esc(String(u.phone).replace(/[^\d+]/g,""))}">${esc(u.phone)}</a>`,u.place&&esc(u.place),u.organization&&esc(u.organization)].filter(Boolean).join(" · ");
   const pl=(n,a,b)=>n?`${n} ${n===1?a:b}`:"",sv=[pl(uaN(u,"savedWineries"),"winery","wineries"),pl(uaN(u,"savedWines"),"wine","wines"),pl(uaN(u,"savedEvents"),"event","events")].filter(Boolean);
@@ -4198,6 +4302,7 @@ function uaRow(u){
         <p><b>Name on the account:</b> ${esc(u.name||"—")}</p><p><b>First / last name:</b> ${esc(fl||"—")}</p>
         <p><b>Email:</b> ${esc(u.email||"—")}</p><p><b>Phone:</b> ${esc(u.phone||"—")}</p><p><b>City / country:</b> ${esc(u.place||"—")}</p>
         <p><b>Organization:</b> ${esc(u.organization||"—")}</p>${u.about?`<p><b>About:</b> <span style="white-space:pre-wrap">${esc(u.about)}</span></p>`:""}
+        ${(()=>{const g=uaGeo(u);return`<p><b>Where:</b> ${g.c||g.area?esc([g.area,g.reg,g.c&&uaCName(g.c)].filter(Boolean).join(", "))+` <small style="display:inline">(${esc(UA_SRC[g.src]||"")})</small>`:"not known yet"}</p>`})()}
         <p><b>Signed in with:</b> ${esc(prov||"not known yet")}</p><p><b>Joined:</b> ${esc(uaDate(uaJoined(u))||"not known")} · <b>Last seen:</b> ${esc(uaDate(uaSeen(u))||"not known")}</p>
         ${win?`<p><b>Winery:</b> ${esc(win)} <button type="button" class="lnk" data-view="${esc(u.wineryId)}">View on map</button></p>`:""}
         ${t?`<p><b>Taste:</b> ${esc(uaTasteText(t))}</p>`:""}
@@ -4208,10 +4313,11 @@ function uaCsv(list){
   const q=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
   const iso=ms=>ms?new Date(ms).toISOString().slice(0,10):"";
   const H=["Name","First name","Last name","Email","Phone","City / country","Organization","About","Signed in with","Joined","Last seen","Administrator","Winery owner","Winery",
-    "Saved wineries","Saved wines","Saved events","Visit/event bookings","Tour seats","Likes red","Likes white","Likes rosé","Sparkling","Wine events","Event news","Wine tourism","Account id"];
+    "Saved wineries","Saved wines","Saved events","Visit/event bookings","Tour seats","Likes red","Likes white","Likes rosé","Sparkling","Wine events","Event news","Wine tourism","Country","Wine area","Region","Where from","Account id"];
   const R=list.map(u=>{const t=uaTaste(u)||{},c=t.colors||[];return[u.name,u.firstName,u.lastName,u.email,u.phone,u.place,u.organization,u.about,uaProv(u),iso(uaJoined(u)),iso(uaSeen(u)),
     uaIsAdmin(u)?"yes":"",u.role==="winery"?"yes":"",uaWinery(u),uaN(u,"savedWineries"),uaN(u,"savedWines"),uaN(u,"savedEvents"),UA.bk[u.id]||0,UA.tb[u.id]||0,
-    c.includes("red")?"yes":"",c.includes("white")?"yes":"",c.includes("rose")?"yes":"",t.sparkling||"",t.events||"",t.informed||"",t.tourism||"",u.id]});
+    c.includes("red")?"yes":"",c.includes("white")?"yes":"",c.includes("rose")?"yes":"",t.sparkling||"",t.events||"",t.informed||"",t.tourism||"",
+    ...(g=>[g.c?uaCName(g.c):"",g.area,g.reg,UA_SRC[g.src]||""])(uaGeo(u)),u.id]});
   const csv=[H,...R].map(r=>r.map(q).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download=`winear-users-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
@@ -4232,6 +4338,7 @@ document.addEventListener("change",e=>{const c=e.target.closest&&e.target.closes
   if(c.checked)UA.sel.add(c.dataset.uack);else UA.sel.delete(c.dataset.uack);c.closest(".ua-row").classList.toggle("sel",c.checked);uaSelBar()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#uadm button");if(!b)return;const d=b.dataset;
   if(d.uaper){UA.per=d.uaper;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));uaChart()}
+  else if(d.uageo){if(d.uageo==="c"){UA.c=UA.c===d.v?"":d.v;UA.a=""}else UA.a=UA.a===d.v?"":d.v;UA.show=60;uaRender(true)}
   else if(d.uaopen){UA.open=UA.open===d.uaopen?null:d.uaopen;uaRender()}
   else if(d.uamore){UA.show+=100;uaRender()}
   else if(d.uaall){const L=uaList(),allOn=L.every(u=>UA.sel.has(u.id));L.forEach(u=>allOn?UA.sel.delete(u.id):UA.sel.add(u.id));uaRender()}

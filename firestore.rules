@@ -26,12 +26,14 @@ service cloud.firestore {
       return d.keys().hasOnly(['email', 'name', 'role', 'createdAt', 'updatedAt',
           'firstName', 'lastName', 'organization', 'phone', 'place', 'about',
           'savedWineries', 'savedWines', 'savedEvents', 'wineryId', 'taste',
-          'provider', 'authCreated', 'lastSeen', 'admin'])
+          'provider', 'authCreated', 'lastSeen', 'admin', 'loc', 'tz', 'lang'])
         && optStr(d, 'name', 100) && optStr(d, 'firstName', 100) && optStr(d, 'lastName', 100)
         && optStr(d, 'organization', 150) && optStr(d, 'phone', 40) && optStr(d, 'place', 100)
         && optStr(d, 'about', 1000)
         && optList(d, 'savedWineries') && optList(d, 'savedWines') && optList(d, 'savedEvents')
         && optStr(d, 'provider', 20) && optStr(d, 'authCreated', 40)
+        && optStr(d, 'tz', 60) && optStr(d, 'lang', 20)
+        && (!('loc' in d) || (d.loc is list && d.loc.size() == 2 && d.loc[0] is number && d.loc[1] is number))
         && (!('lastSeen' in d) || d.lastSeen is timestamp)
         && (!('admin' in d) || d.admin is bool)
         && tasteOk(d);

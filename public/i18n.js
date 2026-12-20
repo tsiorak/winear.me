@@ -12,7 +12,7 @@
   var LANGS = [["en", "English", "EN"], ["el", "Ελληνικά", "EL"], ["de", "Deutsch", "DE"], ["fr", "Français", "FR"], ["it", "Italiano", "IT"],
     ["es", "Español", "ES"], ["pl", "Polski", "PL"], ["ru", "Русский", "RU"], ["ja", "日本語", "JA"], ["zh", "中文", "ZH"]];
   var LOCALE = { en: "en-GB", el: "el-GR", de: "de-DE", fr: "fr-FR", it: "it-IT", es: "es-ES", pl: "pl-PL", ru: "ru-RU", ja: "ja-JP", zh: "zh-CN" };
-  var VER = "20261220b";
+  var VER = "20261220c";
   var codes = LANGS.map(function (l) { return l[0]; });
   function ok(c) { c = String(c || "").toLowerCase().slice(0, 2); return codes.indexOf(c) >= 0 ? c : ""; }
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }

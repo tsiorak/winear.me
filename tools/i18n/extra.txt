@@ -23,6 +23,6 @@ wine area
 {0} · {1} · +{2} more
 wineries have {0}. Here are the top {1}:
 wineries have {0}. Here are the closest {1}:
-🍷 Event in the next 3 days
-🚌 Wine tour in the next 3 days
-🍷 Event and wine tour in the next 3 days
+🍷 Event in the next 7 days
+🚌 Wine tour in the next 7 days
+🍷 Event and wine tour in the next 7 days

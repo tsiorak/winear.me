@@ -46,7 +46,7 @@ button{cursor:pointer}
 .bottle{filter:drop-shadow(0 3px 3px #0005);transition:transform .15s}
 .bottle:hover{transform:translateY(-3px) scale(1.08)}
 .cluster{display:grid;place-items:center;border-radius:50%;background:var(--wine);color:#fff;font-weight:700;font-size:14px;border:3px solid #fff;box-shadow:0 4px 12px #0004}
-/* ---------- wineries with an event or a wine tour in the next 3 days: glow + rising bubbles (Dec 2026) ---------- */
+/* ---------- wineries with an event or a wine tour in the next 7 days: glow + rising bubbles (Dec 2026) ---------- */
 .soonw{position:relative;width:100%;height:100%}
 .soonw>svg,.soonw>.tpinw,.soonw>.gpin{position:relative;z-index:1;animation:soonGlow 1.8s ease-in-out infinite}
 .soonw::before{content:"";position:absolute;left:50%;top:45%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle,#FFF4C8 0%,#F3D98Ae6 22%,#E0BC6299 45%,#E0BC6200 70%);animation:soonHalo 1.8s ease-in-out infinite;pointer-events:none}
@@ -55,6 +55,9 @@ button{cursor:pointer}
 .soonw i.sb:nth-of-type(3){width:12px;height:12px;margin-left:0;animation-delay:1.3s;animation-duration:3s}
 .soonw i.sb:nth-of-type(4){width:5px;height:5px;margin-left:-1px;animation-delay:1.9s;animation-duration:2s}
 .soonw i.sb:nth-of-type(5){width:8px;height:8px;margin-left:-8px;animation-delay:2.3s;animation-duration:2.7s}
+.soonw.st{animation:soonGlow 1.8s ease-in-out infinite}
+.soonw.st::before{top:30%}
+.soonw.st i.sb{bottom:105%;margin-left:-1px}
 @keyframes soonGlow{0%,100%{filter:drop-shadow(0 0 4px #E0BC62) drop-shadow(0 0 2px #fff)}50%{filter:drop-shadow(0 0 12px #F3D98A) drop-shadow(0 0 5px #fff) brightness(1.12)}}
 @keyframes soonHalo{0%,100%{transform:scale(.75);opacity:.55}50%{transform:scale(1.15);opacity:1}}
 @keyframes soonBub{0%{transform:translate(0,0) scale(.4);opacity:0}10%{opacity:1}50%{transform:translate(5px,-28px) scale(1)}85%{opacity:.9}100%{transform:translate(-4px,-58px) scale(1.2);opacity:0}}
@@ -65,7 +68,7 @@ button{cursor:pointer}
 @keyframes soonClu{0%,100%{box-shadow:0 4px 12px #0004,0 0 0 3px #E0BC62,0 0 8px 2px #F3D98A88}50%{box-shadow:0 4px 12px #0004,0 0 0 3px #F3D98A,0 0 18px 6px #F3D98Acc}}
 .legend .lsoon{margin:4px 0 0;display:flex;align-items:center;gap:6px}
 .legend .lsoon i{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#F3D98A 45%,#E0BC62 100%);box-shadow:0 0 6px #E0BC62}
-@media (prefers-reduced-motion:reduce){.soonw>svg,.soonw>.tpinw,.soonw>.gpin,.soonw::before,.cluster.soon{animation:none}.soonw i.sb,.cluster.soon i.sb{display:none}}
+@media (prefers-reduced-motion:reduce){.soonw>svg,.soonw>.tpinw,.soonw>.gpin,.soonw::before,.soonw.st,.cluster.soon{animation:none}.soonw i.sb,.cluster.soon i.sb{display:none}}
 .picking #map{cursor:crosshair}
 
 /* top bar */
@@ -1054,8 +1057,8 @@ function all(){
 }
 /* Draws only what is on screen (plus a margin) and groups nearby wineries on a grid: fast at any number of wineries.
    Before an area's wineries are downloaded, its circle comes from the small summary (count per map square). */
-/* Wineries with an event or a Winear.me wine tour in the next 3 days (or happening now) shine and release bubbles. */
-const SOON_DAYS=3,soonIcons={};let soonC={at:0,n:-1,set:new Set(),why:new Map()};
+/* Wineries with an event or a Winear.me wine tour in the next 7 days (or happening now) shine and release bubbles. */
+const SOON_DAYS=window.SOON_DAYS=7,soonIcons={};let soonC={at:0,n:-1,set:new Set(),why:new Map()};
 function soonSet(){
   const now=Date.now(),lst=all();
   if(now-soonC.at<60e3&&soonC.n===lst.length&&soonC.t===(window.tourSoonStamp||0))return soonC;
@@ -1071,7 +1074,7 @@ function soonIcon(base,key){
   return soonIcons[key]=L.divIcon({className:"",iconSize:o.iconSize,iconAnchor:o.iconAnchor,tooltipAnchor:o.tooltipAnchor,
     html:`<div class="soonw">${o.html}<i class="sb"></i><i class="sb"></i><i class="sb"></i><i class="sb"></i><i class="sb"></i></div>`});
 }
-const SOON_TXT={event:"🍷 Event in the next 3 days",tour:"🚌 Wine tour in the next 3 days",both:"🍷 Event and wine tour in the next 3 days"};
+const SOON_TXT={event:"🍷 Event in the next 7 days",tour:"🚌 Wine tour in the next 7 days",both:"🍷 Event and wine tour in the next 7 days"};
 function drawMarkers(){
   markers.clearLayers();
   const z=map.getZoom(),pb=map.getBounds().pad(.3),T=TILES,pts=[];
@@ -1242,7 +1245,7 @@ Promise.all(["pdo.json?v=20261125a","areas-europe.json?v=20261125a"].map(u=>fetc
 }).catch(()=>{});
 
 /* ---------- legend ---------- */
-$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 3 days</p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
+$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -3569,9 +3572,10 @@ function tourDraw(){
   const st=(t.stops||[]).map((s,i)=>({s,i})).filter(x=>okStop(x.s)),ll=st.map(x=>[x.s.lat,x.s.lng]);
   if(ll.length>1){L.polyline(ll,{pane:"tourPane",color:"#fff",weight:8,opacity:.8,interactive:false}).addTo(tourLayer);
     L.polyline(ll,{pane:"tourPane",color:"#B3141F",weight:4,opacity:.95,dashArray:"10 8",interactive:false}).addTo(tourLayer)}
-  for(const{s,i}of st){const k=TK[s.k]||TK.sight;
+  const soon=t.status!=="cancelled"&&new Date(t.start).getTime()<=Date.now()+(window.SOON_DAYS||7)*864e5&&tourEnd(t).getTime()>=Date.now();
+  for(const{s,i}of st){const k=TK[s.k]||TK.sight,pin=`<div class="tpin ${esc(s.k)}"><b>${i+1}</b><i>${k[2]}</i></div>`;
     const m=L.marker([s.lat,s.lng],{pane:"tourPane",zIndexOffset:1000-i,keyboard:true,title:`${i+1}. ${s.name||k[1]}`,
-      icon:L.divIcon({className:"",html:`<div class="tpin ${esc(s.k)}"><b>${i+1}</b><i>${k[2]}</i></div>`,iconSize:[34,34],iconAnchor:[17,41],tooltipAnchor:[0,-40]})})
+      icon:L.divIcon({className:"",html:soon?`<div class="soonw st">${pin}<i class="sb"></i><i class="sb"></i><i class="sb"></i><i class="sb"></i><i class="sb"></i></div>`:pin,iconSize:[34,34],iconAnchor:[17,41],tooltipAnchor:[0,-40]})})
       .bindTooltip(`<b>${i+1}. ${esc(s.name||k[1])}</b>${s.time?" · "+esc(s.time):""}<br><small>${esc(k[1])}${s.note?" · "+esc(s.note):""}</small>`,{direction:"top"})
       .on("click",()=>{if(s.wid)openWinery(s.wid);else{renderTour(t.id);setTimeout(()=>panel.querySelector(`[data-tstop="${i}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}),300)}})
       .addTo(tourLayer);

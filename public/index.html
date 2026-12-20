@@ -64,6 +64,34 @@ button{cursor:pointer}
 .sp{flex:1}
 .pill{height:46px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:500;box-shadow:0 6px 18px #0002;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .pill:hover{border-color:var(--wine)}
+/* ---------- shine on the logo and the top-bar buttons (Dec 2026) ---------- */
+.brand,.pill{position:relative;overflow:hidden;isolation:isolate}
+.brand{background:linear-gradient(180deg,#D2333E 0%,#B3141F 48%,#9A0F19 100%);box-shadow:0 6px 18px #0003,0 0 14px #E0BC6255,inset 0 1px 0 #fff6,inset 0 -2px 4px #0003}
+.pill{background:linear-gradient(180deg,light-dark(#fff,#2c232c) 0%,var(--card) 55%,light-dark(#f4eef1,#1c161c) 100%);box-shadow:0 6px 18px #0002,inset 0 1px 0 light-dark(#fff,#ffffff26)}
+/* glossy top half */
+.brand::before,.pill::before{content:"";position:absolute;left:6%;right:6%;top:1px;height:48%;border-radius:999px 999px 60% 60%/999px 999px 40% 40%;background:linear-gradient(180deg,#ffffff8c,#ffffff00);pointer-events:none;z-index:-1}
+.pill::before{background:linear-gradient(180deg,light-dark(#ffffffe6,#ffffff22),#ffffff00)}
+/* a light sweeping across */
+.brand::after,.pill::after{content:"";position:absolute;top:-20%;bottom:-20%;width:42%;left:-60%;background:linear-gradient(100deg,#fff0 0%,#fff8 45%,#fffc 50%,#fff8 55%,#fff0 100%);transform:skewX(-20deg);pointer-events:none}
+.brand::after{animation:wShine 5.5s ease-in-out 1.2s infinite}
+.pill::after{z-index:-1;width:55%;background:linear-gradient(100deg,#E0BC6200 0%,#E0BC6240 30%,#F3D98Acc 50%,#E0BC6240 70%,#E0BC6200 100%);opacity:0}
+.pill:hover::after,.pill:focus-visible::after{opacity:1;animation:wShineOnce .8s ease-out}
+.bar .pill:nth-of-type(1)::after{animation:wShineIn 1.1s ease-out 1.6s 1 both}
+.bar .pill:nth-of-type(2)::after{animation:wShineIn 1.1s ease-out 1.75s 1 both}
+.bar .pill:nth-of-type(3)::after{animation:wShineIn 1.1s ease-out 1.9s 1 both}
+.bar .pill:nth-of-type(4)::after{animation:wShineIn 1.1s ease-out 2.05s 1 both}
+.bar .pill:nth-of-type(5)::after{animation:wShineIn 1.1s ease-out 2.2s 1 both}
+.bar .pill:nth-of-type(6)::after{animation:wShineIn 1.1s ease-out 2.35s 1 both}
+.brand svg,.brand b{position:relative;z-index:1;filter:drop-shadow(0 0 3px #E0BC6266)}
+.brand b span{text-shadow:0 0 8px #E0BC6299}
+@keyframes wShine{0%{left:-60%}22%{left:130%}100%{left:130%}}
+@keyframes wShineOnce{from{left:-60%}to{left:130%}}
+@keyframes wShineIn{0%{left:-60%;opacity:1}99%{left:130%;opacity:1}100%{left:130%;opacity:0}}
+/* dropdown menus: soft sheen */
+.menu,.lmenu{background:linear-gradient(180deg,light-dark(#fff,#2c232c),var(--card) 40%);box-shadow:0 12px 34px #0004,inset 0 1px 0 light-dark(#fff,#ffffff26)}
+.menu button,.lmenu button{transition:background .15s,box-shadow .15s}
+.menu button:hover,.lmenu button:hover{background:linear-gradient(180deg,light-dark(#fff,#3a2f39),var(--soft));box-shadow:inset 0 1px 0 light-dark(#fff,#ffffff1a),0 1px 4px #0001}
+@media (prefers-reduced-motion:reduce){.brand::after,.pill::after{animation:none!important;opacity:0}}
 .me{padding:0 6px 0 6px}
 .me img{width:34px;height:34px;border-radius:50%}
 .badge{background:var(--gold);color:#2a1a00;border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px}

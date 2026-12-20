@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/i18n.js?v=20261220a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#B3141F">
 <meta name="description" content="Find wineries, read their stories, browse their wines and never miss a tasting.">
@@ -190,6 +191,13 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer;margin:0;font-we
 
 .adm-done{margin-top:26px}.adm-done summary{cursor:pointer;font-weight:700;font-size:18px;margin-bottom:12px}
 .dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.lpill{padding:0 12px;gap:6px}.lpill .lc{font-weight:600;font-size:13px;letter-spacing:.03em}
+.lmenu{position:fixed;top:66px;right:12px;z-index:1001;background:var(--card);border-radius:14px;box-shadow:0 12px 34px #0004;min-width:200px;padding:6px;display:none;max-height:calc(100vh - 90px);overflow:auto}
+.lmenu.open{display:block}
+.lmenu button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;padding:9px 12px;border-radius:10px;min-height:42px;font-size:15px}
+.lmenu button:hover,.lmenu button:focus-visible{background:var(--soft)}
+.lmenu button[aria-checked=true]{font-weight:600;color:var(--wine)}
+.lmenu small{color:var(--mute);font-size:12px}
 .menu{position:fixed;top:66px;right:12px;z-index:1001;background:var(--card);border-radius:14px;box-shadow:0 12px 34px #0004;min-width:240px;padding:6px;display:none}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;min-height:44px}
 .menu button:hover{background:var(--soft)}
@@ -343,6 +351,7 @@ path.leaflet-interactive:focus{outline:none}
  .fsheet{top:auto;bottom:0;left:0;right:0;width:100%;max-height:82vh;border-radius:20px 20px 0 0}
  .brand b{display:none}.brand{padding:6px 10px}
  .pill .lbl{display:none}.pill{padding:0 13px}
+ .lpill .lc{display:none}
  .panel{top:auto;left:0;right:0;bottom:0;width:100%;height:76vh;border-radius:20px 20px 0 0;transform:translateY(105%)}
  .legend{display:none}
  .search{max-width:none}.sp{display:none}
@@ -833,10 +842,12 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
   <button class="pill" id="evBtn" aria-label="Events calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Events</span></button>
   <button class="pill" id="tourBtn" hidden aria-label="Wine tours"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10"/><path d="M4 12h16M4 17h16"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="19" r="1.6"/></svg><span class="lbl">Tours</span><span id="tourBadge" class="badge" hidden></span></button>
   <button class="pill" id="newsBtn" hidden aria-label="Winery news"><span aria-hidden="true" style="font-size:17px">📣</span><span class="lbl">News</span><span id="newsBadge" class="badge" hidden></span></button>
+  <button class="pill lpill" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Language"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span class="lc" translate="no" id="langCode">EN</span></button>
   <button class="pill gpill" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="lbl">Sign in</span></button>
   <button class="pill me" id="meBtn" hidden aria-label="Account menu" aria-haspopup="true"><img id="meImg" alt=""><span id="adminBadge" class="badge" hidden></span></button>
 </header>
 <div class="menu" id="menu" role="menu"></div>
+<div class="lmenu" id="langMenu" role="menu" aria-label="Language" translate="no"></div>
 <section class="adm" id="adminPage" hidden aria-labelledby="admTitle">
   <div class="adm-bar"><h1 id="admTitle">Administrator</h1><button type="button" id="admClose">← Back to the map</button></div>
   <div class="adm-body"></div>
@@ -1227,7 +1238,7 @@ function contactBlock(w){
   const dir=`https://www.google.com/maps/dir/?api=1&destination=${+w.lat},${+w.lng}`;
   return `<div class="contact">${w.managed&&w.bookable!==false&&showT(w,"silver")?`<button class="btn pri" data-book="${esc(w.id)}">📅 Book a visit</button>`:""}<a class="btn" href="${esc(dir)}" target="_blank" rel="noopener" data-track="directions">🧭 Directions</a>${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener" data-track="website">Website ↗</a>`:""}${tel?`<a class="btn" href="tel:${esc(tel)}" data-track="calls">📞 Call</a>`:""}${mail?`<a class="btn" href="mailto:${esc(mail)}">✉ Email</a>`:""}${socLinks(w)}</div>${w.address?`<p class="note" style="margin-top:-4px">📍 ${esc(w.address)}</p>`:""}`;
 }
-S.lang=/^el\b/i.test(navigator.language||"")?"el":"en";
+S.lang=/^el\b/i.test((window.WL&&WL.lang!=="en"?WL.lang:navigator.language)||"")?"el":"en";
 function renderWinery(){
   const w=find(S.open);if(!w)return closePanel();
   const st=STYLES[w.style]||STYLES.red;
@@ -1644,7 +1655,7 @@ const rich=t=>t.split(/\n{2,}|\n(?=[-•] )/).map(par=>`<p>${esc(par.trim()).rep
 async function askAI(){
   const wait=say(`<p class="note">Dionysus is thinking…</p>`,"bot",false);
   try{
-    const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chat.hist})});
+    const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chat.hist,lang:(window.WL&&WL.lang)||"en"})});
     const d=await r.json().catch(()=>({}));wait.remove();
     if(!r.ok||!d.reply){say(`<p>${esc(d.error||"Dionysus is resting.")} Meanwhile I can still search the map for you:</p>${chips(SUGG.slice(0,3))}`,"bot",false);return}
     const ws=(d.ids||[]).map(id=>all().find(w=>w.id===id)).filter(Boolean);
@@ -4504,6 +4515,22 @@ const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label=
   // Dionysus welcomes only on the first visit on this browser (or with ?taste / ?welcome); afterwards the map zooms straight to the visitor
   if(seen&&!/[?&](taste|welcome)\b/.test(location.search)){setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},600);return}
   window.dzWelcome({quiz:ask});
+})();
+
+/* ---------- language picker (Dec 2026; translations: i18n.js and /i18n/*.json) ---------- */
+(function(){
+  const W=window.WL;if(!W)return;
+  const btn=document.getElementById("langBtn"),menu=document.getElementById("langMenu"),code=document.getElementById("langCode");
+  code.textContent=(W.langs.find(l=>l[0]===W.lang)||["","","EN"])[2];
+  btn.title=W.name(W.lang);
+  menu.innerHTML=W.langs.map(([c,n])=>`<button type="button" role="menuitemradio" aria-checked="${c===W.lang}" data-setlang="${c}" lang="${c}">${n}<small>${c.toUpperCase()}</small></button>`).join("");
+  const close=()=>{menu.classList.remove("open");btn.setAttribute("aria-expanded","false")};
+  btn.addEventListener("click",e=>{e.stopPropagation();const o=!menu.classList.contains("open");
+    if(o){const r=btn.getBoundingClientRect();menu.style.top=(r.bottom+8)+"px";menu.style.right=Math.max(8,innerWidth-r.right)+"px"}
+    menu.classList.toggle("open",o);btn.setAttribute("aria-expanded",String(o));if(o)menu.querySelector("[aria-checked=true]")?.focus()});
+  menu.addEventListener("click",e=>{const b=e.target.closest("[data-setlang]");if(!b)return;close();if(b.dataset.setlang!==W.lang)W.set(b.dataset.setlang)});
+  document.addEventListener("click",e=>{if(!menu.contains(e.target))close()});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open")){close();btn.focus()}});
 })();
 </script>
 </body>

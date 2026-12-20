@@ -1,0 +1,25 @@
+# Texts the extractor can't find in index.html (built from several pieces, or written by Leaflet). One per line; {0},{1}… for changing parts.
+Zoom in
+Zoom out
+Close popup
+Here you are!
+Here you are, {0}!
+At your service!
+At your service, {0}!
+Plans & prices
+· {0} vintage
+wineries within {0} km. Shall I recommend some for you?
+winery within {0} km. Shall I recommend some for you?
+wineries within {0} km. Shall I pick some with {1} wine for you?
+winery within {0} km. Shall I pick some with {1} wine for you?
+wineries . Shall I recommend some for you?
+wineries . Shall I pick some with {0} wine for you?
+colour
+price
+grape
+country
+wine area
++{0} more
+{0} · {1} · +{2} more
+wineries have {0}. Here are the top {1}:
+wineries have {0}. Here are the closest {1}:

@@ -37,5 +37,17 @@ Setup (test mode first):
 6. Publish the latest `firestore.rules`.
 To go live: repeat 1–5 with live-mode keys.
 
+## Languages (Dec 2026)
+The site is written in English in `public/index.html` and shown in 10 languages: English, Greek, German, French, Italian, Spanish, Polish, Russian, Japanese and Chinese (simplified).
+- **Visitors** pick a language with the 🌐 button in the top bar (the page reloads). Otherwise the browser language is used, else English. Links can force one: `winear.me/?lang=de`. The choice is kept on the browser (`localStorage winear.lang`).
+- **How it works**: `public/i18n.js` (loaded first in `<head>`) translates every text, placeholder, aria-label and title on the page as it appears, plus alert/confirm/prompt messages and dates, using `public/i18n/<lang>.json`. Nothing in index.html had to change. Elements with `translate="no"` and the Administrator page stay in English. Dionysus's AI answers in the chosen language (`lang` is sent to `/api/chat`).
+- **Not translated**: what wineries write (stories, wine notes, event titles), wine-area descriptions, emails and push messages sent by the server, the Administrator page, `privacy.html`.
+- **After changing texts in index.html** (`tools/i18n/`):
+  1. `npm i` (once), then `node extract.js ../../public/index.html catalog.json && node catalog.js` → `en.tsv` lists every English text; new ones get new numbers at the end.
+  2. Add translations for the new numbers in a file in `chunks/` (one line per text: number, then el, de, fr, it, es, pl, ru, ja, zh, separated by tabs). `{0}`, `{1}`… stand for the parts that change and must stay in the translation.
+  3. `node merge.js && node build.js` → writes `public/i18n/*.json` and reports missing texts and placeholder mistakes.
+  4. Bump `VER` in `public/i18n.js` so browsers drop their saved copy.
+- Texts the extractor can't see (built from several pieces, or written by the map library) go in `extra.txt`; code-like strings to ignore go in `skip.txt`.
+
 ## Not yet included
 Sign-in, saved plans, winery requests and admin approvals need a backend (planned: Firebase with Google sign-in) and Google Maps.

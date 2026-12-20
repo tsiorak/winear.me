@@ -1,0 +1,2 @@
+{ "name": "winear-i18n-tools", "private": true, "description": "Run: npm i && node extract.js ../../public/index.html catalog.json && node catalog.js && node build.js",
+  "dependencies": { "acorn": "^8.14.0", "htmlparser2": "^10.0.0" } }

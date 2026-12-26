@@ -16,7 +16,7 @@
 //                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
 //   TEAM_API_KEY, TEAM_MODEL, TEAM_DAILY_CALLS: the AI team on the Administrator page, see team.js.
-//   RESEND_API_KEY, EMAIL_FROM and more: e-mails to wineries and tour guests, see tourflow.js.
+//   BREVO_API_KEY, EMAIL_FROM and more: e-mails to wineries and tour guests, see tourflow.js.
 //   TRIPADVISOR_KEY    Tripadvisor Terra API key (tripadvisor.com/developers): restaurant cards then show live Tripadvisor ratings
 //                      (/api/ta). Without it the cards show only the awards and a "Find on Tripadvisor" link.
 //   TRIPADVISOR_REFERER  sent as Referer to Tripadvisor (default https://winear.me): set the key's

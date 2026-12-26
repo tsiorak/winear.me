@@ -133,7 +133,7 @@ window.teamAdmin = (function () {
       var got = await Promise.all([call("state"), on === false ? null : call("chat?role=" + mine)]), st = got[0], ch = got[1];
       if (!st.on) { on = false; box.querySelector("#tmOff").innerHTML = '<p>The team is built but switched off. Add <b>' + (st.missing || []).map(esc).join("</b> and <b>") + "</b> in the GoDaddy app settings, then restart the app.</p>"; return; }
       on = true; box.querySelector("#tmOn").hidden = false; roles = st.roles; approvals = st.approvals; err = "";
-      box.querySelector("#tmOff").innerHTML = st.mail ? "" : '<p class="note">Email is not set up yet, so wineries and tour guests get no messages. Add <b>RESEND_API_KEY</b> in the GoDaddy app settings.</p>';
+      box.querySelector("#tmOff").innerHTML = st.mail ? "" : '<p class="note">Email is not set up yet, so wineries and tour guests get no messages. Add <b>BREVO_API_KEY</b> in the GoDaddy app settings.</p>';
       if (mine === role && ch && ch.msgs) {
         var was = busy; msgs = ch.msgs; busy = ch.busy;
         var last = msgs[msgs.length - 1];

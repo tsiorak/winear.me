@@ -6,18 +6,18 @@
 //   3. Wineries on a confirmed tour hear the arrival time from the administrator's programme (stops[].time).
 // Tours without minPct (made before Dec 2026) are left alone until an administrator saves them again.
 //
-// Environment settings: RESEND_API_KEY (resend.com) and EMAIL_FROM (default "Winear.me <tours@winear.me>"; the domain must
-// be verified at Resend). Optional EMAIL_REPLY_TO (default: the main administrator), TEAM_NOTIFY_EMAIL.
+// Environment settings: BREVO_API_KEY (brevo.com) and EMAIL_FROM (default "Winear.me <tours@winear.me>"; the domain must
+// be authenticated in Brevo). Optional EMAIL_REPLY_TO (default: the main administrator), TEAM_NOTIFY_EMAIL.
 //
 // Private Firestore collections (server only): teamInvites/{token}, teamContacts/{wineryId} { email, no },
 // teamMail/{key} one per e-mail sent, so nobody gets the same message twice.
 module.exports = function tourflow(ctx) {
   const { crypto, limited, clean, readBody, DB, ON, db, admins, allWineries, notify, fsDel, createOnce, liveChanged } = ctx;
   const { fsDoc, fsData, fsWhere, fsCommit, fsPatch, patchW, retrying } = db;
-  const KEY = String(process.env.RESEND_API_KEY || "").trim(), MAIL = !!(KEY && DB);
+  const KEY = String(process.env.BREVO_API_KEY || "").trim(), MAIL = !!(KEY && DB);
   const FROM = process.env.EMAIL_FROM || "Winear.me <tours@winear.me>", REPLY = process.env.EMAIL_REPLY_TO || admins[0];
   const SITE = String(process.env.SITE_URL || "https://winear.me").replace(/\/+$/, "");
-  const API = process.env.RESEND_API_BASE || "https://api.resend.com";
+  const API = process.env.BREVO_API_BASE || "https://api.brevo.com";
   const okMail = s => typeof s === "string" && s.length <= 120 && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(s);
   const okId = s => typeof s === "string" && /^[\w-]{1,120}$/.test(s);
   const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -27,18 +27,21 @@ module.exports = function tourflow(ctx) {
   const over = t => { const e = Date.parse(t.start); return !e || e < Date.now(); };
   const need = t => Math.max(1, Math.ceil((+t.seats || 0) * Math.min(100, Math.max(1, +t.minPct || 50)) / 100));
 
-  async function send(to, subject, text, more) {
+  const fromM = /^\s*(.*?)\s*<([^<>]+)>\s*$/.exec(FROM), SENDER = fromM ? { name: fromM[1] || "Winear.me", email: fromM[2] } : { name: "Winear.me", email: FROM.trim() };
+  // Brevo wants an HTML body: plain messages become simple paragraphs with working links
+  const plainHtml = s => `<div style="font:16px/1.55 Arial,sans-serif;color:#22171d;max-width:600px">${h(s).split(/\n\s*\n/).map(x => `<p style="margin:0 0 16px">${x.replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" style="color:#6d1a36">${u}</a>`).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
+  async function send(to, subject, text, html) {
     if (!MAIL) throw new Error("e-mail is not set up");
     if (!okMail(to)) throw new Error("bad address");
-    const r = await fetch(API + "/emails", { method: "POST", headers: { Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY, subject: clean(subject, 200).replace(/[\r\n]+/g, " "), text, ...(more || {}) }), signal: AbortSignal.timeout(20000) });
+    const r = await fetch(API + "/v3/smtp/email", { method: "POST", headers: { "api-key": KEY, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ sender: SENDER, to: [{ email: to }], replyTo: { email: REPLY }, subject: clean(subject, 200).replace(/[\r\n]+/g, " "), htmlContent: html || plainHtml(text), textContent: text }), signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error("e-mail " + r.status + " " + (await r.text()).slice(0, 200));
   }
   // send once per key, also with two copies of the server running
-  async function sendOnce(key, to, subject, text, more) {
+  async function sendOnce(key, to, subject, text, html) {
     const id = crypto.createHash("sha256").update(key).digest("hex").slice(0, 40);
     if (!(await createOnce("teamMail", id, { at: Date.now(), about: key.slice(0, 200) }))) return false;
-    try { await send(to, subject, text, more); return true; }
+    try { await send(to, subject, text, html); return true; }
     catch (e) { await fsDel("teamMail", id).catch(() => {}); throw e; } // tried again on the next round
   }
   const tellAdmin = async (role, text) => {
@@ -82,7 +85,7 @@ Asked wineries: ${inv.map(({ data: i }) => `${i.name}: ${i.status === "yes" ? `y
   }
   // -> the approval card for a round of availability e-mails, or a string saying what is wrong
   async function prepareInvites(i) {
-    if (!MAIL) return "E-mail is not set up on the server (RESEND_API_KEY). Tell the founder; the text can be sent by hand for now.";
+    if (!MAIL) return "E-mail is not set up on the server (BREVO_API_KEY). Tell the founder; the text can be sent by hand for now.";
     const tid = String(i.tour_id || ""), people = Math.round(+i.people), message = clean(i.message, 2500);
     const t = okId(tid) ? await fsData("tours", tid) : null;
     if (!t) return "Unknown tour_id. Use tour_overview to see the tours.";

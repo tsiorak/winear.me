@@ -3,7 +3,7 @@
 //     and for the monthly newsletter.
 //   - Monthly newsletter: after an administrator approves it, the server sends it to signed-in people who told Dionysus
 //     "keep me informed" and to winery owners who did not say no, each with the tours and events near them.
-//     Every e-mail has an unsubscribe link (/newsletter-off). Needs RESEND_API_KEY (see tourflow.js).
+//     Every e-mail has an unsubscribe link (/newsletter-off). Needs BREVO_API_KEY (see tourflow.js).
 //   - results(): reads the results file (CSV) of the mailing service: who opened the e-mail and who did not.
 module.exports = function newsletter(ctx) {
   const { crypto, clean, readBody, fsWhere, fsData, fsPatch, allWineries, liveTours, flow, secret } = ctx;
@@ -54,14 +54,14 @@ ${n.off ? `<tr><td style="padding:22px 32px;font:13px/1.5 Arial,sans-serif;color
     return m;
   }
   async function monthlyRun(n) {
-    if (!flow.MAIL) return "The newsletter was not sent: e-mail is not set up on the server (RESEND_API_KEY).";
+    if (!flow.MAIL) return "The newsletter was not sent: e-mail is not set up on the server (BREVO_API_KEY).";
     const all = coming(), people = await audience(); let sent = 0, off = 0, bad = 0;
     for (const [uid, u] of people) {
       if (await fsData("mailOff", uid)) { off++; continue; }
       const c = n.single ? { near: false, items: [] } : pick(all, u.loc, n.lang), link = offLink(uid);
       try {
         const text = `${n.heading}\n\n${n.body}\n\n${c.items.map(x => `${x.title}\n${x.when}${x.where ? ", " + x.where : ""}\n${x.url}`).join("\n\n")}\n\n${n.lang === "el" ? "Διακοπή newsletter" : "Unsubscribe"}: ${link}`;
-        if (await flow.sendOnce(`monthly|${n.id}|${uid}`, u.email, n.subject, text, { html: html({ ...n, items: c.items.length ? c.items : null, near: c.near, off: link }), headers: { "List-Unsubscribe": `<${link}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } })) sent++;
+        if (await flow.sendOnce(`monthly|${n.id}|${uid}`, u.email, n.subject, text, html({ ...n, items: c.items.length ? c.items : null, near: c.near, off: link }))) sent++;
       } catch (e) { bad++; console.error("newsletter", e.message); if (/ 429 /.test(e.message)) await new Promise(r => setTimeout(r, 5000)); }
       await new Promise(r => setTimeout(r, 600)); // the mail service takes about two a second
     }

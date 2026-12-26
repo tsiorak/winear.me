@@ -5,7 +5,7 @@
 //   ANTHROPIC_API_KEY or TEAM_API_KEY  needed. TEAM_API_KEY turns on only the team; ANTHROPIC_API_KEY also
 //                                      turns on the public Dionysus chat.
 //   FIREBASE_SERVICE_ACCOUNT           needed: chats and approvals are kept in Firestore.
-//   TEAM_MODEL                         Claude model (default claude-sonnet-5-6).
+//   TEAM_MODEL_CEO, TEAM_MODEL_FINANCE, ... Claude model of one role (see MODELS); TEAM_MODEL sets it for all roles.
 //   TEAM_DAILY_CALLS                   most AI calls per day, to cap the cost (default 200).
 //
 // Private Firestore collections (server only, closed to browsers by firestore.rules):
@@ -40,7 +40,7 @@ const ROLES = {
 - Success stories, testimonials and comments must be real: use only what the founder or the person gave you, word for word, with permission to publish it. Never write one yourself; ask the founder for material, and suggest a short question to send to guests after a tour or event.
 - Once a month you prepare the newsletter for registered people and winery owners with prepare_monthly_newsletter, about something that happened or will happen on Winear.me.
 - When the results of a campaign arrive in this chat, write the founder a short report: how many opened, which wineries did not, and how to reach each of them. A phone call to the winery's published number is usually best. "Not opened" is only an estimate, because some e-mail programs hide it.
-- The founder sends the invitation through a mailing service such as VerticalResponse, to wineries that agreed to hear from us or where the country's rules allow it. You do not collect addresses in bulk. In Greece and much of the EU unsolicited marketing e-mail generally needs consent first: say so when it matters, and suggest ways to get sign-ups (phone calls, visits, fairs, a sign-up form).
+- The founder sends the invitation through a mailing service such as Brevo, to wineries that agreed to hear from us or where the country's rules allow it. You do not collect addresses in bulk. In Greece and much of the EU unsolicited marketing e-mail generally needs consent first: say so when it matters, and suggest ways to get sign-ups (phone calls, visits, fairs, a sign-up form).
 - Newsletters go only to people who asked for them. Check alcohol advertising rules for the country. Address adults of legal drinking age, make no health claims and do not encourage heavy drinking.` },
   sales: { name: "Sales director", job: `You own the winery pipeline: lead, contacted, in conversation, claimed, active, paying, closed.
 - First messages are under 110 words, for one winery, with one true detail and one clear ask. One follow-up after about a week, then stop. Honour every "no".
@@ -58,13 +58,15 @@ const ROLES = {
 - Always a driver who does not drink. Selling tours can need a licence and insurance: the founder confirms this locally before seats go on sale.
 - Never name a winery as taking part until it has confirmed.` }
 };
+// a stronger model where judgement matters, a cheap one for look-ups and checklists
+const MODELS = { ceo: "claude-opus-5-6", coo: "claude-haiku-5-5", finance: "claude-haiku-5-5", marketing: "claude-sonnet-5-6", sales: "claude-sonnet-5-6", events: "claude-sonnet-5-6", tours: "claude-sonnet-5-6" };
 const DIRECTORS = Object.keys(ROLES).filter(r => r !== "ceo");
 const KEEP = 80, HISTORY = 24, MAX_ROUNDS = 5, REPORT_HOUR = 8, TZ = "Europe/Athens";
 
 module.exports = function team(ctx) {
   const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news } = ctx;
   const KEY = String(process.env.TEAM_API_KEY || process.env.ANTHROPIC_API_KEY || "").trim();
-  const MODEL = process.env.TEAM_MODEL || "claude-sonnet-5-6";
+  const modelOf = role => String(process.env["TEAM_MODEL_" + role.toUpperCase()] || process.env.TEAM_MODEL || MODELS[role]).trim();
   const API = process.env.ANTHROPIC_API_BASE || "https://api.anthropic.com";
   const DAILY = Math.max(1, Number(process.env.TEAM_DAILY_CALLS) || 200);
   const ON = !!(KEY && DB);
@@ -88,12 +90,12 @@ module.exports = function team(ctx) {
 
   /* ---------- Claude ---------- */
   let day = "", calls = 0;
-  async function claude(system, messages, tools) {
+  async function claude(role, system, messages, tools) {
     const d = new Date().toISOString().slice(0, 10); if (d !== day) { day = d; calls = 0; }
     if (++calls > DAILY) throw Object.assign(new Error("daily limit"), { say: "The team has reached today's limit of AI calls. It works again tomorrow (setting TEAM_DAILY_CALLS)." });
     const r = await fetch(API + "/v1/messages", {
       method: "POST", headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 4000, system, messages, ...(tools && tools.length ? { tools } : {}) }),
+      body: JSON.stringify({ model: modelOf(role), max_tokens: 8000, system, messages, ...(tools && tools.length ? { tools } : {}) }),
       signal: AbortSignal.timeout(120000)
     });
     if (!r.ok) {
@@ -258,7 +260,7 @@ ${f}`;
         const canAsk = role === "ceo" && !opt.noAsk, tools = [T_APPROVAL, ...(canAsk ? [T_ASK] : []), ...(ROLE_TOOLS[role] || [])];
         const system = await systemFor(role); let said = [];
         for (let round = 0; ; round++) {
-          const last = round >= MAX_ROUNDS, d = await claude(system + (last ? "\n\nAnswer now, without using tools." : ""), messages, tools);
+          const last = round >= MAX_ROUNDS, d = await claude(role, system + (last ? "\n\nAnswer now, without using tools." : ""), messages, tools);
           const content = d.content || [];
           said = said.concat(content.filter(b => b.type === "text").map(b => b.text.trim()).filter(Boolean));
           const uses = content.filter(b => b.type === "tool_use");
@@ -331,7 +333,7 @@ ${f}`;
     catch (e) { console.error("team monthly", e.message); }
   }
   const tick = () => { weekly(); newsletter(); monthly(); };
-  if (ON) { setInterval(tick, 10 * 60e3).unref(); setTimeout(tick, 60e3).unref(); console.log(`AI team on (${MODEL})`); }
+  if (ON) { setInterval(tick, 10 * 60e3).unref(); setTimeout(tick, 60e3).unref(); console.log("AI team on: " + Object.keys(ROLES).map(r => r + " " + modelOf(r)).join(", ")); }
 
   /* ---------- API: /api/team/... (administrators only) ---------- */
   // An e-mail that arrived at events@winear.me, passed on by a mail service with the key EVENTS_MAIL_KEY.

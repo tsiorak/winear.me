@@ -2014,7 +2014,7 @@ function openAdmin(){
   $("#adminPage").hidden=false;$("#admClose").focus();renderAdminPage();
   if(location.hash!=="#admin")history.replaceState(null,"","#admin");
   // AI team (CEO and directors): its script is loaded only here
-  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261226d";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
+  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261226e";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
 }
 function closeAdmin(){$("#adminPage").hidden=true;if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}
 $("#admClose").onclick=closeAdmin;

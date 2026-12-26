@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/i18n.js?v=20261220a"></script>
+<script src="/i18n.js?v=20261226a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#B3141F">
 <meta name="description" content="Find wineries, read their stories, browse their wines and never miss a tasting.">
@@ -145,6 +145,36 @@ button{cursor:pointer}
 .adm-bar button{min-height:44px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;padding:0 16px;font-weight:500}
 .adm-bar button:hover{background:#ffffff33}
 .adm-body{padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1000px;width:100%;margin:0 auto}
+.adm-team{padding:clamp(24px,4vw,48px) max(5vw,16px) 0;max-width:1000px;width:100%;margin:0 auto;flex:none}
+.adm-team .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.adm-team .acts{display:flex;flex-wrap:wrap;gap:8px}
+.tm{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:18px 0 10px;background:var(--card)}
+.tm-roles{display:flex;flex-direction:column;border-right:1px solid var(--line);padding:8px;gap:2px}
+.tm-roles button{min-height:44px;border:0;border-radius:10px;background:none;text-align:left;padding:6px 10px;font-weight:500;font-size:15px}
+.tm-roles button:hover,.tm-roles button[aria-pressed=true]{background:var(--soft)}
+.tm-roles button[aria-pressed=true]{font-weight:700}
+.tm-roles small{color:var(--mute);font-weight:400}
+.tm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.tm-log{height:min(52vh,460px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.tm-m{max-width:min(88%,62ch);overflow-wrap:anywhere}.tm-m p{margin:4px 0}
+.tm-m small{color:var(--mute);font-size:12px}
+.tm-m.me{align-self:flex-end;background:var(--soft);border-radius:14px;padding:8px 12px}
+.tm-m.ev{font-size:14px;color:var(--mute)}
+.tm-m.ev:has(.tm-ch){width:100%;max-width:62ch}
+.tm-ch{margin:4px 0;color:var(--ink)}.tm-ch figcaption{font-weight:700;font-size:15px;margin-bottom:6px}
+.tm-ch ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:fit-content(42%) 1fr auto;gap:5px 10px;align-items:center;font-size:13px}
+.tm-ch li{display:contents}.tm-ch i{height:12px;display:block}.tm-ch i b{display:block;height:100%;background:var(--wine);border-radius:0 4px 4px 0}
+.tm-ch em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.tm-form{border-top:1px solid var(--line);padding:10px 14px}
+.tm-form textarea,.tm-note{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;font-size:16px}
+.tm-form textarea{resize:vertical;display:block}
+.tm-note{margin:10px 0;min-height:42px}
+.tm-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tm-acts .pri{margin-left:auto}
+.tm-acts select{width:auto;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px}
+.tm-h{font-size:21px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.tm-mail{width:100%;height:560px;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff}
+.tm-det{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}.adm-team summary{cursor:pointer;padding:6px 0}
+@media(max-width:700px){.tm{grid-template-columns:1fr}.tm-roles{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.tm-roles button{flex:none;white-space:nowrap}}
 .adm-empty{border:2px dashed var(--line);border-radius:20px;padding:48px 24px;text-align:center;color:var(--mute)}
 .adm-empty h2{font-size:28px;color:var(--ink);margin-bottom:8px}
 .dlg{position:fixed;inset:0;z-index:1600;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--wine-d) 50%,transparent)}
@@ -919,6 +949,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
 <div class="lmenu" id="langMenu" role="menu" aria-label="Language" translate="no"></div>
 <section class="adm" id="adminPage" hidden aria-labelledby="admTitle">
   <div class="adm-bar"><h1 id="admTitle">Administrator</h1><button type="button" id="admClose">← Back to the map</button></div>
+  <div class="adm-team" id="teamBox" translate="no"></div>
   <div class="adm-body"></div>
 </section>
 <div class="dlg" id="acctDlg" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
@@ -958,7 +989,9 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
       <label><input type="radio" name="wdKind" value="new"> It is a new winery</label>
     </div>
     <div id="wdExisting"><label for="wdPick">Your winery</label><input type="text" id="wdPick" list="wdList" maxlength="200" placeholder="Start typing the winery name" autocomplete="off"><datalist id="wdList"></datalist></div>
-    <div id="wdNew" hidden><label for="wdName">Winery name</label><input type="text" id="wdName" maxlength="200"><label for="wdPlace">Town, region and country</label><input type="text" id="wdPlace" maxlength="200" placeholder="e.g. Nemea, Peloponnese, Greece"></div>
+    <div id="wdNew" hidden><label for="wdName">Winery name</label><input type="text" id="wdName" maxlength="200"><label for="wdPlace">Town, region and country</label><input type="text" id="wdPlace" maxlength="200" placeholder="e.g. Nemea, Peloponnese, Greece">
+      <div id="wdPlanBox" hidden><label for="wdPlan">How do you want to start?</label><select id="wdPlan"><option value="">Free: the administrator approves it first</option></select>
+      <p class="note">With a paid plan your page opens as soon as the payment arrives. Prices don't include VAT. Plans renew until you cancel.</p></div></div>
     <label for="wdMsg">Message to the administrator</label>
     <textarea id="wdMsg" maxlength="1000" placeholder="e.g. I am the owner of this winery. You can reach me at …"></textarea>
     <div class="cnt"><span id="wdCnt">0</span>/1000</div>
@@ -1980,6 +2013,8 @@ function openAdmin(){
   if(!isAdminUser(S.fbUser))return toast("Administrators only.");
   $("#adminPage").hidden=false;$("#admClose").focus();renderAdminPage();
   if(location.hash!=="#admin")history.replaceState(null,"","#admin");
+  // AI team (CEO and directors): its script is loaded only here
+  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261226d";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
 }
 function closeAdmin(){$("#adminPage").hidden=true;if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}
 $("#admClose").onclick=closeAdmin;
@@ -2132,7 +2167,11 @@ $("#acctForm").onsubmit=async e=>{
 /* ---------- "I'm a winery" request ---------- */
 const wd=$("#wineryDlg");
 const wdKind=()=>wd.querySelector("input[name=wdKind]:checked").value;
-function wdSync(){const ex=wdKind()==="existing";$("#wdExisting").hidden=!ex;$("#wdNew").hidden=ex}
+function wdPlans(){
+  $("#wdPlanBox").hidden=!S.pay;const s=$("#wdPlan");if(!S.pay||s.options.length>1)return;
+  for(const p of PLANS.filter(p=>p.m))for(const[k,v]of[["month",p.m],["year",p.y]]){const o=document.createElement("option");o.value=p.k+"|"+k;o.textContent=k==="year"?`${p.n}: €${v} a year, opens at once`:`${p.n}: €${v} a month, opens at once`;s.appendChild(o)}
+}
+function wdSync(){wdPlans();const ex=wdKind()==="existing";$("#wdExisting").hidden=!ex;$("#wdNew").hidden=ex}
 wd.querySelectorAll("input[name=wdKind]").forEach(r=>r.onchange=()=>{wdSync();(wdKind()==="existing"?$("#wdPick"):$("#wdName")).focus()});
 function openWineryDlg(){
   if(!S.allLoaded)return ensureAll().then(openWineryDlg,()=>{});
@@ -2169,7 +2208,10 @@ $("#wdForm").onsubmit=async e=>{
   try{
     const req={uid:u.uid,email:u.email||"",name:(S.profile&&S.profile.name)||u.displayName||"",kind,wineryId,wineryName,wineryPlace,message:msg,status:"new",createdAt:FV().serverTimestamp()};
     await S.fs.collection("wineryRequests").doc(u.uid).set(req);
-    S.fbReq=req;renderWinerySection();closeWd();toast("Sent! The administrator will link your account to your winery.");
+    S.fbReq=req;renderWinerySection();
+    const plan=kind==="new"&&S.pay?$("#wdPlan").value:"";
+    if(plan){const[tier,period]=plan.split("|");let j;try{j=await payApi("checkout",{kind:"join",tier,period})}catch(x){closeWd();return payNote(payMsg(x))}finally{btn.disabled=false}location.href=j.url;return}
+    closeWd();toast("Sent! The administrator will link your account to your winery.");
   }catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: please try signing in again.":"Couldn't send right now. Please try again later.")}
   finally{btn.disabled=false}
 };
@@ -3433,6 +3475,8 @@ const tourPast=t=>tourEnd(t)<new Date();
 const seatsLeft=t=>Math.max(0,(+t.seats||0)-(+t.booked||0));
 const myTour=id=>S.myTours.find(b=>b.tourId===id&&b.status==="booked");
 const tourPaid=t=>!!(t&&t.payOnline&&+t.price>0); // seats paid by card online (Stripe)
+// minimum seats for the tour to go ahead (minPct, set by the administrator; the server sets "confirmed")
+const tourSure=t=>!t.minPct?"":t.confirmed?`<p class="note"><b>Confirmed ✓</b> This tour goes ahead.</p>`:`<p class="note"><b>Waiting for confirmation.</b> The tour goes ahead when at least ${Math.max(1,Math.ceil((+t.seats||0)*t.minPct/100))} seats are booked.</p>`;
 const tWhen=t=>{try{return when({start:t.start,end:t.end||t.start})}catch{return String(t.start||"")}};
 const okStop=s=>s&&typeof s.lat==="number"&&typeof s.lng==="number"&&isFinite(s.lat)&&isFinite(s.lng);
 const tPrice=t=>t.price===""||t.price==null?"":money(t.price,t.cur||"EUR");
@@ -3521,7 +3565,7 @@ function renderTour(id,keep){
   else if(mine)box=`<div class="tbox"><b>✓ You're booked: ${mine.seats} seat${mine.seats>1?"s":""}</b>${past?"Thank you for joining us!":`Booked for ${esc(mine.name)}. Details go to ${esc(mine.email)}.`}${mine.paid?` <b>Paid ${esc(eur(mine.paid,mine.cur))}</b>`:""}${past?"":mine.paid?`<div class="acts" style="margin-top:8px">${seatsLeft(t)>0&&mine.seats<TOUR_MAX_SEATS&&t.status==="open"?`<button type="button" class="btn" data-tbook="${esc(id)}">Add seats</button>`:""}<button type="button" class="btn" data-tcancel="${esc(id)}">Cancel and refund</button></div>`:`<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-tbook="${esc(id)}">Change seats</button><button type="button" class="btn" data-tcancel="${esc(id)}">Cancel my seats</button></div>`}</div>`;
   else if(past)box=`<div class="tbox"><b>This tour has taken place.</b>Look in the Tours list for the next ones.</div>`;
   else if(!left)box=`<div class="tbox"><b>Fully booked</b>Seats may free up: check again later.</div>`;
-  else box=`<div class="acts" style="margin-bottom:14px"><button type="button" class="btn pri" data-tbook="${esc(id)}" style="min-height:46px;font-size:16px;padding:0 22px">Book a seat${tPrice(t)?" · "+esc(tPrice(t)):""}</button><span class="note" style="align-self:center">${left} of ${+t.seats||0} seats left</span></div>`;
+  else box=`<div class="acts" style="margin-bottom:14px"><button type="button" class="btn pri" data-tbook="${esc(id)}" style="min-height:46px;font-size:16px;padding:0 22px">Book a seat${tPrice(t)?" · "+esc(tPrice(t)):""}</button><span class="note" style="align-self:center">${left} of ${+t.seats||0} seats left</span></div>${tourSure(t)}`;
   const stops=(t.stops||[]).map((s,i)=>{const k=TK[s.k]||TK.sight;return`<li><span class="n ${esc(s.k)}" aria-hidden="true">${i+1}</span><div><button type="button" class="go" data-tstop="${i}" aria-label="Show stop ${i+1} on the map: ${esc(s.name)}">${s.time?`<span class="tm">${esc(s.time)}</span>`:""}<b>${k[2]} ${esc(s.name||k[1])}</b><small>${esc(k[1])}${s.note?" · "+esc(s.note):""}</small></button>${s.wid?`<button type="button" class="wl" data-twin="${esc(s.wid)}">Open the winery's page →</button>`:""}</div></li>`}).join("");
   const sc=panel.querySelector(".pb")?.scrollTop||0,same=keep&&S.view==="tour"&&S.tourView===id;
   show(head(esc(t.title),esc(tWhen(t)))+`<div class="pb">${tourChips(t)}${box}
@@ -3766,7 +3810,7 @@ async function tourPax(tid){
 /* tour editor (admin) */
 const ted=document.createElement("div");ted.className="dlg";ted.hidden=true;ted.setAttribute("role","dialog");ted.setAttribute("aria-modal","true");ted.setAttribute("aria-labelledby","tedTitle");document.body.appendChild(ted);
 let TE=null,tedMap=null,tedLayer=null;
-const blankTour=()=>({title:"",summary:"",desc:"",start:"",end:"",price:"",cur:"EUR",seats:20,languages:"English, Greek",includes:"",pay:"",status:"draft",stops:[],payOnline:!!S.pay});
+const blankTour=()=>({title:"",summary:"",desc:"",start:"",end:"",price:"",cur:"EUR",seats:20,languages:"English, Greek",includes:"",pay:"",status:"draft",stops:[],payOnline:!!S.pay,minPct:50});
 function openTourEditor(id,seed){
   if(!isAdminUser(S.fbUser))return toast("Administrators only.");
   const src=id?S.adminTours[id]:seed;const d={...blankTour(),...JSON.parse(JSON.stringify(src||{}))};delete d.id;delete d.booked;delete d.createdAt;delete d.updatedAt;delete d.by;
@@ -3780,6 +3824,8 @@ function openTourEditor(id,seed){
     <div class="row3"><div><label for="tePrice">Price per person</label><input type="number" id="tePrice" data-tf="price" min="0" step="0.5" placeholder="empty = not shown, 0 = free"></div><div><label for="teCur">Currency</label><select id="teCur" data-tf="cur">${TOUR_CURS.map(c=>`<option>${c}</option>`).join("")}</select></div><div><label for="teSeats">Seats *</label><input type="number" id="teSeats" data-tf="seats" min="1" max="500"></div></div>
     ${S.pay||d.payOnline?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="tePayOn" ${d.payOnline?"checked":""}> 💳 Take card payment online when guests book (Stripe). Seats are booked only after payment; guests can cancel for a full refund until ${S.pay?S.pay.tourRefundHours:48} hours before the start.</label>`:""}
     ${TE.booked?`<p class="note">${TE.booked} seats are already booked.</p>`:""}
+    <label for="teMin">Goes ahead when this % of the seats is booked</label><input type="number" id="teMin" data-tf="minPct" min="1" max="100" placeholder="50">
+    <p class="note">Until then guests are told by email that the tour is waiting for confirmation. When it is reached, guests get a confirmation and the wineries that said yes get the arrival time you set in the stops.</p>
     <label for="teLang">Languages</label><input type="text" id="teLang" data-tf="languages" maxlength="100">
     <label for="teDesc">Description</label><textarea id="teDesc" data-tf="desc" maxlength="3000" placeholder="What the day is like, who it's for…"></textarea>
     <label for="teInc">Included</label><textarea id="teInc" data-tf="includes" maxlength="1000" placeholder="Bus from Athens, 3 tastings, lunch with wine, guide…"></textarea>
@@ -3883,7 +3929,7 @@ ted.addEventListener("submit",async ev=>{
   const stops=d.stops.map(s=>{const o={k:TK[s.k]?s.k:"sight",name:String(s.name).trim().slice(0,120),time:String(s.time||"").slice(0,5),note:String(s.note||"").trim().slice(0,200),lat:+s.lat,lng:+s.lng};if(s.wid)o.wid=s.wid;return o});
   const doc={title:title.slice(0,150),summary:String(d.summary||"").trim().slice(0,200),desc:String(d.desc||"").trim().slice(0,3000),start:d.start,end:d.end||"",
     price:numOr(d.price),cur:TOUR_CURS.includes(d.cur)?d.cur:"EUR",seats,languages:String(d.languages||"").trim().slice(0,100),includes:String(d.includes||"").trim().slice(0,1000),pay:String(d.pay||"").trim().slice(0,1000),
-    status:["draft","open","cancelled"].includes(d.status)?d.status:"draft",stops,updatedAt:TS(),by:S.fbUser.email||"",payOnline:!!(d.payOnline&&+numOr(d.price)>0)};
+    status:["draft","open","cancelled"].includes(d.status)?d.status:"draft",stops,updatedAt:TS(),by:S.fbUser.email||"",payOnline:!!(d.payOnline&&+numOr(d.price)>0),minPct:Math.min(100,Math.max(1,Math.round(+d.minPct)||50))};
   const b=$("#teSave");b.disabled=true;
   try{
     const id=TE.id||"t-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ref=S.fs.collection("tours").doc(id);
@@ -3944,6 +3990,7 @@ async function payCheck(sid,n){
     return payNote("We're still confirming your payment. Stripe emails you a receipt; please look again in a few minutes.")}
   if(j.status==="expired")return payNote("This payment wasn't completed: nothing was charged.");
   const q=+j.qty||1;
+  if(j.kind==="plan"&&j.join){await loadRole(S.fbUser);await fetch("/api/live/refresh?gold=1",{method:"POST"}).catch(()=>{});await liveFetch()}
   if(j.kind==="plan"){delete S.bill[j.wineryId];payLocalTier(j.wineryId,j.tier,j.period);payNote(`✦ Welcome to ${TIER_N[j.tier]||"your new plan"}! Your new tools are ready in your winery editor.`);openGoldTab(j.wineryId,"gold");return}
   if(j.kind==="tour"){
     if(j.status==="refunded")return payNote(`Sorry: “${j.title}” filled up while you were paying. ${eur(j.amount,j.cur)} has been refunded to your card in full.`);

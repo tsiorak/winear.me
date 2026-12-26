@@ -1,0 +1,190 @@
+/* Winear.me - AI team on the Administrator page (server side: team.js).
+   Loaded by index.html only when an administrator opens the page. index.html passes in its S, esc, rich and toast. */
+window.teamAdmin = (function () {
+  "use strict";
+  var S, esc, rich, toast; // from index.html
+  var box, roles = [], approvals = [], role = "ceo", msgs = [], busy = false, timer = 0, on = null, lastSpoken = "", err = "";
+  var KINDS = { send: "Send", publish: "Publish", spend: "Spend", price: "Price", booking: "Booking", other: "Other" };
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var seen = {}; try { seen = JSON.parse(ls("winear.teamSeen") || "{}") || {}; } catch (e) {}
+  var lang = ls("winear.teamLang") || (/^el/i.test((navigator.languages || [navigator.language]).join(",")) || (window.WL && WL.lang === "el") ? "el-GR" : "en-US");
+
+  async function call(path, body) {
+    var u = S.realUser || S.fbUser; if (!u) throw new Error("Please sign in first.");
+    var tok = await u.getIdToken(), r;
+    try { r = await fetch("/api/team/" + path, { method: body ? "POST" : "GET", cache: "no-store", headers: Object.assign({ Authorization: "Bearer " + tok }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined }); }
+    catch (e) { throw new Error("No connection. Please try again."); }
+    var j = await r.json().catch(function () { return {}; }); if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again."); return j;
+  }
+  var visible = function () { return box && box.isConnected && !document.getElementById("adminPage").hidden; };
+  var time = function (t) { return new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+  var nameOf = function (id) { var r = roles.find(function (x) { return x.id === id; }); return r ? r.name : id; };
+
+  /* ---------- voice: the browser's own speech recognition and reading aloud ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, talk = false, state = "";
+  var canSpeak = "speechSynthesis" in window;
+  function setState(s) { state = s; drawTalk(); }
+  function stopTalk() { talk = false; if (rec) { var r = rec; rec = null; try { r.abort(); } catch (e) {} } if (canSpeak) speechSynthesis.cancel(); setState(""); }
+  function listen() {
+    if (!talk || !SR || !visible()) return stopTalk();
+    if (rec) return;
+    var r = new SR(), text = "", fail = ""; rec = r; r.lang = lang; r.interimResults = true; r.continuous = false;
+    r.onresult = function (e) {
+      text = ""; for (var i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+      var t = box.querySelector("#tmText"); if (t) t.value = text;
+    };
+    r.onerror = function (e) { fail = e.error; };
+    r.onend = function () {
+      if (rec !== r) return; rec = null; if (!talk) return;
+      if (text.trim()) { setState("wait"); send(text.trim()); return; }
+      var why = { "not-allowed": "Allow the microphone for this site in your browser, then try again.", "service-not-allowed": "Voice input is turned off on this device.", "audio-capture": "No microphone found.", network: "Voice input needs a connection.", "language-not-supported": "This browser can't listen in this language." }[fail];
+      stopTalk(); if (why) toast(why);
+    };
+    try { r.start(); setState("listen"); } catch (e) { rec = null; stopTalk(); toast("Voice input could not start."); }
+  }
+  function speak(text, then) {
+    if (!canSpeak) return then && then();
+    speechSynthesis.cancel();
+    var plain = text.replace(/[*_#`>]/g, "").replace(/https?:\/\/\S+/g, ""), code = /[\u0370-\u03ff]/.test(plain) ? "el" : lang.slice(0, 2) === "el" ? "en" : lang.slice(0, 2);
+    var voice = speechSynthesis.getVoices().find(function (v) { return v.lang.toLowerCase().slice(0, 2) === code; });
+    // short pieces: some browsers stop in the middle of long ones
+    var parts = (plain.match(/[^.!?;\n]+[.!?;\n]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean), i = 0;
+    (function next() {
+      if (i >= parts.length) return then && then();
+      var u = new SpeechSynthesisUtterance(parts[i++]), done = false; u.lang = code === "el" ? "el-GR" : code === "en" ? "en-US" : lang; if (voice) u.voice = voice;
+      u.onend = function () { if (!done) { done = true; next(); } };
+      u.onerror = function (e) { if (done) return; done = true; if (e.error !== "canceled" && e.error !== "interrupted" && then) then(); };
+      speak.u = u; speechSynthesis.speak(u);
+    })();
+  }
+  function startTalk() {
+    if (!SR) return toast("This browser has no voice input. Use Chrome or Safari, or the microphone on your phone's keyboard.");
+    if (busy) return toast("Wait for the answer first.");
+    talk = true; if (canSpeak) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance("")); } // iPhones allow speech only after a tap
+    listen();
+  }
+
+  /* ---------- drawing ---------- */
+  function shell() {
+    box.innerHTML = '<h2 class="adm-h">Your team</h2><div id="tmOff"></div><div id="tmOn" hidden><button type="button" class="btn" id="tmWait" data-tm="wait" hidden></button>' +
+      '<div class="tm"><div class="tm-roles" role="group" aria-label="Team members"></div><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
+      '<div class="tm-log" id="tmLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>' +
+      '<form class="tm-form" id="tmForm"><label class="sr" for="tmText">Your message</label><textarea id="tmText" rows="2" maxlength="4000" placeholder="Write a message"></textarea>' +
+      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div>' +
+      '<p class="note">Every Monday morning each director writes a report here and the CEO sums them up. On Tuesdays and Fridays marketing prepares an email for wineries, and once a month a newsletter. The team prepares and asks. Availability emails to wineries and the monthly newsletter are sent from here only after you approve them. Your messages and the site\'s totals go to Anthropic\'s Claude. For voice input, your browser may send the sound to its maker (Google or Apple).</p></div>';
+    box.querySelector("#tmLang").value = lang; drawTalk();
+  }
+  function drawTalk() {
+    var b = box && box.querySelector("#tmTalk"); if (!b) return;
+    b.textContent = !talk ? "🎤 Talk" : state === "listen" ? "● Listening… tap to stop" : state === "speak" ? "🔊 Speaking… tap to stop" : "Thinking… tap to stop";
+    b.classList.toggle("on", talk); b.setAttribute("aria-pressed", String(talk));
+  }
+  function drawRoles() {
+    box.querySelector(".tm-roles").innerHTML = roles.map(function (r) {
+      var fresh = r.lastAt > (seen[r.id] || 0) && r.id !== role;
+      return '<button type="button" data-tmrole="' + esc(r.id) + '" aria-pressed="' + (r.id === role) + '">' + esc(r.name) + (r.busy ? ' <small>working…</small>' : fresh ? ' <span class="badge">new</span>' : "") + "</button>";
+    }).join("");
+    box.querySelector("#tmName").textContent = nameOf(role); box.querySelector("#tmCsvL").hidden = role !== "marketing";
+  }
+  function apCard(a) {
+    var open = a.status === "pending";
+    return '<div class="req"><small>' + esc(nameOf(a.role)) + " · " + esc(KINDS[a.kind] || a.kind) + " · Cost: " + esc(a.cost || "not given") + " · " + esc(time(a.at)) + "</small><b>" + esc(a.title) + '</b><details><summary>Read what you approve</summary><div class="tm-det">' + esc(a.details) + "</div></details>" +
+      (a.html ? '<div class="acts"><button type="button" class="btn" data-tmview="' + esc(a.id) + '">Preview email</button>' + (a.status === "approved" ? '<button type="button" class="btn" data-tmcopy="' + esc(a.id) + '">Copy HTML for your mailing service</button>' : "") + '</div><div id="v-' + esc(a.id) + '"></div>' : "") +
+      (open ? '<label class="sr" for="n-' + esc(a.id) + '">Note</label><input id="n-' + esc(a.id) + '" class="tm-note" maxlength="1000" placeholder="Note (optional)"><div class="acts"><button type="button" class="btn pri" data-tmyes="' + esc(a.id) + '">Approve</button><button type="button" class="btn" data-tmno="' + esc(a.id) + '">Reject</button></div>'
+        : "<small><b>" + esc(a.status) + "</b> " + esc(a.by || "") + (a.decidedAt ? " · " + esc(time(a.decidedAt)) : "") + (a.note ? " · " + esc(a.note) : "") + "</small>") + "</div>";
+  }
+  var apSig = "";
+  function drawApprovals() {
+    var sig = JSON.stringify(approvals.map(function (a) { return a.id + a.status; })); if (sig === apSig) return; // keep a note being typed
+    apSig = sig;
+    var wait = approvals.filter(function (a) { return a.status === "pending"; }), go = box.querySelector("#tmWait");
+    go.hidden = !wait.length; go.textContent = "Waiting for your approval: " + wait.length;
+    var done = approvals.filter(function (a) { return a.status !== "pending"; });
+    var kept = {}; box.querySelectorAll(".tm-note").forEach(function (i) { kept[i.id] = i.value; });
+    box.querySelector("#tmAppr").innerHTML = '<h3 class="tm-h">Waiting for your approval <span class="badge">' + wait.length + "</span></h3>" + (wait.map(apCard).join("") || '<p class="note">Nothing waiting.</p>') +
+      (done.length ? '<details class="tm-old"><summary>Decided (' + done.length + ")</summary>" + done.slice(0, 30).map(apCard).join("") + "</details>" : "");
+    for (var id in kept) { var el = document.getElementById(id); if (el) el.value = kept[id]; }
+  }
+  // one series, so one colour; every bar carries its number, which is also the accessible version
+  function chartHtml(c) {
+    var max = c.max || Math.max.apply(null, c.rows.map(function (r) { return r.v; }).concat(1e-9));
+    return '<figure class="tm-ch"><figcaption>' + esc(c.title) + "</figcaption><ul>" + c.rows.map(function (r) {
+      return "<li><span>" + esc(r.k) + '</span><i aria-hidden="true"><b style="width:' + Math.max(0, Math.min(100, r.v / max * 100)).toFixed(1) + '%"></b></i><em>' + esc(Number(r.v).toLocaleString() + (c.unit || "")) + "</em></li>";
+    }).join("") + "</ul>" + (c.note ? '<p class="note">' + esc(c.note) + "</p>" : "") + "</figure>";
+  }
+  function drawLog() {
+    var log = box.querySelector("#tmLog"), end = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+    log.innerHTML = msgs.map(function (m) {
+      var cls = m.from === "user" ? "me" : m.from === "role" ? "bot" : "ev";
+      var tag = m.kind === "report" && m.from === "role" ? "Weekly report · " : m.kind === "ceo" && m.from === "role" ? "To the CEO · " : "";
+      return '<div class="tm-m ' + cls + '"><small>' + tag + esc(m.by ? m.by + " · " : "") + esc(time(m.at)) + "</small>" + (m.chart ? chartHtml(m.chart) : rich(m.text)) + (m.from === "role" && canSpeak ? '<button type="button" class="lnk" data-tmsay="' + esc(m.id) + '">🔊 Listen</button>' : "") + "</div>";
+    }).join("") + (busy ? '<p class="note">' + esc(nameOf(role)) + (role === "ceo" ? " is working, and may be asking the directors…" : " is working…") + "</p>" : "") + (err ? '<p class="note">' + esc(err) + "</p>" : "") || '<p class="note">No messages yet. Say what you need.</p>';
+    if (end || busy) log.scrollTop = log.scrollHeight;
+    box.querySelector("#tmSend").disabled = busy; box.querySelector('[data-tm="report"]').disabled = busy;
+  }
+
+  /* ---------- data ---------- */
+  function plan() { clearTimeout(timer); if (visible() && on) timer = setTimeout(refresh, busy ? 2000 : 30000); }
+  async function refresh() {
+    clearTimeout(timer); if (!visible()) return stopTalk();
+    if (document.hidden && !busy) return plan();
+    var mine = role;
+    try {
+      var got = await Promise.all([call("state"), on === false ? null : call("chat?role=" + mine)]), st = got[0], ch = got[1];
+      if (!st.on) { on = false; box.querySelector("#tmOff").innerHTML = '<p>The team is built but switched off. Add <b>' + (st.missing || []).map(esc).join("</b> and <b>") + "</b> in the GoDaddy app settings, then restart the app.</p>"; return; }
+      on = true; box.querySelector("#tmOn").hidden = false; roles = st.roles; approvals = st.approvals; err = "";
+      box.querySelector("#tmOff").innerHTML = st.mail ? "" : '<p class="note">Email is not set up yet, so wineries and tour guests get no messages. Add <b>RESEND_API_KEY</b> in the GoDaddy app settings.</p>';
+      if (mine === role && ch && ch.msgs) {
+        var was = busy; msgs = ch.msgs; busy = ch.busy;
+        var last = msgs[msgs.length - 1];
+        if (last && last.from === "role") { seen[role] = Math.max(seen[role] || 0, last.at); ls("winear.teamSeen", JSON.stringify(seen)); }
+        if (was && !busy && talk && last && last.id !== lastSpoken) {
+          lastSpoken = last.id;
+          if (last.from === "role") { setState("speak"); speak(last.text, function () { if (talk) listen(); }); } else stopTalk();
+        }
+      }
+      drawRoles(); drawApprovals(); drawLog();
+    } catch (e) { err = e.message; if (on) drawLog(); else box.querySelector("#tmOff").innerHTML = '<p class="note">' + esc(err) + "</p>"; }
+    plan();
+  }
+  async function send(text) {
+    if (busy) return; var t = box.querySelector("#tmText"); busy = true; err = "";
+    msgs = msgs.concat({ id: "x", from: "user", text: text, at: Date.now() }); t.value = ""; drawLog();
+    try { await call("send", { role: role, text: text }); } catch (e) { busy = false; stopTalk(); msgs = msgs.filter(function (m) { return m.id !== "x"; }); t.value = text; drawLog(); toast(e.message); return; }
+    clearTimeout(timer); timer = setTimeout(refresh, 1500);
+  }
+  async function click(e) {
+    var b = e.target.closest("button"); if (!b) return; e.stopPropagation(); // the page's own click handler would switch the button off
+    var d = b.dataset;
+    if (d.tmrole) { if (d.tmrole === role) return; stopTalk(); role = d.tmrole; msgs = []; busy = false; drawRoles(); drawLog(); return refresh(); }
+    if (d.tm === "wait") return box.querySelector("#tmAppr").scrollIntoView({ behavior: "smooth" });
+    if (d.tm === "talk") return talk ? stopTalk() : startTalk();
+    if (d.tmsay) { var m = msgs.find(function (x) { return x.id === d.tmsay; }); if (canSpeak && speechSynthesis.speaking) { stopTalk(); return; } if (m) speak(m.text); return; }
+    if (d.tm === "report") { busy = true; drawLog(); try { await call("report", { role: role }); } catch (x) { busy = false; toast(x.message); drawLog(); return; } timer = setTimeout(refresh, 1500); return; }
+    var mail = d.tmview || d.tmcopy, ap = mail && approvals.find(function (x) { return x.id === mail; });
+    if (d.tmview && ap) { var v = document.getElementById("v-" + ap.id); if (v.firstChild) { v.textContent = ""; return; } var f = document.createElement("iframe"); f.className = "tm-mail"; f.title = "Email preview"; f.setAttribute("sandbox", ""); f.srcdoc = ap.html; v.appendChild(f); return; }
+    if (d.tmcopy && ap) { try { await navigator.clipboard.writeText(ap.html); toast("Copied. Paste it as an HTML email in your mailing service."); } catch (x) { toast("Couldn't copy. Please try again."); } return; }
+    var id = d.tmyes || d.tmno; if (!id) return;
+    var note = document.getElementById("n-" + id); b.disabled = true;
+    try { await call("decide", { id: id, decision: d.tmyes ? "approve" : "reject", note: note ? note.value : "" }); toast(d.tmyes ? "Approved. The director prepares the final version." : "Rejected."); }
+    catch (x) { toast(x.message); b.disabled = false; }
+    refresh();
+  }
+  return function open(el, page) {
+    S = page.S; esc = page.esc; rich = page.rich; toast = page.toast;
+    if (box !== el) {
+      box = el; shell(); box.addEventListener("click", click);
+      box.addEventListener("submit", function (e) { e.preventDefault(); var v = box.querySelector("#tmText").value.trim(); if (v) send(v); });
+      box.addEventListener("keydown", function (e) { if (e.target.id === "tmText" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); box.querySelector("#tmSend").click(); } });
+      box.addEventListener("change", async function (e) {
+        if (e.target.id !== "tmCsv" || !e.target.files[0]) return; var file = e.target.files[0]; e.target.value = "";
+        if (file.size > 2e6) return toast("This file is too big (2 MB at most).");
+        try { await call("results", { csv: await file.text() }); busy = true; drawLog(); refresh(); } catch (x) { toast(x.message); }
+      });
+      box.addEventListener("change", function (e) { if (e.target.id === "tmLang") { lang = e.target.value; ls("winear.teamLang", lang); } });
+      document.addEventListener("visibilitychange", function () { if (!document.hidden && visible()) refresh(); });
+      new MutationObserver(function () { if (!visible()) { stopTalk(); clearTimeout(timer); } }).observe(document.getElementById("adminPage"), { attributes: true, attributeFilter: ["hidden"] });
+    }
+    refresh();
+  };
+})();

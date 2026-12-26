@@ -349,6 +349,15 @@ service cloud.firestore {
     // Online payments (Stripe, 3 Dec 2026): checkouts and each winery's Stripe ids, server only.
     match /payments/{id} { allow read, write: if false; }
     match /billing/{id} { allow read, write: if false; }
+    // AI team on the Administrator page (26 Dec 2026): chats, approvals and weekly reports, through the server only.
+    match /teamChats/{id} { allow read, write: if false; }
+    match /teamApprovals/{id} { allow read, write: if false; }
+    match /teamReports/{id} { allow read, write: if false; }
+    // Tour e-mails (tourflow.js): what wineries answered, their contact address, and which e-mails were sent.
+    match /teamInvites/{id} { allow read, write: if false; }
+    match /teamContacts/{id} { allow read, write: if false; }
+    match /teamMail/{id} { allow read, write: if false; }
+    match /mailOff/{id} { allow read, write: if false; }
     // Wineries that can sell event tickets online (written by the server, read by its live feed)
     match /payouts/{id} { allow read: if true; allow write: if false; }
   }

@@ -15,6 +15,8 @@
 //                      Firestore (collections serverFeedback, pushSubs, serverState) instead of DATA_DIR, so
 //                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
+//   TEAM_API_KEY, TEAM_MODEL, TEAM_DAILY_CALLS: the AI team on the Administrator page, see team.js.
+//   RESEND_API_KEY, EMAIL_FROM and more: e-mails to wineries and tour guests, see tourflow.js.
 //   TRIPADVISOR_KEY    Tripadvisor Terra API key (tripadvisor.com/developers): restaurant cards then show live Tripadvisor ratings
 //                      (/api/ta). Without it the cards show only the awards and a "Find on Tripadvisor" link.
 //   TRIPADVISOR_REFERER  sent as Referer to Tripadvisor (default https://winear.me): set the key's
@@ -564,6 +566,8 @@ async function serveTa(req, res) {
 async function api(req, res, p) {
   if (p.startsWith("/api/push/")) return pushApi(req, res, p);
   if (p.startsWith("/api/pay/")) return pay.api(req, res, p);
+  if (p === "/api/events-mail") return team.mailIn(req, res);
+  if (p.startsWith("/api/team/")) return team.api(req, res, p);
   if (p === "/api/chat" && req.method === "GET") return sendJson(res, 200, { ai: !!API_KEY });
   if (p === "/api/chat" && req.method === "POST") {
     if (!API_KEY) return sendJson(res, 503, { error: "AI chat is not set up" });
@@ -604,7 +608,7 @@ async function api(req, res, p) {
   if (p === "/api/live/refresh" && req.method === "POST") {
     if (limited(req, "lref", 20, 10 * 60 * 1000)) return sendJson(res, 429, { error: "Too many requests" });
     if (/[?&](gold|news|tours)=1/.test(req.url)) live.goldAt = 0; // Gold, news or tours changed: re-read them on the next tick
-    if (/[?&]tours=1/.test(req.url)) { await liveRun(liveGold); return sendJson(res, 200, { ok: live.ok, builtAt: live.builtAt }); } // seats booked: show it now
+    if (/[?&]tours=1/.test(req.url)) { flow.check(false); await liveRun(liveGold); return sendJson(res, 200, { ok: live.ok, builtAt: live.builtAt }); } // seats booked: show it now
     if (Date.now() - live.incAt > 10e3) await liveRun(liveInc);
     else live.incAt = 0; // just checked: look again on the next 30-second tick
     return sendJson(res, 200, { ok: live.ok, builtAt: live.builtAt });
@@ -739,7 +743,81 @@ if (PROJECT) { liveTick(); setInterval(liveTick, 30e3).unref(); }
 
 /* ---------- online payments (Stripe): see payments.js ---------- */
 const pay = require("./payments")({ crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB,
+  onEvent: text => { team.notify("finance", text).catch(e => console.error("finance note", e.message)); if (/tour/i.test(text)) flow.check(false); },
+  liveChanged: page => { live.goldAt = 0; if (page) live.incAt = 0; setTimeout(async () => { if (page) { await live.busy; await liveRun(liveInc); } liveRun(liveGold); }, page ? 300 : 1500); } });
+
+/* ---------- AI team on the Administrator page: see team.js ---------- */
+// Totals the team may use. No names, e-mails or phone numbers of visitors.
+async function siteFacts() {
+  const out = [], days = n => Date.now() - n * 864e5, nl = s => clean(s, 300).replace(/\s+/g, " ");
+  const part = async (label, fn) => { try { out.push(label + ": " + await fn()); } catch (e) { console.error("team facts", label, e.message); out.push(label + ": could not be read"); } };
+  const where = (f, v) => ({ fieldFilter: { field: { fieldPath: f }, op: "EQUAL", value: { stringValue: v } } });
+  const by = (list, k) => { const c = {}; for (const x of list) c[k(x)] = (c[k(x)] || 0) + 1; return Object.entries(c).map(([a, n]) => `${a} ${n}`).join(", ") || "none"; };
+  await part("Wineries in the base list", () => getCatalog().ids.size);
+  await part("Winery pages edited or added on the site", () => { if (!live.ok) throw new Error("live feed not ready"); const w = [...live.w.values()].map(d => docData(d)); return `${w.length}, of which ${w.filter(x => x.ownerUid).length} have an owner`; });
+  await part("Active plans (turned on by payment or by the administrator)", () => { if (!live.ok) throw new Error("live feed not ready"); return by([...live.g.values()].map(d => docData(d)).filter(g => g.active === true), g => g.tier || "gold"); });
+  await part("Winery news in the last 30 days", () => { if (!live.ok) throw new Error("live feed not ready"); return live.news.length; });
+  await part("Upcoming winery events", () => { if (!live.ok) throw new Error("live feed not ready"); const now = new Date().toISOString().slice(0, 10), e = [];
+    for (const w of allWineries().filter(news.isReal)) for (const x of w.events || []) if (x && String(x.start || "").slice(0, 10) >= now) e.push([x.start, `"${nl(x.title).slice(0, 80)}" at ${nl(w.name).slice(0, 60)}, ${String(x.start).slice(0, 10)}`]);
+    return e.length + (e.length ? ", next: " + e.sort((a, b) => String(a[0]).localeCompare(String(b[0]))).slice(0, 8).map(x => x[1]).join("; ") : ""); });
+  await part("Registered users", async () => {
+    const r = await fsFetch(`${FS_BASE()}:runAggregationQuery`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: "users" }] }, aggregations: [{ alias: "n", count: {} }] } }) });
+    if (!r.ok) throw new Error("count " + r.status); return +(await r.json())[0].result.aggregateFields.n.integerValue;
+  });
+  await part("Wineries asking for access, waiting for the administrator", async () => { const a = (await fsQuery({ from: [{ collectionId: "wineryRequests" }], where: where("status", "new"), limit: 100 })).map(fromFs); return a.length + (a.length ? " (" + a.slice(0, 10).map(x => nl(x.wineryName).slice(0, 80)).join("; ") + ")" : ""); });
+  await part("Plan requests waiting", async () => (await fsQuery({ from: [{ collectionId: "goldRequests" }], where: where("status", "new"), limit: 100 })).length);
+  await part("Wine tours", async () => {
+    const t = (await fsQuery({ from: [{ collectionId: "tours" }], limit: 200 })).map(fromFs).filter(x => !(Date.parse(x.end || x.start) < days(1)));
+    return t.length ? t.slice(0, 20).map(x => `"${nl(x.title).slice(0, 100)}" ${x.start} [${x.status}] ${+x.booked || 0} of ${x.seats} seats booked, price ${x.price == null || x.price === "" ? "not set" : x.price + " " + (x.cur || "EUR")}`).join("; ") : "none upcoming";
+  });
+  await part(`Online payments${pay.test ? " (Stripe TEST MODE: this is not real money)" : ""}`, async () => {
+    const a = (await fsQuery({ from: [{ collectionId: "payments" }], where: where("status", "paid"), limit: 2000 })).map(fromFs).filter(x => x.paidAt > days(30));
+    const kinds = [...new Set(a.map(x => x.kind))]; if (!a.length) return "none paid in the last 30 days";
+    return "last 30 days: " + kinds.map(k => { const l = a.filter(x => x.kind === k), withAmt = l.filter(x => x.amount != null), sums = {}; for (const x of withAmt) { const c = String(x.cur || "eur").toUpperCase(); sums[c] = (sums[c] || 0) + +x.amount; }
+      return `${k} ${l.length}${withAmt.length ? " (" + Object.entries(sums).map(([c, v]) => (v / 100).toFixed(2) + " " + c).join(" + ") + (k === "event" ? ", most of it goes to the winery" : "") + ")" : " (amount not recorded here, see Stripe)"}`; }).join(", ") + ". Plan renewals are only in Stripe";
+  });
+  await part("Newest visitor feedback (written by visitors)", async () => { const f = (await readFeedback()).slice(0, 8); return f.length ? f.map(x => `${String(x.at).slice(0, 10)} "${nl(x.text)}"`).join("; ") : "none"; });
+  out.push("Not measured here: website traffic, advertising results, costs, bank balance.");
+  return out.map(x => "- " + x).join("\n");
+}
+// write a document only if it isn't there yet; false = it is (another copy of the server was first)
+async function createOnce(col, id, obj) {
+  const r = await fsFetch(`${FS_BASE()}/${col}?documentId=${encodeURIComponent(id)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fields: toFs(obj).mapValue.fields }) });
+  if (r.status === 409) return false; if (!r.ok) throw new Error(`firestore create ${col} ${r.status}`); return true;
+}
+// base list plus what was edited on the site
+function allWineries() {
+  const m = new Map(); for (const ws of getTiles().map.values()) for (const w of ws) m.set(w.id, w);
+  for (const [id, d] of live.w) m.set(id, { ...(m.get(id) || {}), ...docData(d), id });
+  return [...m.values()];
+}
+// numbers for the CEO's charts: { title, rows: [[label, number]], unit, note }
+async function chartData(metric, per) {
+  const all = async (col, limit = 5000) => (await fsQuery({ from: [{ collectionId: col }], limit })).map(fromFs);
+  const ms = x => typeof x === "number" ? x : Date.parse(x) || 0, over = `last 12 ${per}s`, now = new Date(), steps = [];
+  for (let i = 11; i >= 0; i--) { // UTC, weeks from Monday
+    const a = per === "month" ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (now.getUTCDay() + 6) % 7 - 7 * i));
+    const b = per === "month" ? Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + 1, 1) : +a + 7 * 864e5;
+    steps.push({ a: +a, b, k: a.toLocaleDateString("en-GB", per === "month" ? { month: "short", year: "numeric", timeZone: "UTC" } : { day: "numeric", month: "short", timeZone: "UTC" }) });
+  }
+  const sum = (list, at, val = () => 1) => steps.map(s => [s.k, Math.round(list.filter(x => at(x) >= s.a && at(x) < s.b).reduce((n, x) => n + val(x), 0) * 100) / 100]);
+  const top = (list, k, n = 10) => { const c = {}; for (const x of list) { const y = k(x); if (y) c[y] = (c[y] || 0) + 1; } const r = Object.entries(c).sort((a, b) => b[1] - a[1]), rest = r.slice(n).reduce((s, x) => s + x[1], 0); return rest ? [...r.slice(0, n), ["Other", rest]] : r; };
+  const joined = u => ms(u.authCreated) || ms(u.createdAt);
+  if (metric === "new_users") return { title: `New users, ${over}`, rows: sum(await all("users"), joined) };
+  if (metric === "users_total") { const u = await all("users"); return { title: `Registered users, ${over}`, rows: steps.map(s => [s.k, u.filter(x => joined(x) < s.b).length]) }; }
+  if (metric === "bookings") { const [b, t] = await Promise.all([all("bookings"), all("tourBookings")]); return { title: `Visits, tickets and tour bookings made, ${over}`, rows: sum([...b, ...t].filter(x => x.status !== "cancelled" && x.status !== "declined"), x => ms(x.createdAt)) }; }
+  if (metric === "payments") { const p = (await all("payments")).filter(x => x.status === "paid" && x.amount && String(x.cur || "eur").toLowerCase() === "eur"); return { title: `Paid online for tours and tickets, ${over}`, unit: " €", rows: sum(p, x => ms(x.paidAt), x => +x.amount / 100), note: (pay.test ? "Stripe test mode: not real money. " : "") + "Ticket money goes to the winery. Plan subscriptions are only in Stripe" }; }
+  if (metric === "plans") { const g = (await all("gold")).filter(x => x.active === true); return { title: "Active plans", rows: g.length ? [["Bronze", "bronze"], ["Silver", "silver"], ["Gold", "gold"]].map(([n, k]) => [n, g.filter(x => (x.tier || "gold") === k).length]) : [] }; }
+  if (metric === "tour_seats") { const t = (await all("tours", 200)).filter(x => x.status === "open" && Date.parse(x.start) > Date.now() && +x.seats > 0).sort((a, b) => String(a.start).localeCompare(String(b.start))).slice(0, 12); return { title: "Seats booked on upcoming tours", unit: "%", max: 100, rows: t.map(x => [`${clean(x.title, 60)}, ${String(x.start).slice(0, 10)}`, Math.round((+x.booked || 0) / x.seats * 100)]) }; }
+  if (metric === "wineries_by_country") return { title: "Wineries on the map by country", rows: top(allWineries().filter(news.isReal), w => clean(w.country, 60)) };
+  if (metric === "users_by_language") return { title: "Users by device language", rows: top(await all("users"), u => String(u.lang || "").slice(0, 2).toLowerCase()) };
+  return null;
+}
+const tellTeam = (role, text) => team.notify(role, text);
+const flow = require("./tourflow")({ crypto, limited, clean, readBody, DB, ON: DB, db: pay.db, admins: pay.admins, allWineries, notify: tellTeam, fsDel, createOnce,
   liveChanged: () => { live.goldAt = 0; setTimeout(() => liveRun(liveGold), 1500); } });
+const news = require("./newsletter")({ crypto, clean, readBody, ...pay.db, allWineries, flow, liveTours: () => live.tours.map(d => ({ id: docId(d), ...docData(d) })), secret: SA ? SA.private_key : crypto.randomBytes(32) });
+const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });
@@ -764,6 +842,8 @@ http.createServer((req, res) => {
   try { p = decodeURIComponent(new URL(req.url, "http://x").pathname); }
   catch { res.writeHead(400); return res.end("Bad request"); }
   if (p.startsWith("/api/")) return api(req, res, p).catch(e => { console.error(e); sendJson(res, 500, { error: "Server error" }); });
+  if (p === "/tour-invite") return flow.answerPage(req, res).catch(e => { console.error("invite page", e.message); if (!res.headersSent) { res.writeHead(500); res.end("Please try again later."); } });
+  if (p === "/newsletter-off" && DB) return news.offPage(req, res).catch(e => { console.error("unsubscribe", e.message); if (!res.headersSent) { res.writeHead(500); res.end("Please try again later."); } });
   if (p.endsWith("/")) p += "index.html";
   const file = path.normalize(path.join(ROOT, p));
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }

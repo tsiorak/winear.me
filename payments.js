@@ -24,7 +24,7 @@
 // Public: payouts/{wineryId} = { ready } — the winery can sell tickets online (read by the live feed).
 
 module.exports = function payments(ctx) {
-  const { crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB, liveChanged } = ctx;
+  const { crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB, liveChanged, onEvent } = ctx;
   const KEY = String(process.env.STRIPE_SECRET_KEY || "").trim();
   const WH = String(process.env.STRIPE_WEBHOOK_SECRET || "").split(",").map(s => s.trim()).filter(Boolean);
   const SITE = String(process.env.SITE_URL || "https://winear.me").replace(/\/+$/, "");
@@ -106,10 +106,10 @@ module.exports = function payments(ctx) {
   // merge some fields into a document (creates it if missing)
   const patchW = (col, id, obj, extra = {}) => ({ update: { name: docName(col, id), fields: fields(obj) }, updateMask: { fieldPaths: Object.keys(obj).filter(k => obj[k] !== undefined) }, ...extra });
   const fsPatch = (col, id, obj) => fsCommit([patchW(col, id, obj)]);
-  async function fsWhere(col, eq) {
+  async function fsWhere(col, eq, limit = 500) {
     const filters = Object.entries(eq).map(([k, v]) => ({ fieldFilter: { field: { fieldPath: k }, op: "EQUAL", value: fv(v) } }));
     const r = await fsFetch(`${FS_BASE()}:runQuery`, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: filters.length > 1 ? { compositeFilter: { op: "AND", filters } } : filters[0], limit: 500 } }) });
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: filters.length > 1 ? { compositeFilter: { op: "AND", filters } } : filters[0], limit } }) });
     if (!r.ok) throw new Error(`firestore query ${col} ${r.status}`);
     return (await r.json()).filter(x => x.document).map(x => ({ id: decodeURIComponent(x.document.name.split("/").pop()), data: fromFs(x.document) }));
   }
@@ -206,12 +206,15 @@ module.exports = function payments(ctx) {
       const c = await stripe("POST", "customers", { email: u.email || undefined, name: clean(w.name, 120), metadata: { wineryId: wid } }, { idem: "cust-" + wid });
       customer = c.id; await fsPatch("billing", wid, { customer, updatedAt: new Date() });
     }
+    return planSession(u, { wid, name: w.name, tier, period, price, customer, cancel: `${SITE}/?paycancel=plan&wid=${encodeURIComponent(wid)}` });
+  }
+  async function planSession(u, { wid, name, tier, period, price, customer, cancel, join }) {
     const s = await stripe("POST", "checkout/sessions", {
       mode: "subscription", customer, client_reference_id: wid,
       line_items: [{ price: price.id, quantity: 1 }],
-      success_url: `${SITE}/?paid={CHECKOUT_SESSION_ID}`, cancel_url: `${SITE}/?paycancel=plan&wid=${encodeURIComponent(wid)}`,
+      success_url: `${SITE}/?paid={CHECKOUT_SESSION_ID}`, cancel_url: cancel,
       metadata: { kind: "plan", wineryId: wid, tier, period, uid: u.uid },
-      subscription_data: { metadata: { wineryId: wid, tier, period }, description: `Winear.me ${TIER_N[tier]} plan for ${clean(w.name, 100)}` },
+      subscription_data: { metadata: { wineryId: wid, tier, period }, description: `Winear.me ${TIER_N[tier]} plan for ${clean(name, 100)}` },
       allow_promotion_codes: true, billing_address_collection: "required",
       tax_id_collection: { enabled: true }, customer_update: { name: "auto", address: "auto", shipping: TAX ? "auto" : undefined },
       automatic_tax: TAX ? { enabled: true } : undefined,
@@ -219,8 +222,40 @@ module.exports = function payments(ctx) {
       // we also ask for the winery's (business) address as the "shipping" address.
       shipping_address_collection: TAX ? { allowed_countries: TAX_COUNTRIES } : undefined
     });
-    await fsPatch("payments", s.id, { kind: "plan", status: "pending", uid: u.uid, email: u.email, wineryId: wid, tier, period, createdAt: new Date() });
+    await fsPatch("payments", s.id, { kind: "plan", status: "pending", uid: u.uid, email: u.email, wineryId: wid, tier, period, join: join || undefined, createdAt: new Date() });
     return { url: s.url };
+  }
+  const tell = text => { try { onEvent && onEvent((TEST ? "[Stripe test mode, no real money] " : "") + text); } catch (e) { console.error(e.message); } };
+  /* A new winery that pays needs no administrator: the page is made when the payment arrives.
+     Only for wineries that are NOT on the map yet; claiming a listed one always needs the administrator. */
+  async function joinCheckout(u, b) {
+    const tier = b.tier, period = b.period === "year" ? "year" : "month"; if (!TIERS.includes(tier)) throw err(400, "Unknown plan");
+    if (!u.verified) throw err(403, "Please confirm your e-mail address first.");
+    const [rq, me] = await Promise.all([fsData("wineryRequests", u.uid), fsData("users", u.uid)]);
+    if (me && me.role === "winery" && me.wineryId) throw err(409, "Your account already has a winery.");
+    if (!rq || rq.kind !== "new" || rq.status !== "new" || !clean(rq.wineryName, 120)) throw err(400, "Send your winery's details first.");
+    const wid = "w-" + crypto.createHash("sha256").update(u.uid).digest("hex").slice(0, 16), price = await planPrice(tier, period), bill = await fsData("billing", wid) || {};
+    if (bill.subscription) { const sub = await stripe("GET", "subscriptions/" + bill.subscription); if (LIVE_SUB.includes(sub.status)) throw err(409, "This winery already has a paid plan. Please contact us."); }
+    let customer = bill.customer;
+    if (!customer) { const c = await stripe("POST", "customers", { email: u.email || undefined, name: clean(rq.wineryName, 120), metadata: { wineryId: wid } }, { idem: "cust-" + wid }); customer = c.id; await fsPatch("billing", wid, { customer, updatedAt: new Date() }); }
+    return planSession(u, { wid, name: rq.wineryName, tier, period, price, customer, cancel: `${SITE}/?paycancel=join`, join: true });
+  }
+  async function joinWinery(pay) {
+    const { uid, wineryId: wid } = pay; let note = "";
+    await retrying(async () => {
+      note = ""; const [rq, me, w] = await Promise.all([fsDoc("wineryRequests", uid), fsDoc("users", uid), fsDoc("wineries", wid)]);
+      if (w && w.data.ownerUid === uid) return; // done already
+      if (w || !rq || rq.data.status !== "new" || rq.data.kind !== "new" || (me && me.data.wineryId && me.data.wineryId !== wid)) { note = `NEEDS YOUR ATTENTION: ${rq ? clean(rq.data.wineryName, 120) : "a new winery"} paid, but its request was already handled, so no page was made automatically. Link the account by hand or refund it in Stripe.`; return; }
+      const r = rq.data, at = String(r.wineryPlace || "").split(",").map(x => x.trim()).filter(Boolean), now = new Date();
+      await fsCommit([
+        patchW("wineries", wid, { name: clean(r.wineryName, 120), region: clean(at.length > 1 ? at.slice(0, -1).join(", ") : at[0] || "", 120), country: clean(at.length > 1 ? at[at.length - 1] : "", 60), style: "red", story: "", wines: [], events: [], published: true, ownerUid: uid, createdAt: now, updatedAt: now }, { currentDocument: { exists: false } }),
+        patchW("users", uid, { role: "winery", wineryId: wid, updatedAt: now }),
+        patchW("wineryRequests", uid, { status: "approved", wineryId: wid, decidedAt: now, by: "payment" }, { currentDocument: { updateTime: rq.updateTime } }),
+        patchW("gold", wid, { wineryName: clean(r.wineryName, 120) })
+      ]);
+      note = `New winery ${clean(r.wineryName, 120)} (${clean(r.wineryPlace, 120)}) made its own page by paying, without administrator approval.`;
+    });
+    if (note) tell(note); liveChanged(true);
   }
   async function changePlan(sub, price, tier, period) {
     const item = sub.items.data[0], cur = planOfPrice(item.price);
@@ -352,7 +387,12 @@ module.exports = function payments(ctx) {
     if (kind === "plan") {
       if (s.status === "complete" && s.subscription) {
         const sub = typeof s.subscription === "string" ? await stripe("GET", "subscriptions/" + s.subscription) : s.subscription;
-        await syncSub(sub); await fsPatch("payments", s.id, { status: "paid", paidAt: new Date() });
+        const r = await syncSub(sub), pr = await fsDoc("payments", s.id);
+        if (pr && pr.data.join && pr.data.status !== "paid") await joinWinery(pr.data);
+        if (pr && pr.data.status !== "paid") { // told once: the webhook and the guest coming back may both arrive here
+          const first = await fsCommit([patchW("payments", s.id, { status: "paid", paidAt: new Date() }, { currentDocument: { updateTime: pr.updateTime } })]).then(() => true, e => { if (e.status === 400 || e.status === 409 || e.status === 412) return false; throw e; });
+          if (first && r) { const w = await fsData("wineries", r.wineryId); tell(`${w && w.name || r.wineryId} paid for the ${TIER_N[r.tier]} plan (${r.period === "year" ? "yearly" : "monthly"}, subscription ${r.status}). The plan is switched on.`); }
+        } else if (!pr) await fsPatch("payments", s.id, { status: "paid", paidAt: new Date() });
       } else if (s.status === "expired") await fsPatch("payments", s.id, { status: "expired" });
       return;
     }
@@ -378,7 +418,7 @@ module.exports = function payments(ctx) {
           { update: { name: docName("tours", tid), fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: [{ fieldPath: "booked", increment: { integerValue: String(pay.qty) } }], currentDocument: { updateTime: t.updateTime } },
           patchW("tourBookings", bid, b, { currentDocument: bk ? { updateTime: bk.updateTime } : { exists: false } })
         ]);
-        liveChanged();
+        liveChanged(); tell(`Tour payment: ${pay.qty} seat${pay.qty > 1 ? "s" : ""} on "${pay.title}" (${String(pay.start).replace("T", " ")}), ${(pay.amount / 100).toFixed(2)} ${String(pay.cur || "eur").toUpperCase()} received.`);
       } else {
         const [wid, eid] = String(pay.ref).split("|"), w = await fsData("wineries", wid), e = w && (w.events || []).find(x => x && x.id === eid), cap = Math.round(+(e && e.cap) || 0);
         if (cap > 0 && await ticketsSold(wid, eid) + pay.qty > cap) return refundAll("sold out");
@@ -482,7 +522,7 @@ module.exports = function payments(ctx) {
         let pay = await fsData("payments", sid); if (!pay) throw err(404, "Unknown payment");
         if (pay.uid !== u.uid && !u.admin) throw err(403, "Not your payment");
         if (pay.status === "pending") { await fulfill(sid); pay = await fsData("payments", sid); }
-        return sendJson(res, 200, { kind: pay.kind, status: pay.status, ref: pay.ref || pay.wineryId, qty: pay.qty, amount: pay.amount, cur: pay.cur, title: pay.title || "", tier: pay.tier, period: pay.period, wineryId: pay.wineryId || "", reason: pay.refundReason || "" });
+        return sendJson(res, 200, { kind: pay.kind, status: pay.status, ref: pay.ref || pay.wineryId, qty: pay.qty, amount: pay.amount, cur: pay.cur, title: pay.title || "", join: !!pay.join, tier: pay.tier, period: pay.period, wineryId: pay.wineryId || "", reason: pay.refundReason || "" });
       }
       if (p === "/api/pay/plan" && req.method === "GET") { // a winery's billing summary for its Plan tab
         const wid = clean(q.get("w"), 150); await needManager(u, wid);
@@ -495,6 +535,7 @@ module.exports = function payments(ctx) {
       const b = await readJson(req);
       if (p === "/api/pay/checkout") {
         if (b.kind === "plan") return sendJson(res, 200, await planCheckout(u, b));
+        if (b.kind === "join") return sendJson(res, 200, await joinCheckout(u, b));
         if (b.kind === "tour") return sendJson(res, 200, await tourCheckout(u, b));
         if (b.kind === "event") return sendJson(res, 200, await eventCheckout(u, b));
         throw err(400, "Unknown payment");
@@ -522,5 +563,5 @@ module.exports = function payments(ctx) {
       return sendJson(res, 502, { error: msg });
     }
   }
-  return { api, on: ON, form, verifySig };
+  return { api, on: ON, form, verifySig, who, test: TEST, admins: ADMINS, db: { fsDoc, fsData, fsWhere, fsCommit, fsPatch, patchW, retrying } };
 };

@@ -37,6 +37,19 @@ Setup (test mode first):
 6. Publish the latest `firestore.rules`.
 To go live: repeat 1–5 with live-mode keys.
 
+## AI team on the Administrator page (Dec 2026)
+Code: `team.js` (server, no packages) and `public/team-admin.js` (loaded only on the Administrator page). A CEO and six directors (operations, finance, marketing, sales, events, tours), each with its own chat, in writing or by voice.
+- **CEO** can ask the directors, answers with one summary, and draws charts from the site's data (users, bookings, payments, plans, tour seats, wineries). Every administrator sees the same chats.
+- **Approvals**: a director puts a finished proposal in the list; an administrator approves or rejects it. Nothing is sent, published or paid by the server: after approval the director hands over the final text for the administrator to use.
+- **Weekly reports**: Mondays from 08:00 Athens time, six directors and then the CEO. If the app was asleep, they are written when it wakes or when an administrator opens the page.
+- **Finance**: a winery's plan switches on by itself when Stripe confirms the payment, and finance is told. A **new** winery can choose a paid plan in "I'm a winery" and its page is made when the payment arrives, without approval; claiming a winery that is already on the map always needs the administrator. Finance can look up who has paid for plans and tours.
+- **Tours** (`tourflow.js`): the tour director prepares availability e-mails; after approval the server sends them. A winery's "yes" for enough people puts it on the draft tour. Each tour has a minimum (% of seats, default 50): guests hear "waiting" or "confirmed", and wineries that said yes hear their arrival time from the stops.
+- **Events**: wineries write to events@winear.me. A mail service passes each e-mail on as `POST /api/events-mail` with header `x-mail-key: <EVENTS_MAIL_KEY>` (16+ characters) and JSON `{from, subject, text}`; until then paste the e-mail in the events chat. Gold gets a newsletter plus Facebook and Instagram, Silver and Bronze get the two posts, free listings get nothing. All after approval.
+- **Marketing**: on Tuesdays and Fridays an e-mail for wineries is prepared for approval. Copy its HTML into a mailing service (VerticalResponse or similar), which adds the unsubscribe link. Unsolicited marketing e-mail generally needs consent in the EU. Afterwards add the service's results file (CSV with an email and an opened column) in the marketing chat: the director reports who did not open it. Once a month (`newsletter.js`) a newsletter is prepared; after approval the server sends it to people who chose "keep me informed" and to winery owners, each with the tours and events within 200 km, and an unsubscribe link. Posts for Facebook, Instagram and TikTok are prepared for approval too; the accounts are not connected, so the administrator publishes them.
+- **Voice** uses the browser's speech recognition and reading aloud (Chrome, Edge, Safari). Not available in Firefox or in the Android app.
+
+Setup in the GoDaddy app settings: `TEAM_API_KEY` (Claude API key; `ANTHROPIC_API_KEY` works too, but also turns on the public Dionysus AI chat) and `FIREBASE_SERVICE_ACCOUNT`. Optional: `TEAM_MODEL` (default `claude-sonnet-5-6`), `TEAM_DAILY_CALLS` (default 200, caps the cost). For e-mails to wineries and tour guests: `RESEND_API_KEY` (resend.com, with the winear.me domain verified) and `EMAIL_FROM`. Then publish the latest `firestore.rules`.
+
 ## Languages (Dec 2026)
 The site is written in English in `public/index.html` and shown in 10 languages: English, Greek, German, French, Italian, Spanish, Polish, Russian, Japanese and Chinese (simplified).
 - **Visitors** pick a language with the 🌐 button in the top bar (the page reloads). Otherwise the browser language is used, else English. Links can force one: `winear.me/?lang=de`. The choice is kept on the browser (`localStorage winear.lang`).

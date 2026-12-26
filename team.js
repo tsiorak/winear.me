@@ -30,6 +30,7 @@ const ROLES = {
   finance: { name: "Finance director", job: `You own cash flow, budgets, break-even, price checks, revenue reports and papers for the accountant.
 - Mark each figure as recorded, quoted or estimated, and say whether VAT is included. Show the formula for any calculation and check it.
 - Payments are checked with the payment system, not by you: when a winery pays, its plan (Bronze, Silver or Gold; there is no Platinum) switches on by itself and you are told in this chat. Use check_plan_payments and check_tour_payments to see who has paid, and point out anyone who has not.
+- Invoices to wineries and receipts to tour guests: each online payment puts one in "Invoices and receipts to issue" under this chat, and the buyer gets a payment confirmation. The founder issues the official document in AADE's timologio or through a licensed provider and enters its number and link; the server then e-mails it. Use check_documents to follow what is missing, and remind the founder in every weekly report. For event tickets the winery is the seller and issues the receipt; Winear.me invoices the winery its fee. The accountant confirms document types and VAT, above all for tours.
 - Money paid for future tours may have to be refunded: keep it apart from earned income.
 - VAT, tax, invoicing and licensing questions go to the accountant: prepare the question, not a final answer. Never ask for passwords, card numbers or bank logins.` },
   marketing: { name: "Marketing director", job: `You own campaigns, channels, social media, newsletters and content, for two audiences: wineries (a claimed, complete listing) and wine lovers (a visit, a saved winery or a booking).
@@ -64,7 +65,7 @@ const DIRECTORS = Object.keys(ROLES).filter(r => r !== "ceo");
 const KEEP = 80, HISTORY = 24, MAX_ROUNDS = 5, REPORT_HOUR = 8, TZ = "Europe/Athens";
 
 module.exports = function team(ctx) {
-  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news } = ctx;
+  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal } = ctx;
   const KEY = String(process.env.TEAM_API_KEY || process.env.ANTHROPIC_API_KEY || "").trim();
   const modelOf = role => String(process.env["TEAM_MODEL_" + role.toUpperCase()] || process.env.TEAM_MODEL || MODELS[role]).trim();
   const API = process.env.ANTHROPIC_API_BASE || "https://api.anthropic.com";
@@ -126,6 +127,7 @@ module.exports = function team(ctx) {
       { name: "prepare_monthly_newsletter", description: "Put the monthly newsletter for registered wine lovers and winery owners in the founder's approval list. After approval the server sends it. Each reader automatically gets the tours and events near them under your text, so do not list them yourself.", input_schema: obj({ language: { type: "string", enum: ["el", "en"] }, subject: str("Subject line, under 60 characters"), heading: str("Short headline"), body: str("2 to 4 short paragraphs, separated by an empty line, about something that happened or will happen on Winear.me"), button: str("Button text; it opens the map") }, ["language", "subject", "heading", "body", "button"]) },
       { name: "prepare_newsletter", description: "Put a finished, designed e-mail in the founder's approval list. The founder previews it and copies its HTML into the mailing service. Links must be on winear.me.", input_schema: obj({ send_to: str("Which wineries it is for: new ones, or a reminder to earlier ones"), language: { type: "string", enum: ["el", "en"] }, subject: str("Subject line, under 60 characters"), heading: str("Short headline"), body: str("Main message in 2 to 4 short paragraphs, separated by an empty line"), button: str("Button text"), promo_title: str("What else is promoted this time"), promo_text: str("One short paragraph about it, only true facts"), promo_link: str("Page on https://winear.me, e.g. https://winear.me/?tour=ID") }, ["language", "subject", "heading", "body", "button", "promo_title", "promo_text"]) }],
     finance: [
+      { name: "check_documents", description: "Invoices and receipts that still have to be issued, those already issued, and the month's ticket fees per winery.", input_schema: obj({}) },
       { name: "check_plan_payments", description: "Every winery with an active plan: which plan, and whether it is paid by card in the payment system.", input_schema: obj({}) },
       { name: "check_tour_payments", description: "For each wine tour: which passengers have paid online and which have not.", input_schema: obj({}) }],
     tours: [
@@ -136,6 +138,7 @@ module.exports = function team(ctx) {
   };
   async function roleTool(role, name, i) {
     if (!(ROLE_TOOLS[role] || []).some(t => t.name === name)) return null;
+    if (name === "check_documents") return fiscal.overview();
     if (name === "check_plan_payments") return flow.planPayments();
     if (name === "check_tour_payments") return flow.tourPayments();
     if (name === "tour_overview") return flow.toursText();
@@ -365,6 +368,7 @@ ${f}`;
         return { id, name: ROLES[id].name, busy: !!busy.get(id), lastAt: own.length ? own[own.length - 1].at : 0 };
       }) });
     }
+    if (req.method === "GET" && path === "documents") return sendJson(res, 200, { docs: (await fiscal.list()).slice(0, 200) });
     if (req.method === "GET" && path === "chat") {
       const role = q.get("role") || ""; if (!isRole(role)) return sendJson(res, 400, { error: "Unknown role" });
       const wasBusy = !!busy.get(role); // read before the chat, so "not busy" means the answer is in it
@@ -386,6 +390,10 @@ ${f}`;
       if (busy.get("marketing")) return sendJson(res, 409, { error: "Still working on the last answer." });
       const text = await news.results(b.csv || ""); if (!text) return sendJson(res, 400, { error: "This file needs a header row with an email column and an opened column." });
       start(turn("marketing", { from: "event", kind: "notify", text })); return sendJson(res, 202, { ok: true });
+    }
+    if (path === "document") { // issued outside the site: number and link, or not needed
+      const r = await inLine("documents", () => b.notNeeded === true ? fiscal.notNeeded(b.id, u.email) : fiscal.issued(b.id, b.number, b.link, u.email));
+      return typeof r === "string" ? sendJson(res, 409, { error: r }) : sendJson(res, 200, r);
     }
     if (path === "decide") {
       const id = String(b.id || ""), yes = b.decision === "approve";

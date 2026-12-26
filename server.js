@@ -743,6 +743,7 @@ if (PROJECT) { liveTick(); setInterval(liveTick, 30e3).unref(); }
 
 /* ---------- online payments (Stripe): see payments.js ---------- */
 const pay = require("./payments")({ crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB,
+  onDoc: d => fiscal.add(d), onRefund: id => fiscal.refunded(id),
   onEvent: text => { team.notify("finance", text).catch(e => console.error("finance note", e.message)); if (/tour/i.test(text)) flow.check(false); },
   liveChanged: page => { live.goldAt = 0; if (page) live.incAt = 0; setTimeout(async () => { if (page) { await live.busy; await liveRun(liveInc); } liveRun(liveGold); }, page ? 300 : 1500); } });
 
@@ -776,6 +777,7 @@ async function siteFacts() {
     return "last 30 days: " + kinds.map(k => { const l = a.filter(x => x.kind === k), withAmt = l.filter(x => x.amount != null), sums = {}; for (const x of withAmt) { const c = String(x.cur || "eur").toUpperCase(); sums[c] = (sums[c] || 0) + +x.amount; }
       return `${k} ${l.length}${withAmt.length ? " (" + Object.entries(sums).map(([c, v]) => (v / 100).toFixed(2) + " " + c).join(" + ") + (k === "event" ? ", most of it goes to the winery" : "") + ")" : " (amount not recorded here, see Stripe)"}`; }).join(", ") + ". Plan renewals are only in Stripe";
   });
+  await part("Invoices and receipts Winear.me still has to issue", () => fiscal.openCount());
   await part("Newest visitor feedback (written by visitors)", async () => { const f = (await readFeedback()).slice(0, 8); return f.length ? f.map(x => `${String(x.at).slice(0, 10)} "${nl(x.text)}"`).join("; ") : "none"; });
   out.push("Not measured here: website traffic, advertising results, costs, bank balance.");
   return out.map(x => "- " + x).join("\n");
@@ -816,8 +818,9 @@ async function chartData(metric, per) {
 const tellTeam = (role, text) => team.notify(role, text);
 const flow = require("./tourflow")({ crypto, limited, clean, readBody, DB, ON: DB, db: pay.db, admins: pay.admins, allWineries, notify: tellTeam, fsDel, createOnce,
   liveChanged: () => { live.goldAt = 0; setTimeout(() => liveRun(liveGold), 1500); } });
+const fiscal = require("./fiscal")({ clean, DB, db: pay.db, createOnce, flow, notify: tellTeam });
 const news = require("./newsletter")({ crypto, clean, readBody, ...pay.db, allWineries, flow, liveTours: () => live.tours.map(d => ({ id: docId(d), ...docData(d) })), secret: SA ? SA.private_key : crypto.randomBytes(32) });
-const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news });
+const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });

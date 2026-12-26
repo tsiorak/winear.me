@@ -70,7 +70,7 @@ window.teamAdmin = (function () {
       '<div class="tm"><div class="tm-roles" role="group" aria-label="Team members"></div><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
       '<div class="tm-log" id="tmLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>' +
       '<form class="tm-form" id="tmForm"><label class="sr" for="tmText">Your message</label><textarea id="tmText" rows="2" maxlength="4000" placeholder="Write a message"></textarea>' +
-      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div>' +
+      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div><div id="tmDocs"></div>' +
       '<p class="note">Every Monday morning each director writes a report here and the CEO sums them up. On Tuesdays and Fridays marketing prepares an email for wineries, and once a month a newsletter. The team prepares and asks. Availability emails to wineries and the monthly newsletter are sent from here only after you approve them. Your messages and the site\'s totals go to Anthropic\'s Claude. For voice input, your browser may send the sound to its maker (Google or Apple).</p></div>';
     box.querySelector("#tmLang").value = lang; drawTalk();
   }
@@ -104,6 +104,22 @@ window.teamAdmin = (function () {
     box.querySelector("#tmAppr").innerHTML = '<h3 class="tm-h">Waiting for your approval <span class="badge">' + wait.length + "</span></h3>" + (wait.map(apCard).join("") || '<p class="note">Nothing waiting.</p>') +
       (done.length ? '<details class="tm-old"><summary>Decided (' + done.length + ")</summary>" + done.slice(0, 30).map(apCard).join("") + "</details>" : "");
     for (var id in kept) { var el = document.getElementById(id); if (el) el.value = kept[id]; }
+  }
+  /* invoices and receipts, shown with the finance chat */
+  var docSig = "";
+  async function drawDocs() {
+    var el = box.querySelector("#tmDocs"); if (role !== "finance") { el.innerHTML = ""; docSig = ""; return; }
+    var docs; try { docs = (await call("documents")).docs; } catch (e) { return; }
+    if (role !== "finance") return; var sig = JSON.stringify(docs); if (sig === docSig) return; docSig = sig; // keep what is being typed
+    var kept = {}; el.querySelectorAll("input").forEach(function (i) { kept[i.id] = i.value; });
+    var sum = function (d) { return (d.amount / 100).toFixed(2) + " " + d.cur.toUpperCase(); }, W = { invoice: "Invoice", receipt: "Receipt", "credit note": "Credit note" };
+    var open = docs.filter(function (d) { return d.status === "open" && d.issuer === "winear"; }), win = docs.filter(function (d) { return d.status === "open" && d.issuer !== "winear"; }), done = docs.filter(function (d) { return d.status === "issued"; });
+    var info = function (d) { return "<b>" + W[d.what] + ": " + esc(d.name || d.email) + ", " + esc(sum(d)) + "</b><small>" + (d.test ? "TEST PAYMENT, do not issue · " : "") + "Paid " + esc(time(d.at)) + (d.tax != null ? " · Tax " + (d.tax / 100).toFixed(2) : "") + "</small><div>" + esc(d.about) + "</div><small>" + esc([d.vat ? "VAT number " + d.vat : d.kind === "plan" ? "VAT number missing" : "", d.address, d.email].filter(Boolean).join(" · ")) + "</small>"; };
+    el.innerHTML = '<h3 class="tm-h">Invoices and receipts to issue <span class="badge">' + open.length + '</span></h3><p class="note">Issue the official document in timologio (AADE) or with your provider, then add its number and link here. We email it to the buyer.</p>' +
+      (open.map(function (d) { var i = esc(d.id); return '<div class="req">' + info(d) + '<label for="dn-' + i + '">Document number or MARK</label><input class="tm-note" id="dn-' + i + '" maxlength="80"><label for="dl-' + i + '">Link to the document (https)</label><input class="tm-note" id="dl-' + i + '" type="url" maxlength="900"><div class="acts"><button type="button" class="btn pri" data-tmdoc="' + i + '">Save and email it</button><button type="button" class="btn" data-tmnodoc="' + i + '">Not needed</button></div></div>'; }).join("") || '<p class="note">Nothing to issue.</p>') +
+      (win.length ? '<details class="tm-old"><summary>Event tickets, issued by the winery (' + win.length + ")</summary>" + win.map(function (d) { return '<div class="req">' + info(d) + "</div>"; }).join("") + "</details>" : "") +
+      (done.length ? '<details class="tm-old"><summary>Issued (' + done.length + ")</summary>" + done.slice(0, 50).map(function (d) { return '<div class="req">' + info(d) + "<small><b>" + esc(d.number) + "</b> · " + (d.sent ? "emailed" : "not emailed") + (/^https:/.test(d.link) ? ' · <a href="' + esc(d.link) + '" target="_blank" rel="noopener">Open</a>' : "") + "</small></div>"; }).join("") + "</details>" : "");
+    for (var id in kept) { var k = document.getElementById(id); if (k) k.value = kept[id]; }
   }
   // one series, so one colour; every bar carries its number, which is also the accessible version
   function chartHtml(c) {
@@ -143,7 +159,7 @@ window.teamAdmin = (function () {
           if (last.from === "role") { setState("speak"); speak(last.text, function () { if (talk) listen(); }); } else stopTalk();
         }
       }
-      drawRoles(); drawApprovals(); drawLog();
+      drawRoles(); drawApprovals(); drawLog(); drawDocs();
     } catch (e) { err = e.message; if (on) drawLog(); else box.querySelector("#tmOff").innerHTML = '<p class="note">' + esc(err) + "</p>"; }
     plan();
   }
@@ -161,6 +177,13 @@ window.teamAdmin = (function () {
     if (d.tm === "talk") return talk ? stopTalk() : startTalk();
     if (d.tmsay) { var m = msgs.find(function (x) { return x.id === d.tmsay; }); if (canSpeak && speechSynthesis.speaking) { stopTalk(); return; } if (m) speak(m.text); return; }
     if (d.tm === "report") { busy = true; drawLog(); try { await call("report", { role: role }); } catch (x) { busy = false; toast(x.message); drawLog(); return; } timer = setTimeout(refresh, 1500); return; }
+    if (d.tmdoc || d.tmnodoc) {
+      var did = d.tmdoc || d.tmnodoc; if (d.tmnodoc && !confirm("Take this off the list? No document will be sent.")) return;
+      b.disabled = true;
+      try { var r = await call("document", d.tmnodoc ? { id: did, notNeeded: true } : { id: did, number: document.getElementById("dn-" + did).value, link: document.getElementById("dl-" + did).value.trim() }); toast(d.tmnodoc ? "Taken off the list." : r.sent ? "Saved and emailed." : "Saved. Not emailed: add a link, and check that email is set up."); }
+      catch (x) { toast(x.message); b.disabled = false; }
+      return drawDocs();
+    }
     var mail = d.tmview || d.tmcopy, ap = mail && approvals.find(function (x) { return x.id === mail; });
     if (d.tmview && ap) { var v = document.getElementById("v-" + ap.id); if (v.firstChild) { v.textContent = ""; return; } var f = document.createElement("iframe"); f.className = "tm-mail"; f.title = "Email preview"; f.setAttribute("sandbox", ""); f.srcdoc = ap.html; v.appendChild(f); return; }
     if (d.tmcopy && ap) { try { await navigator.clipboard.writeText(ap.html); toast("Copied. Paste it as an HTML email in your mailing service."); } catch (x) { toast("Couldn't copy. Please try again."); } return; }

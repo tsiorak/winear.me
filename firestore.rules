@@ -357,6 +357,7 @@ service cloud.firestore {
     match /teamInvites/{id} { allow read, write: if false; }
     match /teamContacts/{id} { allow read, write: if false; }
     match /teamMail/{id} { allow read, write: if false; }
+    match /fiscalDocs/{id} { allow read, write: if false; }
     match /mailOff/{id} { allow read, write: if false; }
     // Wineries that can sell event tickets online (written by the server, read by its live feed)
     match /payouts/{id} { allow read: if true; allow write: if false; }

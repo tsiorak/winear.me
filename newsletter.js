@@ -2,7 +2,8 @@
 //   - html(): the designed e-mail, for the twice-weekly invitation to wineries (sent by hand from a mailing service)
 //     and for the monthly newsletter.
 //   - Monthly newsletter: after an administrator approves it, the server sends it to signed-in people who told Dionysus
-//     "keep me informed" and to winery owners who did not say no, each with the tours and events near them.
+//     "keep me informed" and to winery owners who did not say no, each with the tours and events coming up
+//     (near them, only for people who said yes to hearing about events near them).
 //     Every e-mail has an unsubscribe link (/newsletter-off). Needs BREVO_API_KEY (see tourflow.js).
 //   - results(): reads the results file (CSV) of the mailing service: who opened the e-mail and who did not.
 module.exports = function newsletter(ctx) {
@@ -58,7 +59,7 @@ ${n.off ? `<tr><td style="padding:22px 32px;font:13px/1.5 Arial,sans-serif;color
     const all = coming(), people = await audience(); let sent = 0, off = 0, bad = 0;
     for (const [uid, u] of people) {
       if (await fsData("mailOff", uid)) { off++; continue; }
-      const c = n.single ? { near: false, items: [] } : pick(all, u.loc, n.lang), link = offLink(uid);
+      const c = n.single ? { near: false, items: [] } : pick(all, u.taste && u.taste.informed === "yes" ? u.loc : null, n.lang), link = offLink(uid);
       try {
         const text = `${n.heading}\n\n${n.body}\n\n${c.items.map(x => `${x.title}\n${x.when}${x.where ? ", " + x.where : ""}\n${x.url}`).join("\n\n")}\n\n${n.lang === "el" ? "Διακοπή newsletter" : "Unsubscribe"}: ${link}`;
         if (await flow.sendOnce(`monthly|${n.id}|${uid}`, u.email, n.subject, text, html({ ...n, items: c.items.length ? c.items : null, near: c.near, off: link }))) sent++;

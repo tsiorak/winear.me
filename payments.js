@@ -24,7 +24,7 @@
 // Public: payouts/{wineryId} = { ready } — the winery can sell tickets online (read by the live feed).
 
 module.exports = function payments(ctx) {
-  const { crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB, liveChanged, onEvent } = ctx;
+  const { crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB, liveChanged, onEvent, onDoc, onRefund } = ctx;
   const KEY = String(process.env.STRIPE_SECRET_KEY || "").trim();
   const WH = String(process.env.STRIPE_WEBHOOK_SECRET || "").split(",").map(s => s.trim()).filter(Boolean);
   const SITE = String(process.env.SITE_URL || "https://winear.me").replace(/\/+$/, "");
@@ -226,6 +226,14 @@ module.exports = function payments(ctx) {
     return { url: s.url };
   }
   const tell = text => { try { onEvent && onEvent((TEST ? "[Stripe test mode, no real money] " : "") + text); } catch (e) { console.error(e.message); } };
+  // a payment that needs an invoice or receipt (fiscal.js); a few tries, and never a reason for the payment itself to fail
+  const paper = (fn, what) => { let n = 0; const go = () => Promise.resolve().then(fn).catch(e => { console.error("fiscal", what, e.message); if (++n < 4) setTimeout(go, n * 5000).unref(); }); go(); };
+  const paidInvoice = id => paper(async () => {
+    const i = typeof id === "object" ? id : await stripe("GET", "invoices/" + id); if (i.status !== "paid" || !(i.amount_paid > 0)) return;
+    const a = i.customer_address || {}, wid = i.subscription_details && i.subscription_details.metadata && i.subscription_details.metadata.wineryId;
+    await onDoc({ id: i.id, kind: "plan", name: i.customer_name, email: i.customer_email, vat: (i.customer_tax_ids || []).map(x => x.value).join(", "), address: [a.line1, a.line2, a.postal_code, a.city, a.country].filter(Boolean).join(", "),
+      about: ((i.lines && i.lines.data || [])[0] || {}).description || "Winear.me plan" + (wid ? " " + wid : ""), amount: i.amount_paid, tax: i.tax, cur: i.currency, pdf: i.hosted_invoice_url, test: TEST });
+  }, "invoice");
   /* A new winery that pays needs no administrator: the page is made when the payment arrives.
      Only for wineries that are NOT on the map yet; claiming a listed one always needs the administrator. */
   async function joinCheckout(u, b) {
@@ -379,7 +387,8 @@ module.exports = function payments(ctx) {
   async function refund(pay, why) {
     const extra = pay.kind === "event" ? { reverse_transfer: true, refund_application_fee: true } : {};
     if (!pay.pi) throw new Error("no payment to refund");
-    return stripe("POST", "refunds", { payment_intent: pay.pi, reason: "requested_by_customer", metadata: { why }, ...extra }, { idem: "refund-" + pay.pi });
+    const r = await stripe("POST", "refunds", { payment_intent: pay.pi, reason: "requested_by_customer", metadata: { why }, ...extra }, { idem: "refund-" + pay.pi });
+    paper(() => onRefund(pay.pi), "refund"); return r;
   }
   async function fulfill(sid, sess) {
     const s = sess || await stripe("GET", "checkout/sessions/" + sid, { expand: ["subscription"] });
@@ -392,6 +401,7 @@ module.exports = function payments(ctx) {
         if (pr && pr.data.status !== "paid") { // told once: the webhook and the guest coming back may both arrive here
           const first = await fsCommit([patchW("payments", s.id, { status: "paid", paidAt: new Date() }, { currentDocument: { updateTime: pr.updateTime } })]).then(() => true, e => { if (e.status === 400 || e.status === 409 || e.status === 412) return false; throw e; });
           if (first && r) { const w = await fsData("wineries", r.wineryId); tell(`${w && w.name || r.wineryId} paid for the ${TIER_N[r.tier]} plan (${r.period === "year" ? "yearly" : "monthly"}, subscription ${r.status}). The plan is switched on.`); }
+          if (first && sub.latest_invoice) paidInvoice(typeof sub.latest_invoice === "string" ? sub.latest_invoice : sub.latest_invoice.id);
         } else if (!pr) await fsPatch("payments", s.id, { status: "paid", paidAt: new Date() });
       } else if (s.status === "expired") await fsPatch("payments", s.id, { status: "expired" });
       return;
@@ -419,6 +429,7 @@ module.exports = function payments(ctx) {
           patchW("tourBookings", bid, b, { currentDocument: bk ? { updateTime: bk.updateTime } : { exists: false } })
         ]);
         liveChanged(); tell(`Tour payment: ${pay.qty} seat${pay.qty > 1 ? "s" : ""} on "${pay.title}" (${String(pay.start).replace("T", " ")}), ${(pay.amount / 100).toFixed(2)} ${String(pay.cur || "eur").toUpperCase()} received.`);
+        paper(() => onDoc({ id: pi, kind: "tour", name: pay.name, email: pay.email, about: `${pay.title}, ${String(pay.start).replace("T", " ")}, ${pay.qty} x`, amount: pay.amount, cur: pay.cur, test: TEST }), "tour");
       } else {
         const [wid, eid] = String(pay.ref).split("|"), w = await fsData("wineries", wid), e = w && (w.events || []).find(x => x && x.id === eid), cap = Math.round(+(e && e.cap) || 0);
         if (cap > 0 && await ticketsSold(wid, eid) + pay.qty > cap) return refundAll("sold out");
@@ -428,6 +439,7 @@ module.exports = function payments(ctx) {
             people: pay.qty, name: pay.name, email: pay.email, phone: pay.phone, message: pay.message, uid: pay.uid, status: "confirmed", reply: "", paid: pay.amount, cur: pay.cur, payment: s.id,
             createdAt: new Date(), updatedAt: new Date() }, { currentDocument: { exists: false } })
         ]);
+        paper(() => onDoc({ id: pi, kind: "event", name: pay.name, email: pay.email, seller: pay.wineryName, about: `${pay.title}, ${pay.wineryName}, ${String(pay.start).replace("T", " ")}, ${pay.qty} x`, amount: pay.amount, fee: pay.fee, cur: pay.cur, test: TEST }), "event");
       }
     });
   }
@@ -496,6 +508,7 @@ module.exports = function payments(ctx) {
         case "customer.subscription.created": case "customer.subscription.updated": case "customer.subscription.deleted":
           await syncSub(await stripe("GET", "subscriptions/" + o.id)); break; // always the fresh object, in our API version
         case "invoice.paid": case "invoice.payment_failed":
+          if (ev.type === "invoice.paid") paidInvoice(o.id);
           if (o.subscription) await syncSub(await stripe("GET", "subscriptions/" + (typeof o.subscription === "string" ? o.subscription : o.subscription.id))); break;
         case "account.updated": { const wid = o.metadata && o.metadata.wineryId; if (okId(wid)) await setPayouts(wid, acctReady(await account(o.id, true))); break; }
       }

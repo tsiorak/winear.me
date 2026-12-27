@@ -1793,9 +1793,9 @@ async function ask(text){
   const q=parseAsk(text);
   if(chat.fb==="asked"){const has0=q.cols.size||q.lo!=null||q.hi!=null||q.countries.size||q.areas.length||q.grapes.length||q.near||q.events;
     if(!has0)return sendFeedback(text);chat.fb=""}
-  const chatty=/\b(why|how|what|which|who|recommend|suggest|pair|pairing|match|goes? with|food|dish|dinner with|gift|present|difference|tell me|explain|best|should i|would you|do you|can you|is it|τι|ποι[οα]|πως|γιατι|προτειν)\b/.test(q.t);
   const has1=q.cols.size||q.lo!=null||q.hi!=null||q.countries.size||q.areas.length||q.places.length||q.grapes.length||q.near||q.view||q.winery;
-  if(chat.ai&&!q.events&&!q.near&&!q.view&&(q.hello||!has1||chatty)){await askAI();return maybeAskFeedback()}
+  // with AI on, he answers everything himself; dates, "near me" and "on the map" need the live map. No AI answer → the search
+  if(chat.ai&&!q.events&&!q.near&&!q.view&&await askAI(has1))return maybeAskFeedback();
   await askRules(text,q);maybeAskFeedback();
 }
 function maybeAskFeedback(){
@@ -1810,19 +1810,21 @@ async function sendFeedback(text){
   if(!ok)chat.fb="asked";
 }
 const rich=t=>t.split(/\n{2,}|\n(?=[-•] )/).map(par=>`<p>${esc(par.trim()).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}</p>`).join("");
-async function askAI(){
+// true = answered (or excused); false = let the search answer
+async function askAI(canSearch){
   const wait=say(`<p class="note">Dionysus is thinking…</p>`,"bot",false);
   try{
     const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chat.hist,lang:(window.WL&&WL.lang)||"en"})});
     const d=await r.json().catch(()=>({}));wait.remove();
-    if(!r.ok||!d.reply){say(`<p>${esc(d.error||"Dionysus is resting.")} Meanwhile I can still search the map for you:</p>${chips(SUGG.slice(0,3))}`,"bot",false);return}
+    if(!r.ok||!d.reply){if(canSearch)return false;say(`<p>${esc(d.error||"Dionysus is resting.")} Meanwhile I can still search the map for you:</p>${chips(SUGG.slice(0,3))}`,"bot",false);return true}
     const ws=(d.ids||[]).map(id=>all().find(w=>w.id===id)).filter(Boolean);
     let extra="";
     if(ws.length){const id="s"+(++shownN);SHOWN.set(id,{ids:ws.map(w=>w.id),label:"Dionysus's picks"});
       extra=`<div class="clist">${ws.map(w=>`<button class="cres" data-copen="${esc(w.id)}"><i style="background:${(STYLES[w.style]||STYLES.red)[1]}"></i><span><b>${esc(w.name)}</b><small>${esc(w.region)}, ${esc(w.country)}</small></span></button>`).join("")}</div><div class="acts"><button class="btn pri" data-cmap="${id}">Show ${ws.length===1?"it":"all "+ws.length} on the map</button></div>`}
     say(rich(d.reply)+extra);
     if(d.feedback){chat.fb="done";lsSet("winear-fb","sent")}
-  }catch{wait.remove();say(`<p>Dionysus is resting. Meanwhile I can still search the map for you:</p>${chips(SUGG.slice(0,3))}`,"bot",false)}
+    return true;
+  }catch{wait.remove();if(canSearch)return false;say(`<p>Dionysus is resting. Meanwhile I can still search the map for you:</p>${chips(SUGG.slice(0,3))}`,"bot",false);return true}
 }
 async function askRules(text,q){
   if(q.help||q.hello)return say(`<p>${q.hello?"Hello! ":""}Ask me things like:</p><ul><li>“sweet wines from Samos”</li><li>“Xinomavro under €25”</li><li>“wineries in Nemea”</li><li>“tastings next week in Crete”</li><li>“champagne near me”</li></ul><p class="note">Even a god keeps it simple here: I understand colours, prices, grapes, countries, wine areas, winery names and dates.</p>`);

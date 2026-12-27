@@ -4,6 +4,7 @@ window.teamAdmin = (function () {
   "use strict";
   var S, esc, rich, toast; // from index.html
   var box, roles = [], approvals = [], role = "ceo", msgs = [], busy = false, timer = 0, on = null, lastSpoken = "", err = "";
+  var SHORT = { ceo: "CEO", coo: "COO", finance: "Finance", marketing: "Marketing", sales: "Sales", events: "Events", tours: "Tours" };
   var KINDS = { send: "Send", publish: "Publish", spend: "Spend", price: "Price", booking: "Booking", other: "Other" };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var seen = {}; try { seen = JSON.parse(ls("winear.teamSeen") || "{}") || {}; } catch (e) {}
@@ -67,7 +68,7 @@ window.teamAdmin = (function () {
   /* ---------- drawing ---------- */
   function shell() {
     box.innerHTML = '<h2 class="adm-h">Your team</h2><div id="tmOff"></div><div id="tmOn" hidden><button type="button" class="btn" id="tmWait" data-tm="wait" hidden></button>' +
-      '<div class="tm"><div class="tm-roles" role="group" aria-label="Team members"></div><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
+      '<div class="tm"><div class="tm-side"><div class="tm-roles" role="group" aria-label="Team members"></div><div id="tmTasks" class="tm-tasks"></div><form id="tmAdd" class="tm-add"><label class="sr" for="tmNew">New task</label><input id="tmNew" maxlength="200" placeholder="New task"><label class="sr" for="tmDue">Due date, optional</label><input id="tmDue" type="date"><button class="btn">Add</button></form></div><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
       '<div class="tm-log" id="tmLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>' +
       '<form class="tm-form" id="tmForm"><label class="sr" for="tmText">Your message</label><textarea id="tmText" rows="2" maxlength="4000" placeholder="Write a message"></textarea>' +
       '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div><div id="tmDocs"></div>' +
@@ -80,11 +81,31 @@ window.teamAdmin = (function () {
     b.classList.toggle("on", talk); b.setAttribute("aria-pressed", String(talk));
   }
   function drawRoles() {
-    box.querySelector(".tm-roles").innerHTML = roles.map(function (r) {
-      var fresh = r.lastAt > (seen[r.id] || 0) && r.id !== role;
-      return '<button type="button" data-tmrole="' + esc(r.id) + '" aria-pressed="' + (r.id === role) + '">' + esc(r.name) + (r.busy ? ' <small>working…</small>' : fresh ? ' <span class="badge">new</span>' : "") + "</button>";
+    // every member is a star: the CEO in the middle, the directors around. The number inside = open tasks
+    var el = box.querySelector(".tm-roles"), had = el.contains(document.activeElement) && document.activeElement.dataset.tmrole, around = roles.filter(function (r) { return r.id !== "ceo"; }), n = around.length || 1;
+    var at = function (i, of, rad, c) { var t = -Math.PI / 2 + 2 * Math.PI * i / of; return [c + rad * Math.cos(t), c + rad * Math.sin(t)]; }, pts = [];
+    for (var i = 0; i < 10; i++) pts.push(at(i, 10, i % 2 ? 26 : 46, 50).map(function (v) { return v.toFixed(1); }).join(","));
+    var star = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + pts.join(" ") + '"/></svg>';
+    el.innerHTML = '<svg class="ln" viewBox="0 0 380 380" aria-hidden="true">' + around.map(function (r, k) { var p = at(k, n, 66, 190), q = at(k, n, 84, 190); return Math.abs(p[0] - 190) < 5 ? "" : '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '"/>'; }).join("") + "</svg>" + roles.map(function (r) {
+      var fresh = r.lastAt > (seen[r.id] || 0) && r.id !== role, p = r.id === "ceo" ? [190, 190] : at(around.indexOf(r), n, 134, 190), word = r.busy ? "working" : fresh ? "new" : "", open = (r.tasks || []).filter(function (t) { return !t.done; }).length;
+      return '<button type="button" data-tmrole="' + esc(r.id) + '" class="' + (r.id === "ceo" ? "ceo " : "") + word + '" style="left:' + (p[0] / 3.8).toFixed(2) + "%;top:" + (p[1] / 3.8).toFixed(2) + '%" aria-pressed="' + (r.id === role) + '" aria-label="' + esc(r.name + ", " + open + (open === 1 ? " open task" : " open tasks") + (word ? ", " + word : "")) + '"><i aria-hidden="true">' + star + "<b>" + open + "</b></i><span>" + esc(SHORT[r.id] || r.name) + "</span>" + (word ? "<small>" + word + "</small>" : "") + "</button>";
     }).join("");
+    drawTasks();
+    if (had) { var f = el.querySelector('[data-tmrole="' + had + '"]'); if (f) f.focus({ preventScroll: true }); }
     box.querySelector("#tmName").textContent = nameOf(role); box.querySelector("#tmCsvL").hidden = role !== "marketing";
+  }
+  var taskSig = "";
+  function drawTasks() {
+    var r = roles.find(function (x) { return x.id === role; }); if (!r) return;
+    var sig = role + JSON.stringify(r.tasks); if (sig === taskSig) return; taskSig = sig;
+    var today = new Date().toLocaleDateString("en-CA"), row = function (t) { return '<li><label><input type="checkbox" data-tmtask="' + esc(t.id) + '"' + (t.done ? " checked" : "") + "><span>" + esc(t.title) + (t.due ? " <small>" + (!t.done && t.due < today ? "Late, " : "") + "due " + esc(new Date(t.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })) + "</small>" : "") + '</span></label><button type="button" data-tmdrop="' + esc(t.id) + '" aria-label="' + esc("Remove: " + t.title) + '">✕</button></li>'; };
+    var open = (r.tasks || []).filter(function (t) { return !t.done; }).sort(function (a, b) { return (a.due || "9").localeCompare(b.due || "9"); }), done = (r.tasks || []).filter(function (t) { return t.done; });
+    box.querySelector("#tmTasks").innerHTML = "<h3>" + esc(r.name) + ": tasks</h3>" + (open.length ? "<ul>" + open.map(row).join("") + "</ul>" : "<p>No open tasks. Add one, or ask in the chat for a plan.</p>") + (done.length ? "<details><summary>Done (" + done.length + ")</summary><ul>" + done.map(row).join("") + "</ul></details>" : "") +
+      "<details" + (open.length ? "" : " open") + "><summary>Always looks after</summary><ul class=\"du\">" + (r.duties || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></details>";
+  }
+  async function task(body) {
+    try { await call("task", Object.assign({ role: role }, body)); } catch (x) { toast(x.message); taskSig = ""; refresh(); return false; }
+    refresh(); return true;
   }
   function apCard(a) {
     var open = a.status === "pending";
@@ -172,7 +193,8 @@ window.teamAdmin = (function () {
   async function click(e) {
     var b = e.target.closest("button"); if (!b) return; e.stopPropagation(); // the page's own click handler would switch the button off
     var d = b.dataset;
-    if (d.tmrole) { if (d.tmrole === role) return; stopTalk(); role = d.tmrole; msgs = []; busy = false; drawRoles(); drawLog(); return refresh(); }
+    if (d.tmrole) { if (d.tmrole === role) return; stopTalk(); role = d.tmrole; msgs = []; busy = false; drawRoles(); drawLog(); if (matchMedia("(max-width:760px)").matches) box.querySelector("#tmTasks").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); return refresh(); }
+    if (d.tmdrop) { if (confirm("Remove this task?")) task({ action: "remove", id: d.tmdrop }); return; }
     if (d.tm === "wait") return box.querySelector("#tmAppr").scrollIntoView({ behavior: "smooth" });
     if (d.tm === "talk") return talk ? stopTalk() : startTalk();
     if (d.tmsay) { var m = msgs.find(function (x) { return x.id === d.tmsay; }); if (canSpeak && speechSynthesis.speaking) { stopTalk(); return; } if (m) speak(m.text); return; }
@@ -197,9 +219,12 @@ window.teamAdmin = (function () {
     S = page.S; esc = page.esc; rich = page.rich; toast = page.toast;
     if (box !== el) {
       box = el; shell(); box.addEventListener("click", click);
-      box.addEventListener("submit", function (e) { e.preventDefault(); var v = box.querySelector("#tmText").value.trim(); if (v) send(v); });
+      box.addEventListener("submit", function (e) { e.preventDefault();
+        if (e.target.id === "tmAdd") { var n = box.querySelector("#tmNew"), w = box.querySelector("#tmDue"); if (n.value.trim()) task({ action: "add", title: n.value.trim(), due: w.value }).then(function (ok) { if (ok) { n.value = ""; w.value = ""; } }); return; }
+        var v = box.querySelector("#tmText").value.trim(); if (v) send(v); });
       box.addEventListener("keydown", function (e) { if (e.target.id === "tmText" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); box.querySelector("#tmSend").click(); } });
       box.addEventListener("change", async function (e) {
+        if (e.target.dataset.tmtask) return task({ action: e.target.checked ? "done" : "open", id: e.target.dataset.tmtask });
         if (e.target.id !== "tmCsv" || !e.target.files[0]) return; var file = e.target.files[0]; e.target.value = "";
         if (file.size > 2e6) return toast("This file is too big (2 MB at most).");
         try { await call("results", { csv: await file.text() }); busy = true; drawLog(); refresh(); } catch (x) { toast(x.message); }

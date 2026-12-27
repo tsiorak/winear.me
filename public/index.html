@@ -148,12 +148,33 @@ button{cursor:pointer}
 .adm-team{padding:clamp(24px,4vw,48px) max(5vw,16px) 0;max-width:1000px;width:100%;margin:0 auto;flex:none}
 .adm-team .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .adm-team .acts{display:flex;flex-wrap:wrap;gap:8px}
-.tm{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:18px 0 10px;background:var(--card)}
-.tm-roles{display:flex;flex-direction:column;border-right:1px solid var(--line);padding:8px;gap:2px}
-.tm-roles button{min-height:44px;border:0;border-radius:10px;background:none;text-align:left;padding:6px 10px;font-weight:500;font-size:15px}
-.tm-roles button:hover,.tm-roles button[aria-pressed=true]{background:var(--soft)}
-.tm-roles button[aria-pressed=true]{font-weight:700}
-.tm-roles small{color:var(--mute);font-weight:400}
+.tm{display:grid;grid-template-columns:minmax(300px,400px) 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:18px 0 10px;background:var(--card)}
+.tm-side{background:#4a0f24;color:#fff;padding:14px;min-width:0}
+.tm-roles{position:relative;width:100%;max-width:380px;aspect-ratio:1;margin:0 auto}
+.tm-roles .ln{position:absolute;inset:0;width:100%;height:100%;stroke:#d7ae4e;stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round}
+.tm-roles button{position:absolute;width:26%;transform:translate(-50%,-50%);border:0;border-radius:14px;background:none;color:#fff;padding:0 0 3px;font-weight:600;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center}
+.tm-roles i{position:relative;display:block;width:76%;aspect-ratio:1;font-style:normal}.tm-roles i svg{width:100%;height:100%;display:block;overflow:visible}
+.tm-roles i b{position:absolute;inset:4% 0 0;display:grid;place-items:center;color:#4a0f24;font-size:16px}
+.tm-roles polygon{fill:#d7ae4e;stroke:#d7ae4e;stroke-width:9;stroke-linejoin:round}
+.tm-roles button.ceo{width:32%;font-size:17px}.tm-roles .ceo i{width:82%}.tm-roles .ceo i b{font-size:22px}
+.tm-roles button:hover polygon{fill:#ecca78;stroke:#ecca78}
+.tm-roles button[aria-pressed=true] polygon{fill:#fff;stroke:#fff}
+.tm-roles button[aria-pressed=true]>span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.tm-roles button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tm-roles small{font-weight:500;font-size:11px;color:#ffe7a8}
+@media(prefers-reduced-motion:no-preference){.tm-roles .working i{animation:tmTwinkle .9s ease-in-out infinite alternate}}
+@keyframes tmTwinkle{from{transform:scale(.9)}to{transform:scale(1.1)}}
+.tm-tasks{scroll-margin-top:76px;border-top:1px solid #ffffff40;margin-top:10px;padding-top:12px;font-size:15px}
+.tm-tasks h3{font-size:18px;margin:0 0 6px;color:#fff}.tm-tasks p{margin:0 0 6px;color:#f0dbe2}
+.tm-tasks ul{list-style:none;margin:0;padding:0}.tm-tasks li{display:flex;align-items:flex-start;gap:4px}
+.tm-tasks label{flex:1;display:flex;gap:10px;padding:8px 0;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.tm-tasks input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#d7ae4e}.tm-tasks small{color:#ffe7a8;display:block}
+.tm-tasks input:checked+span{text-decoration:line-through;color:#f0dbe2}
+.tm-tasks li button{border:0;background:none;color:#f0dbe2;width:36px;height:36px;flex:none;border-radius:8px}.tm-tasks li button:hover{background:#ffffff26}
+.tm-tasks .du li{padding:3px 0;color:#f0dbe2}
+.tm-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tm-add input{min-height:42px;border:0;border-radius:10px;padding:0 10px;font-size:16px;background:#fffafb;color:#2a1019;min-width:0;color-scheme:light}
+.tm-add #tmNew{flex:1 1 100%}.tm-add #tmDue{flex:1}
+.tm-chat{min-width:0;scroll-margin-top:70px}
 .tm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
 .tm-log{height:min(52vh,460px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
 .tm-m{max-width:min(88%,62ch);overflow-wrap:anywhere}.tm-m p{margin:4px 0}
@@ -174,7 +195,7 @@ button{cursor:pointer}
 .tm-h{font-size:21px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
 .tm-mail{width:100%;height:560px;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff}
 .tm-det{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}.adm-team summary{cursor:pointer;padding:6px 0}
-@media(max-width:700px){.tm{grid-template-columns:1fr}.tm-roles{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.tm-roles button{flex:none;white-space:nowrap}}
+@media(max-width:760px){.tm{grid-template-columns:1fr}}
 .adm-empty{border:2px dashed var(--line);border-radius:20px;padding:48px 24px;text-align:center;color:var(--mute)}
 .adm-empty h2{font-size:28px;color:var(--ink);margin-bottom:8px}
 .dlg{position:fixed;inset:0;z-index:1600;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--wine-d) 50%,transparent)}
@@ -2014,7 +2035,7 @@ function openAdmin(){
   $("#adminPage").hidden=false;$("#admClose").focus();renderAdminPage();
   if(location.hash!=="#admin")history.replaceState(null,"","#admin");
   // AI team (CEO and directors): its script is loaded only here
-  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261226f";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
+  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261227b";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
 }
 function closeAdmin(){$("#adminPage").hidden=true;if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}
 $("#admClose").onclick=closeAdmin;

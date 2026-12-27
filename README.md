@@ -40,6 +40,7 @@ To go live: repeat 1–5 with live-mode keys.
 ## AI team on the Administrator page (Dec 2026)
 Code: `team.js` (server, no packages) and `public/team-admin.js` (loaded only on the Administrator page). A CEO and six directors (operations, finance, marketing, sales, events, tours), each with its own chat, in writing or by voice.
 - **CEO** can ask the directors, answers with one summary, and draws charts from the site's data (users, bookings, payments, plans, tour seats, wineries). Every administrator sees the same chats.
+- **Tasks**: on the page every member is a star around the CEO, with the number of open tasks inside. Administrators add, tick and remove tasks; the CEO can give tasks to directors, and each role keeps its own list.
 - **Approvals**: a director puts a finished proposal in the list; an administrator approves or rejects it. Nothing is sent, published or paid by the server: after approval the director hands over the final text for the administrator to use.
 - **Weekly reports**: Mondays from 08:00 Athens time, six directors and then the CEO. If the app was asleep, they are written when it wakes or when an administrator opens the page.
 - **Finance**: a winery's plan switches on by itself when Stripe confirms the payment, and finance is told. A **new** winery can choose a paid plan in "I'm a winery" and its page is made when the payment arrives, without approval; claiming a winery that is already on the map always needs the administrator. Finance can look up who has paid for plans and tours.

@@ -2,8 +2,8 @@
 // No packages. Administrators only (Firebase sign-in, same check as payments.js).
 //
 // Environment settings:
-//   ANTHROPIC_API_KEY or TEAM_API_KEY  needed. TEAM_API_KEY turns on only the team; ANTHROPIC_API_KEY also
-//                                      turns on the public Dionysus chat.
+//   ANTHROPIC_API_KEY or TEAM_API_KEY  needed. Either one also turns on Dionysus's AI
+//                                      chat for visitors (DIONYSUS_AI=off stops that).
 //   FIREBASE_SERVICE_ACCOUNT           needed: chats and approvals are kept in Firestore.
 //   TEAM_MODEL_CEO, TEAM_MODEL_FINANCE, ... Claude model of one role (see MODELS); TEAM_MODEL sets it for all roles.
 //   TEAM_DAILY_CALLS                   most AI calls per day, to cap the cost (default 200).

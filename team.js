@@ -12,6 +12,7 @@
 //   teamChats/{role}      { msgs: [{ id, from: user|role|event|error, by, text, at, kind }] }  last KEEP messages
 //   teamApprovals/{id}    { role, title, details, kind, cost, status: pending|approved|rejected, at, by, note, decidedAt }
 //   teamTasks/{role}      { items: [task] }  open tasks and the last 20 finished ones
+//   teamAccess/{uid}      { roles, approve }  which members an extra administrator may talk to (set by a main administrator)
 //   teamReports/{monday}  one per weekly report round: { status: running|done, at, tries, roles: [finished roles] }
 //
 // The team writes text, looks things up and asks for approval. The only thing the server sends for a director is the
@@ -77,7 +78,7 @@ const DIRECTORS = Object.keys(ROLES).filter(r => r !== "ceo");
 const KEEP = 80, HISTORY = 24, MAX_ROUNDS = 5, REPORT_HOUR = 8, TZ = "Europe/Athens";
 
 module.exports = function team(ctx) {
-  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal, members } = ctx;
+  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins, fsWhere } = ctx;
   const KEY = String(process.env.TEAM_API_KEY || process.env.ANTHROPIC_API_KEY || "").trim();
   const modelOf = role => String(process.env["TEAM_MODEL_" + role.toUpperCase()] || process.env.TEAM_MODEL || MODELS[role]).trim();
   const API = process.env.ANTHROPIC_API_BASE || "https://api.anthropic.com";
@@ -395,6 +396,11 @@ ${f}`;
     else start(turn("events", { from: "event", kind: "notify", text: head + "\n" + text }));
     return sendJson(res, 202, { ok: true });
   }
+  // a main administrator talks to everyone; an extra administrator only to the members chosen for them (none at first)
+  async function accessOf(u) {
+    if (u.verified && admins.includes(u.email)) return { main: true, approve: true, can: () => true };
+    const a = await fsGetPriv("teamAccess", u.uid) || {}, roles = (a.roles || []).filter(isRole); return { main: false, approve: a.approve === true, can: r => roles.includes(r) };
+  }
   async function api(req, res, p) {
     const u = await who(req).catch(() => null);
     if (!u) return sendJson(res, 401, { error: "Please sign in again." });
@@ -402,25 +408,41 @@ ${f}`;
     const path = p.slice("/api/team/".length), q = new URL(req.url, "http://x").searchParams;
     if (!ON) return sendJson(res, 200, { on: false, missing: [KEY ? "" : "ANTHROPIC_API_KEY", DB ? "" : "FIREBASE_SERVICE_ACCOUNT"].filter(Boolean) });
 
+    const me = await accessOf(u), no = what => sendJson(res, 403, { error: what || "You don't have access to this member of the team. The main administrator can give it." });
     if (req.method === "GET" && path === "state") {
       start(weekly()); start(newsletter()); start(monthly());
       const ids = Object.keys(ROLES), [ap, chats, tasks] = await Promise.all([listApprovals(), Promise.all(ids.map(readChat)), Promise.all(ids.map(readTasks))]);
-      return sendJson(res, 200, { on: true, mail: flow.MAIL, approvals: ap.map(({ action, ...a }) => a), roles: Object.keys(ROLES).map((id, i) => {
+      return sendJson(res, 200, { on: true, main: me.main, approve: me.approve, mail: flow.MAIL, approvals: ap.filter(a => me.can(a.role)).map(({ action, ...a }) => a), roles: Object.keys(ROLES).map((id, i) => {
         const own = chats[i].filter(m => m.from === "role" || m.kind === "notify");
-        return { id, name: ROLES[id].name, duties: DUTIES[id], tasks: tasks[i], busy: !!busy.get(id), lastAt: own.length ? own[own.length - 1].at : 0 };
+        return { id, locked: !me.can(id), name: ROLES[id].name, duties: DUTIES[id], tasks: tasks[i], busy: !!busy.get(id), lastAt: own.length ? own[own.length - 1].at : 0 };
       }) });
     }
+    if (req.method === "GET" && path === "access") { // for the main administrator: who may talk to whom
+      if (!me.main) return no("Only the main administrator can see this.");
+      const list = (await fsWhere("users", { admin: true }, 200)).filter(x => !admins.includes(String(x.data.email || "").toLowerCase()));
+      return sendJson(res, 200, { admins: await Promise.all(list.map(async x => { const a = await fsGetPriv("teamAccess", x.id) || {}; return { uid: x.id, name: x.data.name || "", email: x.data.email || "", roles: (a.roles || []).filter(isRole), approve: a.approve === true }; })) });
+    }
+    if (req.method === "GET" && ["members", "proof", "documents"].includes(path) && !me.can("finance")) return no();
     if (req.method === "GET" && path === "members") { const [checks, subs] = await Promise.all([members.checks(), members.subs()]); return sendJson(res, 200, { checks: checks.map(({ sid, uid, ...c }) => c), subs }); }
     if (req.method === "GET" && path === "proof") { const f = await members.readFile(String(q.get("w") || "").replace(/[^\w-]/g, "")); return f ? sendJson(res, 200, f) : sendJson(res, 404, { error: "The document is no longer kept." }); }
     if (req.method === "GET" && path === "documents") return sendJson(res, 200, { docs: (await fiscal.list()).slice(0, 200) });
     if (req.method === "GET" && path === "chat") {
-      const role = q.get("role") || ""; if (!isRole(role)) return sendJson(res, 400, { error: "Unknown role" });
+      const role = q.get("role") || ""; if (!isRole(role)) return sendJson(res, 400, { error: "Unknown role" }); if (!me.can(role)) return no();
       const wasBusy = !!busy.get(role); // read before the chat, so "not busy" means the answer is in it
       return sendJson(res, 200, { role, busy: wasBusy, msgs: (await readChat(role)).filter(m => m.kind !== "ask") });
     }
     if (req.method !== "POST") return sendJson(res, 404, { error: "Not found" });
     let b; try { b = JSON.parse(await readBody(req, path === "results" ? 3e6 : 40000)); } catch { return sendJson(res, 400, { error: "Bad request" }); }
 
+    if (path === "access") {
+      if (!me.main) return no("Only the main administrator can change this.");
+      const uid = String(b.uid || ""), x = /^[\w-]{1,128}$/.test(uid) && await fsGetPriv("users", uid); if (!x || x.admin !== true) return sendJson(res, 409, { error: "This person is no longer an administrator." });
+      await fsPut("teamAccess", uid, { roles: [...new Set(Array.isArray(b.roles) ? b.roles.map(String) : [])].filter(isRole), approve: b.approve === true, by: u.email, at: Date.now() });
+      return sendJson(res, 200, { ok: true });
+    }
+    const needs = { send: b.role, report: b.role, task: b.role, results: "marketing", member: "finance", document: "finance" }[path];
+    if (needs !== undefined && isRole(String(needs)) && !me.can(String(needs))) return no();
+    if (path === "member" && !me.approve) return no("You can talk to finance, but decisions are for the main administrator.");
     if (path === "send" || path === "report") {
       const role = String(b.role || ""); if (!isRole(role)) return sendJson(res, 400, { error: "Unknown role" });
       if (busy.get(role)) return sendJson(res, 409, { error: "Still working on the last answer." });
@@ -451,6 +473,7 @@ ${f}`;
     if (path === "decide") {
       const id = String(b.id || ""), yes = b.decision === "approve";
       if (!/^[a-z0-9]{8,40}$/.test(id) || !["approve", "reject"].includes(b.decision)) return sendJson(res, 400, { error: "Bad request" });
+      const what = await fsGetPriv("teamApprovals", id); if (what && !me.can(what.role)) return no(); if (!me.approve) return no("Approvals are for the main administrator.");
       const note = clean(b.note, 1000), by = u.name || u.email;
       const a = await inLine("approvals", async () => {
         const x = await fsGetPriv("teamApprovals", id); if (!x || x.status !== "pending") return null;

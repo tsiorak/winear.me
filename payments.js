@@ -263,7 +263,7 @@ module.exports = function payments(ctx) {
         patchW("wineryRequests", uid, { status: "approved", wineryId: wid, decidedAt: now, by: "payment" }, { currentDocument: { updateTime: rq.updateTime } }),
         patchW("gold", wid, { wineryName: clean(r.wineryName, 120) })
       ]);
-      note = `New winery ${clean(r.wineryName, 120)} (${clean(r.wineryPlace, 120)}) made its own page by paying, without administrator approval.`;
+      note = `New winery ${clean(r.wineryName, 120)} (${clean(r.wineryPlace, 120)}) has its own page now: it paid and its document was accepted.`;
     });
     if (note) tell(note); liveChanged(true);
   }

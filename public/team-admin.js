@@ -5,6 +5,7 @@ window.teamAdmin = (function () {
   var S, esc, rich, toast; // from index.html
   var box, roles = [], approvals = [], role = "ceo", msgs = [], busy = false, timer = 0, on = null, lastSpoken = "", err = "";
   var SHORT = { ceo: "CEO", coo: "COO", finance: "Finance", marketing: "Marketing", sales: "Sales", events: "Events", tours: "Tours" };
+  var me = { main: false, approve: false };
   var KINDS = { send: "Send", publish: "Publish", spend: "Spend", price: "Price", booking: "Booking", other: "Other" };
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var seen = {}; try { seen = JSON.parse(ls("winear.teamSeen") || "{}") || {}; } catch (e) {}
@@ -19,6 +20,7 @@ window.teamAdmin = (function () {
   }
   var visible = function () { return box && box.isConnected && !document.getElementById("adminPage").hidden; };
   var time = function (t) { return new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+  var locked = function (id) { var r = roles.find(function (x) { return x.id === id; }); return !!(r && r.locked); };
   var nameOf = function (id) { var r = roles.find(function (x) { return x.id === id; }); return r ? r.name : id; };
 
   /* ---------- voice: the browser's own speech recognition and reading aloud ---------- */
@@ -68,10 +70,10 @@ window.teamAdmin = (function () {
   /* ---------- drawing ---------- */
   function shell() {
     box.innerHTML = '<h2 class="adm-h">Your team</h2><div id="tmOff"></div><div id="tmOn" hidden><button type="button" class="btn" id="tmWait" data-tm="wait" hidden></button>' +
-      '<div class="tm"><div class="tm-side"><div class="tm-roles" role="group" aria-label="Team members"></div><div id="tmTasks" class="tm-tasks"></div><form id="tmAdd" class="tm-add"><label class="sr" for="tmNew">New task</label><input id="tmNew" maxlength="200" placeholder="New task"><label class="sr" for="tmDue">Due date, optional</label><input id="tmDue" type="date"><button class="btn">Add</button></form></div><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
+      '<div class="tm"><div class="tm-side"><div class="tm-roles" role="group" aria-label="Team members"></div><div id="tmTasks" class="tm-tasks"></div><form id="tmAdd" class="tm-add"><label class="sr" for="tmNew">New task</label><input id="tmNew" maxlength="200" placeholder="New task"><label class="sr" for="tmDue">Due date, optional</label><input id="tmDue" type="date"><button class="btn">Add</button></form></div><p id="tmNone" class="tm-none" hidden>The main administrator hasn\'t given you access to a member of the team yet.</p><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
       '<div class="tm-log" id="tmLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>' +
       '<form class="tm-form" id="tmForm"><label class="sr" for="tmText">Your message</label><textarea id="tmText" rows="2" maxlength="4000" placeholder="Write a message"></textarea>' +
-      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div><div id="tmMem"></div><div id="tmDocs"></div>' +
+      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div><div id="tmAcc"></div><div id="tmMem"></div><div id="tmDocs"></div>' +
       '<p class="note">Every Monday morning each director writes a report here and the CEO sums them up. On Tuesdays and Fridays marketing prepares an email for wineries, and once a month a newsletter. The team prepares and asks. Availability emails to wineries and the monthly newsletter are sent from here only after you approve them. Your messages and the site\'s totals go to Anthropic\'s Claude. For voice input, your browser may send the sound to its maker (Google or Apple).</p></div>';
     box.querySelector("#tmLang").value = lang; drawTalk();
   }
@@ -87,8 +89,8 @@ window.teamAdmin = (function () {
     for (var i = 0; i < 10; i++) pts.push(at(i, 10, i % 2 ? 26 : 46, 50).map(function (v) { return v.toFixed(1); }).join(","));
     var star = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="' + pts.join(" ") + '"/></svg>';
     el.innerHTML = '<svg class="ln" viewBox="0 0 380 380" aria-hidden="true">' + around.map(function (r, k) { var p = at(k, n, 66, 190), q = at(k, n, 84, 190); return Math.abs(p[0] - 190) < 5 ? "" : '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '"/>'; }).join("") + "</svg>" + roles.map(function (r) {
-      var fresh = r.lastAt > (seen[r.id] || 0) && r.id !== role, p = r.id === "ceo" ? [190, 190] : at(around.indexOf(r), n, 134, 190), word = r.busy ? "working" : fresh ? "new" : "", open = (r.tasks || []).filter(function (t) { return !t.done; }).length;
-      return '<button type="button" data-tmrole="' + esc(r.id) + '" class="' + (r.id === "ceo" ? "ceo " : "") + word + '" style="left:' + (p[0] / 3.8).toFixed(2) + "%;top:" + (p[1] / 3.8).toFixed(2) + '%" aria-pressed="' + (r.id === role) + '" aria-label="' + esc(r.name + ", " + open + (open === 1 ? " open task" : " open tasks") + (word ? ", " + word : "")) + '"><i aria-hidden="true">' + star + "<b>" + open + "</b></i><span>" + esc(SHORT[r.id] || r.name) + "</span>" + (word ? "<small>" + word + "</small>" : "") + "</button>";
+      var fresh = r.lastAt > (seen[r.id] || 0) && r.id !== role, p = r.id === "ceo" ? [190, 190] : at(around.indexOf(r), n, 134, 190), word = r.locked ? "locked" : r.busy ? "working" : fresh ? "new" : "", open = (r.tasks || []).filter(function (t) { return !t.done; }).length;
+      return '<button type="button" data-tmrole="' + esc(r.id) + '" class="' + (r.id === "ceo" ? "ceo " : "") + word + '" style="left:' + (p[0] / 3.8).toFixed(2) + "%;top:" + (p[1] / 3.8).toFixed(2) + '%" aria-pressed="' + (r.id === role) + '" aria-label="' + esc(r.name + ", " + open + (open === 1 ? " open task" : " open tasks") + (word ? ", " + word : "")) + '"><i aria-hidden="true">' + star + "<b>" + (r.locked ? "🔒" : open) + "</b></i><span>" + esc(SHORT[r.id] || r.name) + "</span>" + (word ? "<small>" + word + "</small>" : "") + "</button>";
     }).join("");
     drawTasks();
     if (had) { var f = el.querySelector('[data-tmrole="' + had + '"]'); if (f) f.focus({ preventScroll: true }); }
@@ -111,7 +113,7 @@ window.teamAdmin = (function () {
     var open = a.status === "pending";
     return '<div class="req"><small>' + esc(nameOf(a.role)) + " · " + esc(KINDS[a.kind] || a.kind) + " · Cost: " + esc(a.cost || "not given") + " · " + esc(time(a.at)) + "</small><b>" + esc(a.title) + '</b><details><summary>Read what you approve</summary><div class="tm-det">' + esc(a.details) + "</div></details>" +
       (a.html ? '<div class="acts"><button type="button" class="btn" data-tmview="' + esc(a.id) + '">Preview email</button>' + (a.status === "approved" ? '<button type="button" class="btn" data-tmcopy="' + esc(a.id) + '">Copy HTML for your mailing service</button>' : "") + '</div><div id="v-' + esc(a.id) + '"></div>' : "") +
-      (open ? '<label class="sr" for="n-' + esc(a.id) + '">Note</label><input id="n-' + esc(a.id) + '" class="tm-note" maxlength="1000" placeholder="Note (optional)"><div class="acts"><button type="button" class="btn pri" data-tmyes="' + esc(a.id) + '">Approve</button><button type="button" class="btn" data-tmno="' + esc(a.id) + '">Reject</button></div>'
+      (open && !me.approve ? "<small>Waiting for the main administrator</small>" : open ? '<label class="sr" for="n-' + esc(a.id) + '">Note</label><input id="n-' + esc(a.id) + '" class="tm-note" maxlength="1000" placeholder="Note (optional)"><div class="acts"><button type="button" class="btn pri" data-tmyes="' + esc(a.id) + '">Approve</button><button type="button" class="btn" data-tmno="' + esc(a.id) + '">Reject</button></div>'
         : "<small><b>" + esc(a.status) + "</b> " + esc(a.by || "") + (a.decidedAt ? " · " + esc(time(a.decidedAt)) : "") + (a.note ? " · " + esc(a.note) : "") + "</small>") + "</div>";
   }
   var apSig = "";
@@ -126,10 +128,24 @@ window.teamAdmin = (function () {
       (done.length ? '<details class="tm-old"><summary>Decided (' + done.length + ")</summary>" + done.slice(0, 30).map(apCard).join("") + "</details>" : "");
     for (var id in kept) { var el = document.getElementById(id); if (el) el.value = kept[id]; }
   }
+  /* the main administrator chooses who talks to whom */
+  var accSig = "";
+  async function drawAccess(force) {
+    var el = box.querySelector("#tmAcc"); if (!me.main) { el.innerHTML = ""; return; }
+    if (!force && drawAccess.at > Date.now() - 60000) return; drawAccess.at = Date.now();
+    var list; try { list = (await call("access")).admins; } catch (e) { return; }
+    var sig = JSON.stringify(list); if (sig === accSig) return; accSig = sig; var was = el.querySelector("details"), open = !!(was && was.open);
+    el.innerHTML = '<details class="tm-old"' + (open ? " open" : "") + "><summary><b>Who talks to whom</b> (" + list.length + ')</summary><p class="note">Every administrator sees the rest of this page. Here you choose which members of the team each one can open. Anyone who can talk to the CEO can learn what the other members know.</p>' +
+      (list.map(function (a) { return '<fieldset class="req tm-acc" data-uid="' + esc(a.uid) + '"><legend>' + esc(a.name || a.email) + "</legend><small>" + esc(a.email) + "</small><div>" + roles.map(function (r) { return '<label><input type="checkbox" data-r="' + esc(r.id) + '"' + (a.roles.indexOf(r.id) >= 0 ? " checked" : "") + "> " + esc(SHORT[r.id] || r.name) + "</label>"; }).join("") + '</div><label><input type="checkbox" data-ok' + (a.approve ? " checked" : "") + "> May also approve what these members propose</label></fieldset>"; }).join("") || '<p class="note">There are no other administrators yet. Make someone an administrator under Users on this page, then choose here.</p>') + "</details>";
+  }
+  async function saveAccess(f) {
+    var body = { uid: f.dataset.uid, approve: f.querySelector("[data-ok]").checked, roles: Array.prototype.map.call(f.querySelectorAll("[data-r]:checked"), function (i) { return i.dataset.r; }) };
+    try { await call("access", body); toast("Saved."); } catch (x) { toast(x.message); accSig = ""; } drawAccess(true);
+  }
   /* ownership checks and subscriptions, shown with the finance chat */
   var memSig = "", PL = { bronze: "Bronze", silver: "Silver", gold: "Gold" };
   async function drawMembers() {
-    var el = box.querySelector("#tmMem"); if (role !== "finance") { el.innerHTML = ""; memSig = ""; return; }
+    var el = box.querySelector("#tmMem"); if (role !== "finance" || locked(role)) { el.innerHTML = ""; memSig = ""; return; }
     var m; try { m = await call("members"); } catch (e) { return; }
     if (role !== "finance") return; var sig = JSON.stringify(m); if (sig === memSig) return; memSig = sig;
     var kept = {}; el.querySelectorAll("input").forEach(function (i) { kept[i.id] = i.value; });
@@ -162,7 +178,7 @@ window.teamAdmin = (function () {
   /* invoices and receipts, shown with the finance chat */
   var docSig = "";
   async function drawDocs() {
-    var el = box.querySelector("#tmDocs"); if (role !== "finance") { el.innerHTML = ""; docSig = ""; return; }
+    var el = box.querySelector("#tmDocs"); if (role !== "finance" || locked(role)) { el.innerHTML = ""; docSig = ""; return; }
     var docs; try { docs = (await call("documents")).docs; } catch (e) { return; }
     if (role !== "finance") return; var sig = JSON.stringify(docs); if (sig === docSig) return; docSig = sig; // keep what is being typed
     var kept = {}; el.querySelectorAll("input").forEach(function (i) { kept[i.id] = i.value; });
@@ -200,9 +216,14 @@ window.teamAdmin = (function () {
     if (document.hidden && !busy) return plan();
     var mine = role;
     try {
-      var got = await Promise.all([call("state"), on === false ? null : call("chat?role=" + mine)]), st = got[0], ch = got[1];
+      var st, ch = null;
+      if (roles.length && !locked(mine)) { var got = await Promise.all([call("state"), call("chat?role=" + mine)]); st = got[0]; ch = got[1]; }
+      else { // first time, or a member this administrator has no access to: find one they may talk to
+        st = await call("state"); if (st.on) { roles = st.roles; if (locked(mine)) { var first = roles.find(function (r) { return !r.locked; }); if (first) role = mine = first.id; } if (!locked(mine)) ch = await call("chat?role=" + mine); }
+      }
       if (!st.on) { on = false; box.querySelector("#tmOff").innerHTML = '<p>The team is built but switched off. Add <b>' + (st.missing || []).map(esc).join("</b> and <b>") + "</b> in the GoDaddy app settings, then restart the app.</p>"; return; }
-      on = true; box.querySelector("#tmOn").hidden = false; roles = st.roles; approvals = st.approvals; err = "";
+      on = true; box.querySelector("#tmOn").hidden = false; roles = st.roles; approvals = st.approvals; me = { main: st.main, approve: st.approve }; err = "";
+      box.querySelector(".tm-chat").hidden = box.querySelector("#tmAdd").hidden = locked(role); box.querySelector("#tmNone").hidden = !locked(role);
       box.querySelector("#tmOff").innerHTML = st.mail ? "" : '<p class="note">Email is not set up yet, so wineries and tour guests get no messages. Add <b>BREVO_API_KEY</b> in the GoDaddy app settings.</p>';
       if (mine === role && ch && ch.msgs) {
         var was = busy; msgs = ch.msgs; busy = ch.busy;
@@ -213,7 +234,7 @@ window.teamAdmin = (function () {
           if (last.from === "role") { setState("speak"); speak(last.text, function () { if (talk) listen(); }); } else stopTalk();
         }
       }
-      drawRoles(); drawApprovals(); drawLog(); drawMembers(); drawDocs();
+      drawRoles(); drawApprovals(); drawLog(); drawMembers(); drawDocs(); drawAccess();
     } catch (e) { err = e.message; if (on) drawLog(); else box.querySelector("#tmOff").innerHTML = '<p class="note">' + esc(err) + "</p>"; }
     plan();
   }
@@ -226,7 +247,7 @@ window.teamAdmin = (function () {
   async function click(e) {
     var b = e.target.closest("button"); if (!b) return; e.stopPropagation(); // the page's own click handler would switch the button off
     var d = b.dataset;
-    if (d.tmrole) { if (d.tmrole === role) return; stopTalk(); role = d.tmrole; msgs = []; busy = false; drawRoles(); drawLog(); if (matchMedia("(max-width:760px)").matches) box.querySelector("#tmTasks").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); return refresh(); }
+    if (d.tmrole) { if (d.tmrole === role) return; if (locked(d.tmrole)) return toast("You don't have access to " + nameOf(d.tmrole) + ". The main administrator can give it."); stopTalk(); role = d.tmrole; msgs = []; busy = false; drawRoles(); drawLog(); if (matchMedia("(max-width:760px)").matches) box.querySelector("#tmTasks").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); return refresh(); }
     if (d.tmdrop) { if (confirm("Remove this task?")) task({ action: "remove", id: d.tmdrop }); return; }
     if (d.tm === "wait") return box.querySelector("#tmAppr").scrollIntoView({ behavior: "smooth" });
     if (d.tm === "talk") return talk ? stopTalk() : startTalk();
@@ -258,6 +279,7 @@ window.teamAdmin = (function () {
         var v = box.querySelector("#tmText").value.trim(); if (v) send(v); });
       box.addEventListener("keydown", function (e) { if (e.target.id === "tmText" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); box.querySelector("#tmSend").click(); } });
       box.addEventListener("change", async function (e) {
+        var fs = e.target.closest(".tm-acc"); if (fs) return saveAccess(fs);
         if (e.target.dataset.tmtask) return task({ action: e.target.checked ? "done" : "open", id: e.target.dataset.tmtask });
         if (e.target.id !== "tmCsv" || !e.target.files[0]) return; var file = e.target.files[0]; e.target.value = "";
         if (file.size > 2e6) return toast("This file is too big (2 MB at most).");

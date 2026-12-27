@@ -826,7 +826,7 @@ const flow = require("./tourflow")({ crypto, limited, clean, readBody, DB, ON: D
 const fiscal = require("./fiscal")({ clean, DB, db: pay.db, createOnce, flow, notify: tellTeam });
 const members = require("./members")({ crypto, clean, sendJson, DB, ON: pay.on, db: pay.db, pay: () => pay, readBody, limited, flow, fsDel, createOnce, admins: pay.admins, ai: (...a) => team.ai(...a), tell: tellTeam });
 const news = require("./newsletter")({ crypto, clean, readBody, ...pay.db, allWineries, flow, liveTours: () => live.tours.map(d => ({ id: docId(d), ...docData(d) })), secret: SA ? SA.private_key : crypto.randomBytes(32) });
-const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members });
+const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins: pay.admins, fsWhere: pay.db.fsWhere });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });

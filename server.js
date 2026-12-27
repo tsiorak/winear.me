@@ -756,7 +756,7 @@ async function siteFacts() {
   const by = (list, k) => { const c = {}; for (const x of list) c[k(x)] = (c[k(x)] || 0) + 1; return Object.entries(c).map(([a, n]) => `${a} ${n}`).join(", ") || "none"; };
   await part("Wineries in the base list", () => getCatalog().ids.size);
   await part("Winery pages edited or added on the site", () => { if (!live.ok) throw new Error("live feed not ready"); const w = [...live.w.values()].map(d => docData(d)); return `${w.length}, of which ${w.filter(x => x.ownerUid).length} have an owner`; });
-  await part("Active plans (turned on by payment or by the administrator)", () => { if (!live.ok) throw new Error("live feed not ready"); return by([...live.g.values()].map(d => docData(d)).filter(g => g.active === true), g => g.tier || "gold"); });
+  await part("Active plans (turned on by payment or by the administrator)", () => { if (!live.ok) throw new Error("live feed not ready"); return by([...live.g.values()].map(d => docData(d)).filter(g => g.active === true), g => (g.tier || "gold") + (g.by === "stripe" ? " paid by card" : " turned on by the administrator, not paid online")); });
   await part("Winery news in the last 30 days", () => { if (!live.ok) throw new Error("live feed not ready"); return live.news.length; });
   await part("Upcoming winery events", () => { if (!live.ok) throw new Error("live feed not ready"); const now = new Date().toISOString().slice(0, 10), e = [];
     for (const w of allWineries().filter(news.isReal)) for (const x of w.events || []) if (x && String(x.start || "").slice(0, 10) >= now) e.push([x.start, `"${nl(x.title).slice(0, 80)}" at ${nl(w.name).slice(0, 60)}, ${String(x.start).slice(0, 10)}`]);
@@ -768,8 +768,9 @@ async function siteFacts() {
   await part("Wineries asking for access, waiting for the administrator", async () => { const a = (await fsQuery({ from: [{ collectionId: "wineryRequests" }], where: where("status", "new"), limit: 100 })).map(fromFs); return a.length + (a.length ? " (" + a.slice(0, 10).map(x => nl(x.wineryName).slice(0, 80)).join("; ") + ")" : ""); });
   await part("Plan requests waiting", async () => (await fsQuery({ from: [{ collectionId: "goldRequests" }], where: where("status", "new"), limit: 100 })).length);
   await part("Wine tours", async () => {
-    const t = (await fsQuery({ from: [{ collectionId: "tours" }], limit: 200 })).map(fromFs).filter(x => !(Date.parse(x.end || x.start) < days(1)));
-    return t.length ? t.slice(0, 20).map(x => `"${nl(x.title).slice(0, 100)}" ${x.start} [${x.status}] ${+x.booked || 0} of ${x.seats} seats booked, price ${x.price == null || x.price === "" ? "not set" : x.price + " " + (x.cur || "EUR")}`).join("; ") : "none upcoming";
+    const t = (await fsQuery({ from: [{ collectionId: "tours" }], limit: 200 })).map(fromFs).filter(x => !(Date.parse(x.end || x.start) < days(14)));
+    const over = x => Date.parse(x.end || x.start) < Date.now() ? "ALREADY OVER, visitors can no longer book it, nothing to fix" : x.status;
+    return t.length ? t.slice(0, 20).map(x => `"${nl(x.title).slice(0, 100)}" ${x.start}${x.end ? " to " + x.end : ""} [${over(x)}] ${+x.booked || 0} of ${x.seats} seats booked, price ${x.price == null || x.price === "" ? "not set" : x.price + " " + (x.cur || "EUR")}`).join("; ") : "none upcoming or recent";
   });
   await part(`Online payments${pay.test ? " (Stripe TEST MODE: this is not real money)" : ""}`, async () => {
     const a = (await fsQuery({ from: [{ collectionId: "payments" }], where: where("status", "paid"), limit: 2000 })).map(fromFs).filter(x => x.paidAt > days(30));

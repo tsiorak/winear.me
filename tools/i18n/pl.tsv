@@ -1289,3 +1289,23 @@
 1332	Wycieczka odbędzie się, gdy zarezerwowanych będzie co najmniej {0} miejsc.
 1333	{0}: {1} € miesięcznie, otwiera się od razu
 1334	{0}: {1} € rocznie, otwiera się od razu
+1335	Po opłaceniu planu prosimy o dokument potwierdzający, że winnica należy do Ciebie, np. rachunek za prąd. Strona otwiera się po jego zaakceptowaniu. Ceny nie zawierają VAT. Plany odnawiają się do czasu rezygnacji.
+1336	Najpierw wybierz zdjęcie lub PDF.
+1337	Później
+1338	Żaden dokument nie jest potrzebny.
+1339	Płatność otrzymana. Brakuje jednego dokumentu
+1340	Zdjęcie lub PDF, do 4 MB
+1341	Wyślij zdjęcie (JPG lub PNG) albo PDF.
+1342	Wyślij dokument potwierdzający, że winnica należy do Ciebie: rachunek za prąd lub telefon, dokument podatkowy lub firmowy albo pozwolenie. Zbędne kwoty i numery możesz zakryć.
+1343	Polityka prywatności
+1344	Wyślij dokument
+1345	Dziękujemy! Sprawdzamy dokument. Plan otworzy się po jego zaakceptowaniu.
+1346	Plik jest za duży. Maksymalnie 4 MB.
+1347	Nie udało się odczytać pliku.
+1348	Mamy Twój dokument i go sprawdzamy. Damy znać.
+1349	Używamy go tylko do tej weryfikacji, z pomocą AI, i usuwamy 30 dni po decyzji.
+1350	Możesz go wysłać przy następnym otwarciu Winear.me.
+1351	Płatność dotarła. Plan otworzy się, gdy zaakceptujemy dokument potwierdzający, że winnica należy do Ciebie.
+1352	{0}: {1} € miesięcznie
+1353	{0}: {1} € rocznie
+1354	🔒 Bezpieczna płatność kartą przez Stripe{0}. Plan rusza po opłaceniu i gdy mamy dokument potwierdzający, że winnica należy do Ciebie (prosimy raz), i odnawia się automatycznie. Możesz zrezygnować w każdej chwili; działa do końca opłaconego okresu. Wyższy plan jest naliczany od razu, minus niewykorzystana część obecnego.

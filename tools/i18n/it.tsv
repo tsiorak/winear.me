@@ -1289,3 +1289,23 @@
 1332	Il tour si fa quando sono prenotati almeno {0} posti.
 1333	{0}: {1} € al mese, si apre subito
 1334	{0}: {1} € all’anno, si apre subito
+1335	Dopo il pagamento chiediamo un documento che mostri che la cantina è tua, ad esempio una bolletta della luce. La pagina si apre quando viene accettato. Prezzi IVA esclusa. I piani si rinnovano fino alla disdetta.
+1336	Scegli prima una foto o un PDF.
+1337	Più tardi
+1338	Non serve alcun documento.
+1339	Pagamento ricevuto. Manca un documento
+1340	Foto o PDF, fino a 4 MB
+1341	Invia una foto (JPG o PNG) o un PDF.
+1342	Invia un documento che mostri che la cantina è tua: una bolletta della luce o del telefono, un documento fiscale o societario, o una licenza. Puoi coprire importi e numeri non necessari.
+1343	Informativa sulla privacy
+1344	Invia documento
+1345	Grazie! Stiamo controllando il documento. Il piano si apre quando viene accettato.
+1346	Il file è troppo grande. Massimo 4 MB.
+1347	Non siamo riusciti a leggere il file.
+1348	Abbiamo il tuo documento e lo stiamo controllando. Ti faremo sapere.
+1349	Lo usiamo solo per questo controllo, con l’aiuto dell’IA, e lo eliminiamo 30 giorni dopo la decisione.
+1350	Puoi inviarlo la prossima volta che apri Winear.me.
+1351	Il pagamento è arrivato. Il piano si apre quando accettiamo un documento che mostri che la cantina è tua.
+1352	{0}: {1} € al mese
+1353	{0}: {1} € all’anno
+1354	🔒 Pagamento sicuro con carta tramite Stripe{0}. Il piano inizia dopo il pagamento e quando abbiamo un documento che mostra che la cantina è tua (richiesto una sola volta), poi si rinnova automaticamente. Puoi disdire quando vuoi: resta attivo fino alla fine del periodo pagato. Il passaggio a un piano superiore si paga subito, meno la parte non usata del piano attuale.

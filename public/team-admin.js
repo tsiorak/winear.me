@@ -71,7 +71,7 @@ window.teamAdmin = (function () {
       '<div class="tm"><div class="tm-side"><div class="tm-roles" role="group" aria-label="Team members"></div><div id="tmTasks" class="tm-tasks"></div><form id="tmAdd" class="tm-add"><label class="sr" for="tmNew">New task</label><input id="tmNew" maxlength="200" placeholder="New task"><label class="sr" for="tmDue">Due date, optional</label><input id="tmDue" type="date"><button class="btn">Add</button></form></div><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
       '<div class="tm-log" id="tmLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>' +
       '<form class="tm-form" id="tmForm"><label class="sr" for="tmText">Your message</label><textarea id="tmText" rows="2" maxlength="4000" placeholder="Write a message"></textarea>' +
-      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div><div id="tmDocs"></div>' +
+      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div><div id="tmMem"></div><div id="tmDocs"></div>' +
       '<p class="note">Every Monday morning each director writes a report here and the CEO sums them up. On Tuesdays and Fridays marketing prepares an email for wineries, and once a month a newsletter. The team prepares and asks. Availability emails to wineries and the monthly newsletter are sent from here only after you approve them. Your messages and the site\'s totals go to Anthropic\'s Claude. For voice input, your browser may send the sound to its maker (Google or Apple).</p></div>';
     box.querySelector("#tmLang").value = lang; drawTalk();
   }
@@ -125,6 +125,39 @@ window.teamAdmin = (function () {
     box.querySelector("#tmAppr").innerHTML = '<h3 class="tm-h">Waiting for your approval <span class="badge">' + wait.length + "</span></h3>" + (wait.map(apCard).join("") || '<p class="note">Nothing waiting.</p>') +
       (done.length ? '<details class="tm-old"><summary>Decided (' + done.length + ")</summary>" + done.slice(0, 30).map(apCard).join("") + "</details>" : "");
     for (var id in kept) { var el = document.getElementById(id); if (el) el.value = kept[id]; }
+  }
+  /* ownership checks and subscriptions, shown with the finance chat */
+  var memSig = "", PL = { bronze: "Bronze", silver: "Silver", gold: "Gold" };
+  async function drawMembers() {
+    var el = box.querySelector("#tmMem"); if (role !== "finance") { el.innerHTML = ""; memSig = ""; return; }
+    var m; try { m = await call("members"); } catch (e) { return; }
+    if (role !== "finance") return; var sig = JSON.stringify(m); if (sig === memSig) return; memSig = sig;
+    var kept = {}; el.querySelectorAll("input").forEach(function (i) { kept[i.id] = i.value; });
+    var d = function (t) { return new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+    var open = m.checks.filter(function (c) { return c.status === "review" || c.status === "needed"; }), done = m.checks.filter(function (c) { return open.indexOf(c) < 0; });
+    var file = function (c) { return c.parts ? '<button type="button" class="btn" data-tmfile="' + esc(c.wid) + '">Open the document</button>' : ""; };
+    var head = function (c) { return "<b>" + esc(c.name) + ", " + esc(PL[c.tier] || c.tier) + "</b><small>" + (c.test ? "TEST PAYMENT · " : "") + "Paid " + esc(d(c.at)) + " · " + esc([c.place, c.email].filter(Boolean).join(" · ")) + "</small>" + (c.found ? "<div>" + esc(c.found) + "</div>" : ""); };
+    el.innerHTML = '<h3 class="tm-h">Ownership checks <span class="badge">' + open.length + '</span></h3><p class="note">After paying, a winery sends a document that shows it is theirs. Finance accepts clear matches and the plan opens; the rest is for you.</p>' +
+      (open.map(function (c) { var w = esc(c.wid); return '<div class="req">' + head(c) + (c.status === "needed" ? "<div><b>Waiting for their document</b>" + (c.note ? ": " + esc(c.note) : "") + "</div>" : c.found ? "" : "<div>Finance is reading the document…</div>") + '<label for="mn-' + w + '">Message to the winery</label><input class="tm-note" id="mn-' + w + '" maxlength="400" placeholder="Needed when you ask for another document"><div class="acts"><button type="button" class="btn pri" data-tmmem="accept" data-w="' + w + '">Accept and open the plan</button>' + file(c) + '<button type="button" class="btn" data-tmmem="again" data-w="' + w + '">Ask for another</button><button type="button" class="btn" data-tmmem="reject" data-w="' + w + '">Reject and refund</button></div></div>'; }).join("") || '<p class="note">Nothing to check.</p>') +
+      (done.length ? '<details class="tm-old"><summary>Decided (' + done.length + ")</summary>" + done.slice(0, 50).map(function (c) { return '<div class="req">' + head(c) + "<small><b>" + esc(c.status) + "</b> by " + esc(c.by || "") + " · " + esc(d(c.decidedAt)) + "</small>" + (c.parts ? '<div class="acts">' + file(c) + "</div>" : "") + "</div>"; }).join("") + "</details>" : "") +
+      '<h3 class="tm-h">Subscriptions <span class="badge">' + m.subs.length + "</span></h3>" + (m.subs.map(function (s) { var w = esc(s.wid), soon = s.end && s.end - Date.now() < 30 * 864e5;
+        var when = s.card ? (s.status === "past_due" ? "Renewal payment failed" : (s.renews ? "Renews by itself on " : "Ends on ") + (s.end ? d(s.end) : "unknown date")) : s.end ? (s.end < Date.now() ? "Ended on " : "Ends on ") + d(s.end) : "No end date set";
+        return '<div class="req"><b>' + esc(s.name) + ", " + esc(PL[s.tier] || s.tier) + "</b><small>" + (s.card ? "Paid by card, " + (s.period === "year" ? "yearly" : "monthly") : "Switched on by you") + "</small><div>" + (soon && !s.renews ? "<b>" + esc(when) + "</b>" : esc(when)) + "</div>" + (s.card ? "" : '<div class="acts"><label class="sr" for="me-' + w + '">End date</label><input type="date" class="tm-note tm-date" id="me-' + w + '" value="' + (s.end ? new Date(s.end).toISOString().slice(0, 10) : "") + '"><button type="button" class="btn" data-tmmem="end" data-w="' + w + '">Save end date</button></div>') + "</div>"; }).join("") || '<p class="note">No active plans.</p>');
+    for (var id in kept) { var k = document.getElementById(id); if (k && kept[id]) k.value = kept[id]; }
+  }
+  async function memberClick(b, d) {
+    if (d.tmfile) {
+      b.disabled = true; var win = window.open("", "_blank"); // opened now, so that the browser allows it
+      try { var f = await call("proof?w=" + encodeURIComponent(d.tmfile)), bin = atob(f.b64), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([a], { type: f.type })); if (win) win.location = url; else location.href = url; setTimeout(function () { URL.revokeObjectURL(url); }, 60000); } catch (x) { if (win) win.close(); toast(x.message); }
+      b.disabled = false; return;
+    }
+    var act = d.tmmem, val = act === "end" ? document.getElementById("me-" + d.w).value : document.getElementById("mn-" + d.w).value.trim();
+    if (act === "reject" && !confirm("Reject? The subscription ends and the payment is refunded.")) return;
+    b.disabled = true;
+    try { var r = await call("member", act === "end" ? { wid: d.w, action: act, date: val } : { wid: d.w, action: act, note: val }); toast(act === "accept" ? "Accepted. The plan is open." : act === "end" ? "Saved." : r.sent ? "Done, and the winery was emailed." : "Done. The winery was not emailed: email is not set up."); }
+    catch (x) { toast(x.message); b.disabled = false; }
+    memSig = ""; drawMembers();
   }
   /* invoices and receipts, shown with the finance chat */
   var docSig = "";
@@ -180,7 +213,7 @@ window.teamAdmin = (function () {
           if (last.from === "role") { setState("speak"); speak(last.text, function () { if (talk) listen(); }); } else stopTalk();
         }
       }
-      drawRoles(); drawApprovals(); drawLog(); drawDocs();
+      drawRoles(); drawApprovals(); drawLog(); drawMembers(); drawDocs();
     } catch (e) { err = e.message; if (on) drawLog(); else box.querySelector("#tmOff").innerHTML = '<p class="note">' + esc(err) + "</p>"; }
     plan();
   }
@@ -199,6 +232,7 @@ window.teamAdmin = (function () {
     if (d.tm === "talk") return talk ? stopTalk() : startTalk();
     if (d.tmsay) { var m = msgs.find(function (x) { return x.id === d.tmsay; }); if (canSpeak && speechSynthesis.speaking) { stopTalk(); return; } if (m) speak(m.text); return; }
     if (d.tm === "report") { busy = true; drawLog(); try { await call("report", { role: role }); } catch (x) { busy = false; toast(x.message); drawLog(); return; } timer = setTimeout(refresh, 1500); return; }
+    if (d.tmfile || d.tmmem) return memberClick(b, d);
     if (d.tmdoc || d.tmnodoc) {
       var did = d.tmdoc || d.tmnodoc; if (d.tmnodoc && !confirm("Take this off the list? No document will be sent.")) return;
       b.disabled = true;

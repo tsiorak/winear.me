@@ -1288,7 +1288,6 @@
 1289	👁 View as…{0}
 1290	💳 You pay by card on Stripe's secure page; your seats are booked as soon as you've paid. Free cancellation with a full refund until {0} hours before the start.
 1291	📣 {0} from wineries near you. Tap 📣 News at the top.
-1292	🔒 Secure card payment by Stripe{0}. Your plan starts as soon as you've paid and renews automatically; cancel any time and it stays on until the end of the period you paid for. Moving up is charged at once, minus the unused part of your current plan.
 1293	🔒 {0}: {1} plan{2}.
 1294	🔔 Done! You'll get news from wineries within {0} km.
 1295	🔔 Notifications are on for news within {0} km.
@@ -1323,7 +1322,24 @@
 1328	How do you want to start?
 1329	This tour goes ahead.
 1330	Waiting for confirmation.
-1331	With a paid plan your page opens as soon as the payment arrives. Prices don't include VAT. Plans renew until you cancel.
 1332	The tour goes ahead when at least {0} seats are booked.
-1333	{0}: €{1} a month, opens at once
-1334	{0}: €{1} a year, opens at once
+1335	After you pay for a plan, we ask for a document that shows the winery is yours, such as an electricity bill. Your page opens when it is accepted. Prices don't include VAT. Plans renew until you cancel.
+1336	Choose a photo or a PDF first.
+1337	Later
+1338	No document is needed.
+1339	Payment received. One document to go
+1340	Photo or PDF, up to 4 MB
+1341	Please send a photo (JPG or PNG) or a PDF.
+1342	Please send one document that shows the winery is yours: an electricity or phone bill, a tax or company document, or an operating licence. You may cover amounts and numbers that aren't needed.
+1343	Privacy policy
+1344	Send document
+1345	Thank you! We're checking your document. Your plan opens when it is accepted.
+1346	This file is too big. Up to 4 MB, please.
+1347	We couldn't read this file.
+1348	We have your document and are checking it. We'll let you know.
+1349	We use it only for this check, with the help of AI, and delete it 30 days after the decision.
+1350	You can send it the next time you open Winear.me.
+1351	Your payment has arrived. The plan opens when we've accepted a document that shows the winery is yours.
+1352	{0}: €{1} a month
+1353	{0}: €{1} a year
+1354	🔒 Secure card payment by Stripe{0}. Your plan starts once you've paid and we have a document that shows the winery is yours (asked once), and renews automatically; cancel any time and it stays on until the end of the period you paid for. Moving up is charged at once, minus the unused part of your current plan.

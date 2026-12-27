@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/i18n.js?v=20261226a"></script>
+<script src="/i18n.js?v=20261227a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#B3141F">
 <meta name="description" content="Find wineries, read their stories, browse their wines and never miss a tasting.">
@@ -1001,6 +1001,18 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
     <div class="wbox"><p id="acWStat">Do you make wine? Ask the administrator to link your account to your winery.</p><button type="button" class="btn pri" id="acWinery">I’m a winery</button><button type="button" class="btn" id="acPlans">Plans &amp; prices</button></div>
   </form>
 </div>
+<div class="dlg" id="proofDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+  <form id="proofForm">
+    <h2 id="pfTitle">Payment received. One document to go</h2>
+    <p><b id="pfName" translate="no"></b></p>
+    <p>Please send one document that shows the winery is yours: an electricity or phone bill, a tax or company document, or an operating licence. You may cover amounts and numbers that aren't needed.</p>
+    <p class="note" id="pfNote" hidden></p>
+    <label for="pfFile">Photo or PDF, up to 4 MB</label><input type="file" id="pfFile" accept="image/*,application/pdf">
+    <p id="pfErr" role="alert" style="color:var(--wine);font-weight:600"></p>
+    <p class="note">We use it only for this check, with the help of AI, and delete it 30 days after the decision. <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+    <div class="acts"><button type="button" class="btn" id="pfLater">Later</button><button class="btn pri" id="pfSend">Send document</button></div>
+  </form>
+</div>
 <div class="dlg" id="wineryDlg" hidden role="dialog" aria-modal="true" aria-labelledby="wdTitle">
   <form id="wdForm">
     <h2 id="wdTitle">I’m a winery</h2>
@@ -1012,7 +1024,7 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
     <div id="wdExisting"><label for="wdPick">Your winery</label><input type="text" id="wdPick" list="wdList" maxlength="200" placeholder="Start typing the winery name" autocomplete="off"><datalist id="wdList"></datalist></div>
     <div id="wdNew" hidden><label for="wdName">Winery name</label><input type="text" id="wdName" maxlength="200"><label for="wdPlace">Town, region and country</label><input type="text" id="wdPlace" maxlength="200" placeholder="e.g. Nemea, Peloponnese, Greece">
       <div id="wdPlanBox" hidden><label for="wdPlan">How do you want to start?</label><select id="wdPlan"><option value="">Free: the administrator approves it first</option></select>
-      <p class="note">With a paid plan your page opens as soon as the payment arrives. Prices don't include VAT. Plans renew until you cancel.</p></div></div>
+      <p class="note">After you pay for a plan, we ask for a document that shows the winery is yours, such as an electricity bill. Your page opens when it is accepted. Prices don't include VAT. Plans renew until you cancel.</p></div></div>
     <label for="wdMsg">Message to the administrator</label>
     <textarea id="wdMsg" maxlength="1000" placeholder="e.g. I am the owner of this winery. You can reach me at …"></textarea>
     <div class="cnt"><span id="wdCnt">0</span>/1000</div>
@@ -2035,7 +2047,7 @@ function openAdmin(){
   $("#adminPage").hidden=false;$("#admClose").focus();renderAdminPage();
   if(location.hash!=="#admin")history.replaceState(null,"","#admin");
   // AI team (CEO and directors): its script is loaded only here
-  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261227b";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
+  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261227c";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
 }
 function closeAdmin(){$("#adminPage").hidden=true;if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}
 $("#admClose").onclick=closeAdmin;
@@ -2190,7 +2202,7 @@ const wd=$("#wineryDlg");
 const wdKind=()=>wd.querySelector("input[name=wdKind]:checked").value;
 function wdPlans(){
   $("#wdPlanBox").hidden=!S.pay;const s=$("#wdPlan");if(!S.pay||s.options.length>1)return;
-  for(const p of PLANS.filter(p=>p.m))for(const[k,v]of[["month",p.m],["year",p.y]]){const o=document.createElement("option");o.value=p.k+"|"+k;o.textContent=k==="year"?`${p.n}: €${v} a year, opens at once`:`${p.n}: €${v} a month, opens at once`;s.appendChild(o)}
+  for(const p of PLANS.filter(p=>p.m))for(const[k,v]of[["month",p.m],["year",p.y]]){const o=document.createElement("option");o.value=p.k+"|"+k;o.textContent=k==="year"?`${p.n}: €${v} a year`:`${p.n}: €${v} a month`;s.appendChild(o)}
 }
 function wdSync(){wdPlans();const ex=wdKind()==="existing";$("#wdExisting").hidden=!ex;$("#wdNew").hidden=ex}
 wd.querySelectorAll("input[name=wdKind]").forEach(r=>r.onchange=()=>{wdSync();(wdKind()==="existing"?$("#wdPick"):$("#wdName")).focus()});
@@ -3325,7 +3337,7 @@ function planTab(){
     <button type="button" class="btn goldbtn" id="tierSet">Apply</button></div>`:"";
   if(S.pay){const bl=S.bill[id],sub=paySubOn(bl);
     return hero+payPlanBox(id)+(sub?"":stat)+planCards({ctx:"ed",per:E.per,cur:t,req:sub?null:pend,sub,curPer:sub?bl.period:g.period})
-      +`<p class="note">🔒 Secure card payment by Stripe${S.pay.tax?"; VAT is added at checkout where it applies":""}. Your plan starts as soon as you've paid and renews automatically; cancel any time and it stays on until the end of the period you paid for. Moving up is charged at once, minus the unused part of your current plan.</p>`+payTestNote()+PLAN_NOTES+admBox}
+      +`<p class="note">🔒 Secure card payment by Stripe${S.pay.tax?"; VAT is added at checkout where it applies":""}. Your plan starts once you've paid and we have a document that shows the winery is yours (asked once), and renews automatically; cancel any time and it stays on until the end of the period you paid for. Moving up is charged at once, minus the unused part of your current plan.</p>`+payTestNote()+PLAN_NOTES+admBox}
   return hero+stat+planCards({ctx:"ed",per:E.per,cur:t,req:pend})+`<p class="note">No payment is taken on the site. After you choose a plan we'll contact you, and once it starts all its tools appear in this editor.</p>`+PLAN_NOTES+admBox;
 }
 function planClick(b){
@@ -3989,13 +4001,14 @@ const payMsg=e=>(e&&e.msg)||"Something went wrong. Please try again.";
 const eur=(c,cur)=>money(Math.round(+c||0)/100,String(cur||"EUR").toUpperCase());
 function payNote(m){toast(m);clearTimeout(toast.h);toast.h=setTimeout(()=>$("#toast").classList.remove("show"),8000)}
 const payTestNote=()=>S.pay&&S.pay.test?`<p class="paytest">Test mode: pay with card <b>4242 4242 4242 4242</b>, any future date and any CVC. No real money moves.</p>`:"";
-const payQ=(()=>{const q=new URLSearchParams(location.search),o={paid:q.get("paid"),cancel:q.get("paycancel"),connect:q.get("connect"),billing:q.get("billing"),wid:q.get("wid")};
-  if(o.paid||o.cancel||o.connect||o.billing){["paid","paycancel","connect","billing","wid"].forEach(k=>q.delete(k));try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch{}}
+const payQ=(()=>{const q=new URLSearchParams(location.search),o={paid:q.get("paid"),cancel:q.get("paycancel"),connect:q.get("connect"),billing:q.get("billing"),wid:q.get("wid"),proof:q.get("proof")};
+  if(o.paid||o.cancel||o.connect||o.billing||o.proof){["paid","proof","paycancel","connect","billing","wid"].forEach(k=>q.delete(k));try{history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}catch{}}
   return o})();
 if(payQ.cancel)setTimeout(()=>toast("Payment cancelled: nothing was charged."),900);
 function payAfterAuth(){
   if(payAfterAuth.done||!S.fbUser)return;payAfterAuth.done=1;
   if(payQ.paid)payCheck(payQ.paid,0);
+  else{let w="";try{w=localStorage.getItem("winear.proof")}catch{}if(w||payQ.proof)proofOpen(!payQ.proof)}
   const wid=payQ.connect?payQ.wid:payQ.billing||(payQ.cancel==="plan"?payQ.wid:null);
   if(wid){delete S.bill[wid];setTimeout(()=>openGoldTab(wid,payQ.connect?"events":"gold").then(()=>{if(payQ.connect==="done")toast("Welcome back! Checking your Stripe account…")}),1200)}
 }
@@ -4003,6 +4016,25 @@ function payLocalTier(id,tier,period){
   S.gold[id]={...(S.gold[id]||{}),active:true,tier,period,paid:true};S.goldLocal=S.goldLocal||{};S.goldLocal[id]={d:S.gold[id],at:Date.now()};
   fetch("/api/live/refresh?gold=1",{method:"POST"}).catch(()=>{});drawMarkers();rerender();
 }
+/* Proof of ownership after paying for a plan (server: members.js). quiet = only if a document is still missing */
+async function proofOpen(quiet){
+  let j;try{j=await payApi("proof")}catch(e){if(!quiet)payNote(payMsg(e));return}
+  const it=j.items.find(x=>x.status==="needed"),d=$("#proofDlg");
+  if(!it){try{localStorage.removeItem("winear.proof")}catch{}if(!quiet)payNote(j.items.length?"We have your document and are checking it. We'll let you know.":"No document is needed.");return}
+  proofOpen.id=it.wineryId;$("#pfName").textContent=it.name;$("#pfNote").textContent=it.note;$("#pfNote").hidden=!it.note;$("#pfErr").textContent="";$("#pfFile").value="";$("#pfSend").disabled=false;d.hidden=false;$("#pfFile").focus();
+}
+const proofB64=f=>new Promise((ok,no)=>{
+  const read=b=>{const r=new FileReader;r.onload=()=>ok(r.result.split(",")[1]);r.onerror=()=>no(new Error("We couldn't read this file."));r.readAsDataURL(b)};
+  if(f.type==="application/pdf")return f.size>4e6?no(new Error("This file is too big. Up to 4 MB, please.")):read(f);
+  const i=new Image,u=URL.createObjectURL(f);i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Please send a photo (JPG or PNG) or a PDF."))};
+  i.onload=()=>{const k=Math.min(1,2000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?read(b):no(new Error("We couldn't read this file.")),"image/jpeg",.85)};i.src=u});
+$("#proofForm").onsubmit=async e=>{e.preventDefault();const f=$("#pfFile").files[0],b=$("#pfSend"),er=$("#pfErr");er.textContent="";
+  if(!f){er.textContent="Choose a photo or a PDF first.";return}
+  b.disabled=true;try{await payApi("proof",{wineryId:proofOpen.id,data:await proofB64(f)});try{localStorage.removeItem("winear.proof")}catch{}$("#proofDlg").hidden=true;payNote("Thank you! We're checking your document. Your plan opens when it is accepted.")}
+  catch(x){er.textContent=x.message||payMsg(x)}b.disabled=false};
+document.addEventListener("click",e=>{if(e.target.closest("[data-payproof]"))proofOpen()});
+$("#proofDlg").addEventListener("keydown",e=>{if(e.key==="Escape")$("#pfLater").click()});
+$("#pfLater").onclick=()=>{$("#proofDlg").hidden=true;toast("You can send it the next time you open Winear.me.")};
 async function payCheck(sid,n){
   let j;
   try{j=await payApi("status?session="+encodeURIComponent(sid))}
@@ -4011,6 +4043,7 @@ async function payCheck(sid,n){
     return payNote("We're still confirming your payment. Stripe emails you a receipt; please look again in a few minutes.")}
   if(j.status==="expired")return payNote("This payment wasn't completed: nothing was charged.");
   const q=+j.qty||1;
+  if(j.kind==="plan"&&j.proof){try{localStorage.setItem("winear.proof","1")}catch{}return proofOpen()}
   if(j.kind==="plan"&&j.join){await loadRole(S.fbUser);await fetch("/api/live/refresh?gold=1",{method:"POST"}).catch(()=>{});await liveFetch()}
   if(j.kind==="plan"){delete S.bill[j.wineryId];payLocalTier(j.wineryId,j.tier,j.period);payNote(`✦ Welcome to ${TIER_N[j.tier]||"your new plan"}! Your new tools are ready in your winery editor.`);openGoldTab(j.wineryId,"gold");return}
   if(j.kind==="tour"){
@@ -4038,7 +4071,8 @@ function payPlanBox(id){
   if(!bl.subscription)return"";
   const per=bl.period==="year"?"year":"month",price=priceTxt(bl.tier,per);
   let line,acts=`<button type="button" class="btn" data-payportal="1">Manage billing &amp; invoices</button>`;
-  if(bl.status==="past_due")line=`⚠ <b>Your last payment didn't go through.</b> Update your card to keep your ${TIER_N[bl.tier]} plan.`;
+  if(bl.proof){line="Your payment has arrived. The plan opens when we've accepted a document that shows the winery is yours.";acts=`<button type="button" class="btn goldbtn" data-payproof="1">Send document</button>`}
+  else if(bl.status==="past_due")line=`⚠ <b>Your last payment didn't go through.</b> Update your card to keep your ${TIER_N[bl.tier]} plan.`;
   else if(paySubOn(bl)&&bl.cancelAt){line=`Your ${TIER_N[bl.tier]} plan ends on <b>${esc(payDate(bl.cancelAt))}</b>. Nothing more will be charged.`;acts+=`<button type="button" class="btn goldbtn" data-payresume="1">Keep my plan</button>`}
   else if(paySubOn(bl)){line=`Paid by card · ${esc(price)}${S.pay.tax?" + VAT":""} · renews on <b>${esc(payDate(bl.periodEnd))}</b>.`;acts+=`<button type="button" class="btn" data-paycancel="1">Cancel plan</button>`}
   else line="Your paid plan has ended. Choose a plan below to start again.";

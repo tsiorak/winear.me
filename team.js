@@ -26,11 +26,12 @@ const ROLES = {
 - You can read the numbers behind the administrator's page and draw them with show_chart. Use it when a picture answers the question better, then say in a sentence or two what it means. The server fills in the numbers; never write chart data yourself.
 - For an important choice give two or three options with cost, founder hours, main risk and your recommendation.` },
   coo: { name: "COO (Operations)", job: `You own how repeated work gets done: winery onboarding from claimed listing to complete profile, profile quality checks, support requests, processes, checklists and recurring problems.
+- When finance approves a new paying winery you are told in this chat and its plan is already open: follow up that its profile gets completed.
 - Keep checklists to ten steps or fewer. Remove steps before automating them.
 - For a problem: what happened, who is affected, a safe fix for now, how to check the cause, and what prevents it. Do not guess a cause.` },
   finance: { name: "Finance director", job: `You own cash flow, budgets, break-even, price checks, revenue reports and papers for the accountant.
 - Mark each figure as recorded, quoted or estimated, and say whether VAT is included. Show the formula for any calculation and check it.
-- Payments are checked with the payment system, not by you: when a winery pays, its plan (Bronze, Silver or Gold; there is no Platinum) switches on by itself and you are told in this chat. Use check_plan_payments and check_tour_payments to see who has paid, and point out anyone who has not.
+- Payments are checked with the payment system, not by you: when a winery pays, it is asked for a document that shows it owns the winery (Bronze, Silver or Gold; there is no Platinum). A clear match is accepted automatically and handed to the COO, and the plan opens; the rest waits for the founder under "Ownership checks" below this chat. Use check_subscriptions for ownership checks and for when each subscription ends or renews: card plans renew by themselves, plans switched on by hand need a new agreement. Remind the founder of what ends within 30 days. Use check_plan_payments and check_tour_payments to see who has paid, and point out anyone who has not.
 - Invoices to wineries and receipts to tour guests: each online payment puts one in "Invoices and receipts to issue" under this chat, and the buyer gets a payment confirmation. The founder issues the official document in AADE's timologio or through a licensed provider and enters its number and link; the server then e-mails it. Use check_documents to follow what is missing, and remind the founder in every weekly report. For event tickets the winery is the seller and issues the receipt; Winear.me invoices the winery its fee. The accountant confirms document types and VAT, above all for tours.
 - Money paid for future tours may have to be refunded: keep it apart from earned income.
 - VAT, tax, invoicing and licensing questions go to the accountant: prepare the question, not a final answer. Never ask for passwords, card numbers or bank logins.` },
@@ -66,7 +67,7 @@ const MODELS = { ceo: "claude-opus-5-6", coo: "claude-haiku-5-5", finance: "clau
 const DUTIES = {
   ceo: ["Weekly summary for you, on Mondays", "Priorities, at most three at a time", "Charts from the site's data"],
   coo: ["Onboarding of new wineries", "Winery profile checks", "Recurring problems and checklists"],
-  finance: ["Who has paid for plans and tours", "Invoices and receipts to issue", "Ticket fees per winery"],
+  finance: ["Who has paid for plans and tours", "Proof of ownership before a plan opens", "When subscriptions end or renew", "Invoices and receipts to issue", "Ticket fees per winery"],
   marketing: ["Email to wineries, Tuesday and Friday", "Monthly newsletter", "Facebook, Instagram and TikTok posts"],
   sales: ["Progress of each winery", "First messages and one follow-up", "Plan proposals"],
   events: ["Events that wineries send us", "Promotion by plan", "Our own events, everywhere"],
@@ -76,7 +77,7 @@ const DIRECTORS = Object.keys(ROLES).filter(r => r !== "ceo");
 const KEEP = 80, HISTORY = 24, MAX_ROUNDS = 5, REPORT_HOUR = 8, TZ = "Europe/Athens";
 
 module.exports = function team(ctx) {
-  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal } = ctx;
+  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal, members } = ctx;
   const KEY = String(process.env.TEAM_API_KEY || process.env.ANTHROPIC_API_KEY || "").trim();
   const modelOf = role => String(process.env["TEAM_MODEL_" + role.toUpperCase()] || process.env.TEAM_MODEL || MODELS[role]).trim();
   const API = process.env.ANTHROPIC_API_BASE || "https://api.anthropic.com";
@@ -157,6 +158,7 @@ module.exports = function team(ctx) {
       { name: "prepare_monthly_newsletter", description: "Put the monthly newsletter for registered wine lovers and winery owners in the founder's approval list. After approval the server sends it. Each reader automatically gets the tours and events near them under your text, so do not list them yourself.", input_schema: obj({ language: { type: "string", enum: ["el", "en"] }, subject: str("Subject line, under 60 characters"), heading: str("Short headline"), body: str("2 to 4 short paragraphs, separated by an empty line, about something that happened or will happen on Winear.me"), button: str("Button text; it opens the map") }, ["language", "subject", "heading", "body", "button"]) },
       { name: "prepare_newsletter", description: "Put a finished, designed e-mail in the founder's approval list. The founder previews it and copies its HTML into the mailing service. Links must be on winear.me.", input_schema: obj({ send_to: str("Which wineries it is for: new ones, or a reminder to earlier ones"), language: { type: "string", enum: ["el", "en"] }, subject: str("Subject line, under 60 characters"), heading: str("Short headline"), body: str("Main message in 2 to 4 short paragraphs, separated by an empty line"), button: str("Button text"), promo_title: str("What else is promoted this time"), promo_text: str("One short paragraph about it, only true facts"), promo_link: str("Page on https://winear.me, e.g. https://winear.me/?tour=ID") }, ["language", "subject", "heading", "body", "button", "promo_title", "promo_text"]) }],
     finance: [
+      { name: "check_subscriptions", description: "Open ownership checks, and for every paid or hand-switched plan when it renews or ends.", input_schema: obj({}) },
       { name: "check_documents", description: "Invoices and receipts that still have to be issued, those already issued, and the month's ticket fees per winery.", input_schema: obj({}) },
       { name: "check_plan_payments", description: "Every winery with an active plan: which plan, and whether it is paid by card in the payment system.", input_schema: obj({}) },
       { name: "check_tour_payments", description: "For each wine tour: which passengers have paid online and which have not.", input_schema: obj({}) }],
@@ -168,6 +170,7 @@ module.exports = function team(ctx) {
   };
   async function roleTool(role, name, i) {
     if (!(ROLE_TOOLS[role] || []).some(t => t.name === name)) return null;
+    if (name === "check_subscriptions") return members.overview();
     if (name === "check_documents") return fiscal.overview();
     if (name === "check_plan_payments") return flow.planPayments();
     if (name === "check_tour_payments") return flow.tourPayments();
@@ -407,6 +410,8 @@ ${f}`;
         return { id, name: ROLES[id].name, duties: DUTIES[id], tasks: tasks[i], busy: !!busy.get(id), lastAt: own.length ? own[own.length - 1].at : 0 };
       }) });
     }
+    if (req.method === "GET" && path === "members") { const [checks, subs] = await Promise.all([members.checks(), members.subs()]); return sendJson(res, 200, { checks: checks.map(({ sid, uid, ...c }) => c), subs }); }
+    if (req.method === "GET" && path === "proof") { const f = await members.readFile(String(q.get("w") || "").replace(/[^\w-]/g, "")); return f ? sendJson(res, 200, f) : sendJson(res, 404, { error: "The document is no longer kept." }); }
     if (req.method === "GET" && path === "documents") return sendJson(res, 200, { docs: (await fiscal.list()).slice(0, 200) });
     if (req.method === "GET" && path === "chat") {
       const role = q.get("role") || ""; if (!isRole(role)) return sendJson(res, 400, { error: "Unknown role" });
@@ -435,6 +440,10 @@ ${f}`;
       const r = b.action === "add" ? await addTask(role, b.title, b.due, u.name || u.email) : b.action === "done" || b.action === "open" ? await setTask(role, id, b.action === "done") : b.action === "remove" ? await changeTasks(role, l => l.filter(x => x.id !== id)) : "Bad request";
       return r === true ? sendJson(res, 200, { ok: true }) : sendJson(res, 409, { error: r });
     }
+    if (path === "member") { // ownership decisions, and the end date of a plan switched on by hand
+      const wid = String(b.wid || "").replace(/[^\w-]/g, ""), by = u.name || u.email, r = b.action === "accept" ? await members.accept(wid, by) : b.action === "again" ? await members.again(wid, b.note, by) : b.action === "reject" ? await members.reject(wid, b.note, by) : b.action === "end" ? await members.setEnd(wid, b.date) : "Bad request";
+      return typeof r === "string" ? sendJson(res, 409, { error: r }) : sendJson(res, 200, r);
+    }
     if (path === "document") { // issued outside the site: number and link, or not needed
       const r = await inLine("documents", () => b.notNeeded === true ? fiscal.notNeeded(b.id, u.email) : fiscal.issued(b.id, b.number, b.link, u.email));
       return typeof r === "string" ? sendJson(res, 409, { error: r }) : sendJson(res, 200, r);
@@ -458,5 +467,5 @@ ${f}`;
     }
     return sendJson(res, 404, { error: "Not found" });
   }
-  return { api, mailIn, on: ON, weekly, newsletter, monthly, athens, notify: (role, text) => DB ? addMsg(role, { from: "event", kind: "notify", text }) : Promise.resolve() };
+  return { api, mailIn, on: ON, ai: (...a) => KEY ? claude(...a) : Promise.reject(new Error("no AI key")), weekly, newsletter, monthly, athens, notify: (role, text) => DB ? addMsg(role, { from: "event", kind: "notify", text }) : Promise.resolve() };
 };

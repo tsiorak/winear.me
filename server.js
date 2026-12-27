@@ -17,6 +17,7 @@
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
 //   TEAM_API_KEY, TEAM_MODEL, TEAM_DAILY_CALLS: the AI team on the Administrator page, see team.js.
 //   BREVO_API_KEY, EMAIL_FROM and more: e-mails to wineries and tour guests, see tourflow.js.
+//   Proof of ownership and subscription reminders: members.js (no settings of its own).
 //   TRIPADVISOR_KEY    Tripadvisor Terra API key (tripadvisor.com/developers): restaurant cards then show live Tripadvisor ratings
 //                      (/api/ta). Without it the cards show only the awards and a "Find on Tripadvisor" link.
 //   TRIPADVISOR_REFERER  sent as Referer to Tripadvisor (default https://winear.me): set the key's
@@ -565,6 +566,7 @@ async function serveTa(req, res) {
 
 async function api(req, res, p) {
   if (p.startsWith("/api/push/")) return pushApi(req, res, p);
+  if (p === "/api/pay/proof" && pay.on) return members.proofApi(req, res).catch(e => { console.error("proof", e.message); sendJson(res, 500, { error: "Something went wrong. Please try again." }); });
   if (p.startsWith("/api/pay/")) return pay.api(req, res, p);
   if (p === "/api/events-mail") return team.mailIn(req, res);
   if (p.startsWith("/api/team/")) return team.api(req, res, p);
@@ -743,6 +745,7 @@ if (PROJECT) { liveTick(); setInterval(liveTick, 30e3).unref(); }
 
 /* ---------- online payments (Stripe): see payments.js ---------- */
 const pay = require("./payments")({ crypto, sendJson, limited, clean, fsFetch, FS_BASE, fromFs, PROJECT, DB,
+  proofOk: async wid => members.accepted(wid), needProof: d => members.ask(d),
   onDoc: d => fiscal.add(d), onRefund: id => fiscal.refunded(id),
   onEvent: text => { team.notify("finance", text).catch(e => console.error("finance note", e.message)); if (/tour/i.test(text)) flow.check(false); },
   liveChanged: page => { live.goldAt = 0; if (page) live.incAt = 0; setTimeout(async () => { if (page) { await live.busy; await liveRun(liveInc); } liveRun(liveGold); }, page ? 300 : 1500); } });
@@ -779,6 +782,7 @@ async function siteFacts() {
       return `${k} ${l.length}${withAmt.length ? " (" + Object.entries(sums).map(([c, v]) => (v / 100).toFixed(2) + " " + c).join(" + ") + (k === "event" ? ", most of it goes to the winery" : "") + ")" : " (amount not recorded here, see Stripe)"}`; }).join(", ") + ". Plan renewals are only in Stripe";
   });
   await part("Invoices and receipts Winear.me still has to issue", () => fiscal.openCount());
+  await part("Paid wineries whose ownership is not confirmed yet", () => members.openCount());
   await part("Newest visitor feedback (written by visitors)", async () => { const f = (await readFeedback()).slice(0, 8); return f.length ? f.map(x => `${String(x.at).slice(0, 10)} "${nl(x.text)}"`).join("; ") : "none"; });
   out.push("Not measured here: website traffic, advertising results, costs, bank balance.");
   return out.map(x => "- " + x).join("\n");
@@ -820,8 +824,9 @@ const tellTeam = (role, text) => team.notify(role, text);
 const flow = require("./tourflow")({ crypto, limited, clean, readBody, DB, ON: DB, db: pay.db, admins: pay.admins, allWineries, notify: tellTeam, fsDel, createOnce,
   liveChanged: () => { live.goldAt = 0; setTimeout(() => liveRun(liveGold), 1500); } });
 const fiscal = require("./fiscal")({ clean, DB, db: pay.db, createOnce, flow, notify: tellTeam });
+const members = require("./members")({ crypto, clean, sendJson, DB, ON: pay.on, db: pay.db, pay: () => pay, readBody, limited, flow, fsDel, createOnce, admins: pay.admins, ai: (...a) => team.ai(...a), tell: tellTeam });
 const news = require("./newsletter")({ crypto, clean, readBody, ...pay.db, allWineries, flow, liveTours: () => live.tours.map(d => ({ id: docId(d), ...docData(d) })), secret: SA ? SA.private_key : crypto.randomBytes(32) });
-const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal });
+const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });

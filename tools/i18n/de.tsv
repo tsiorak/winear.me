@@ -1289,3 +1289,23 @@
 1332	Die Tour findet statt, sobald mindestens {0} Plätze gebucht sind.
 1333	{0}: {1} € im Monat, öffnet sofort
 1334	{0}: {1} € im Jahr, öffnet sofort
+1335	Nach der Zahlung bitten wir um ein Dokument, das zeigt, dass das Weingut Ihnen gehört, etwa eine Stromrechnung. Ihre Seite öffnet, sobald es akzeptiert ist. Preise ohne MwSt. Tarife verlängern sich, bis Sie kündigen.
+1336	Wählen Sie zuerst ein Foto oder PDF.
+1337	Später
+1338	Es wird kein Dokument benötigt.
+1339	Zahlung erhalten. Noch ein Dokument
+1340	Foto oder PDF, bis 4 MB
+1341	Bitte senden Sie ein Foto (JPG oder PNG) oder ein PDF.
+1342	Bitte senden Sie ein Dokument, das zeigt, dass das Weingut Ihnen gehört: eine Strom- oder Telefonrechnung, ein Steuer- oder Firmendokument oder eine Betriebserlaubnis. Nicht benötigte Beträge und Nummern dürfen Sie abdecken.
+1343	Datenschutzerklärung
+1344	Dokument senden
+1345	Danke! Wir prüfen Ihr Dokument. Ihr Tarif startet, sobald es akzeptiert ist.
+1346	Diese Datei ist zu groß. Bitte höchstens 4 MB.
+1347	Wir konnten diese Datei nicht lesen.
+1348	Wir haben Ihr Dokument und prüfen es. Wir melden uns.
+1349	Wir nutzen es nur für diese Prüfung, mit Hilfe von KI, und löschen es 30 Tage nach der Entscheidung.
+1350	Sie können es beim nächsten Öffnen von Winear.me senden.
+1351	Ihre Zahlung ist da. Der Tarif startet, sobald wir ein Dokument akzeptiert haben, das zeigt, dass das Weingut Ihnen gehört.
+1352	{0}: {1} € im Monat
+1353	{0}: {1} € im Jahr
+1354	🔒 Sichere Kartenzahlung über Stripe{0}. Ihr Tarif startet, sobald Sie bezahlt haben und uns ein Dokument vorliegt, das zeigt, dass das Weingut Ihnen gehört (einmalig), und verlängert sich automatisch. Sie können jederzeit kündigen; er läuft bis zum Ende des bezahlten Zeitraums. Ein Upgrade wird sofort berechnet, abzüglich des ungenutzten Teils Ihres Tarifs.

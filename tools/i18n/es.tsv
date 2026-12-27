@@ -1289,3 +1289,23 @@
 1332	La ruta se realiza cuando hay al menos {0} plazas reservadas.
 1333	{0}: {1} € al mes, se abre al momento
 1334	{0}: {1} € al año, se abre al momento
+1335	Después de pagar, pedimos un documento que muestre que la bodega es suya, como una factura de la luz. Su página se abre cuando se acepta. Precios sin IVA. Los planes se renuevan hasta que los cancele.
+1336	Elija primero una foto o un PDF.
+1337	Más tarde
+1338	No hace falta ningún documento.
+1339	Pago recibido. Falta un documento
+1340	Foto o PDF, hasta 4 MB
+1341	Envíe una foto (JPG o PNG) o un PDF.
+1342	Envíe un documento que muestre que la bodega es suya: una factura de luz o teléfono, un documento fiscal o de la empresa, o una licencia. Puede tapar los importes y números que no hagan falta.
+1343	Política de privacidad
+1344	Enviar documento
+1345	¡Gracias! Estamos revisando su documento. Su plan se abre cuando se acepte.
+1346	Este archivo es demasiado grande. Máximo 4 MB.
+1347	No pudimos leer este archivo.
+1348	Tenemos su documento y lo estamos revisando. Le avisaremos.
+1349	Lo usamos solo para esta comprobación, con ayuda de IA, y lo borramos 30 días después de la decisión.
+1350	Puede enviarlo la próxima vez que abra Winear.me.
+1351	Su pago ha llegado. El plan se abre cuando aceptemos un documento que muestre que la bodega es suya.
+1352	{0}: {1} € al mes
+1353	{0}: {1} € al año
+1354	🔒 Pago seguro con tarjeta mediante Stripe{0}. Su plan empieza cuando ha pagado y tenemos un documento que muestra que la bodega es suya (se pide una vez), y se renueva automáticamente. Cancele cuando quiera: sigue activo hasta el final del periodo pagado. Subir de plan se cobra al momento, menos la parte no usada del plan actual.

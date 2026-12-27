@@ -1289,3 +1289,23 @@
 1332	L’excursion a lieu dès que {0} places au moins sont réservées.
 1333	{0} : {1} € par mois, ouverture immédiate
 1334	{0} : {1} € par an, ouverture immédiate
+1335	Après le paiement, nous demandons un document montrant que le domaine est à vous, par exemple une facture d’électricité. Votre page s’ouvre dès qu’il est accepté. Prix hors TVA. L’abonnement se renouvelle jusqu’à résiliation.
+1336	Choisissez d’abord une photo ou un PDF.
+1337	Plus tard
+1338	Aucun document n’est nécessaire.
+1339	Paiement reçu. Il manque un document
+1340	Photo ou PDF, 4 Mo maximum
+1341	Envoyez une photo (JPG ou PNG) ou un PDF.
+1342	Envoyez un document montrant que le domaine est à vous : facture d’électricité ou de téléphone, document fiscal ou de société, ou autorisation d’exploitation. Vous pouvez masquer les montants et numéros inutiles.
+1343	Politique de confidentialité
+1344	Envoyer le document
+1345	Merci ! Nous vérifions votre document. Votre formule s’ouvre dès qu’il est accepté.
+1346	Ce fichier est trop volumineux. 4 Mo maximum.
+1347	Nous n’avons pas pu lire ce fichier.
+1348	Nous avons votre document et le vérifions. Nous vous tiendrons au courant.
+1349	Nous l’utilisons uniquement pour cette vérification, avec l’aide de l’IA, et le supprimons 30 jours après la décision.
+1350	Vous pourrez l’envoyer la prochaine fois que vous ouvrirez Winear.me.
+1351	Votre paiement est arrivé. La formule s’ouvre dès que nous avons accepté un document montrant que le domaine est à vous.
+1352	{0} : {1} € par mois
+1353	{0} : {1} € par an
+1354	🔒 Paiement sécurisé par carte via Stripe{0}. Votre formule commence une fois payée et dès que nous avons un document montrant que le domaine est à vous (demandé une seule fois), puis se renouvelle automatiquement. Résiliable à tout moment, elle reste active jusqu’à la fin de la période payée. Un passage à une formule supérieure est facturé aussitôt, moins la partie non utilisée de la formule actuelle.

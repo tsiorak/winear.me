@@ -664,10 +664,16 @@ path.leaflet-interactive:focus{outline:none}
 .gp-badge svg,.tb svg{vertical-align:-2px;margin-right:4px}
 .pcard h3 .ppin{flex:none;filter:drop-shadow(0 1px 1px #0003)}
 .soc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0}.soc span{color:var(--mute);font-size:12px}.soc a{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:#B3141F;text-decoration:none;border:1.5px solid #B3141F33;border-radius:999px;padding:4px 10px 4px 8px;min-height:30px}.soc a:hover{background:#B3141F12}
-.socm{display:none}
-@media(max-width:700px){.socm{display:flex;position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));z-index:880;gap:6px;background:var(--card);border-radius:999px;padding:5px;box-shadow:0 6px 16px #0003}
- .socm a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#B3141F;background:#B3141F10}.socm svg{width:19px;height:19px}
- body:has(.news:not([hidden])) .socm,body:has(.panel.open) .socm,body:has(.sheet.open) .socm{display:none}}
+@media(min-width:701px){.bar .sp{display:flex;justify-content:center;min-width:0}}
+.soct{display:flex;gap:6px;pointer-events:auto;background:var(--card);border-radius:999px;padding:5px;box-shadow:0 6px 18px #0002;height:46px;align-items:center}
+.soct a{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;transition:transform .15s}
+.soct a:hover{transform:scale(1.12)}.soct a:focus-visible{outline:3px solid #C9A34E;outline-offset:1px}
+.soct-m{display:none}
+@media(min-width:1320px){.bar .soct{position:fixed;left:50%;transform:translateX(-50%);top:12px}}
+@media(max-width:700px){.soct-m{display:flex;position:fixed;z-index:999;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);height:42px;padding:4px}
+ .soct-m a{width:34px;height:34px}
+ .join{top:calc(116px + env(safe-area-inset-top))}
+ body:has(.panel.open) .soct-m,body:has(.sheet.open) .soct-m,body:has(#tbar:not([hidden])) .soct-m{display:none}}
 .lgt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 0}.lgt span{display:inline-flex;align-items:center;gap:3px}.lgt small{color:var(--mute)}
 .gpin{position:relative;width:26px;height:44px}
 .gpin .bottle{filter:drop-shadow(0 0 3px #E0BC62) drop-shadow(0 0 1px #8a6a1a)}
@@ -1337,9 +1343,11 @@ const WM_SOCIAL=[["Instagram","https://www.instagram.com/winear.me/",'<svg width
   ["Facebook","https://www.facebook.com/profile.php?id=61598040876033",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'],
   ["TikTok","https://www.tiktok.com/@winear.me",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2.3 1.8 3.9 4.2 4.1v3.3a8 8 0 0 1-4.1-1.3v6.2c0 3.4-2.6 6-6 6s-6-2.4-6-5.8c0-3.6 3.1-6.3 6.8-5.7v3.4c-1.7-.5-3.4.6-3.4 2.4 0 1.4 1.1 2.5 2.6 2.5 1.6 0 2.6-1.1 2.6-2.9V3h3.3z"/></svg>']];
 const socialHtml=()=>`<p class="soc"><span>Follow us</span>${WM_SOCIAL.map(([n,u,i])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}">${i}${n}</a>`).join("")}</p>`;
+const WM_LOGO={Instagram:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="igg" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#igg)"/><rect x="6" y="6" width="12" height="12" rx="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.1" fill="#fff"/></svg>',Facebook:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1877F2"/><path fill="#fff" d="M15.2 15.5l.5-3.4h-3.3V9.9c0-.9.5-1.8 2-1.8h1.5V5.2s-1.4-.2-2.7-.2c-2.7 0-4.5 1.7-4.5 4.7v2.4h-3v3.4h3V24h3.7v-8.5z"/></svg>',TikTok:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#111"/><g transform="translate(4.2 4.2) scale(.65)"><path fill="#25F4EE" d="M15.6 3c.4 2.3 1.8 3.9 4.2 4.1v3.3a8 8 0 0 1-4.1-1.3v6.2c0 3.4-2.6 6-6 6s-6-2.4-6-5.8c0-3.6 3.1-6.3 6.8-5.7v3.4c-1.7-.5-3.4.6-3.4 2.4 0 1.4 1.1 2.5 2.6 2.5 1.6 0 2.6-1.1 2.6-2.9V3h3.3z"/><path fill="#FE2C55" d="M17 4.4c.4 2.3 1.8 3.9 4.2 4.1v3.3a8 8 0 0 1-4.1-1.3v6.2c0 3.4-2.6 6-6 6s-6-2.4-6-5.8c0-3.6 3.1-6.3 6.8-5.7v3.4c-1.7-.5-3.4.6-3.4 2.4 0 1.4 1.1 2.5 2.6 2.5 1.6 0 2.6-1.1 2.6-2.9V4.4h3.3z"/><path fill="#fff" d="M16.3 3.7c.4 2.3 1.8 3.9 4.2 4.1v3.3a8 8 0 0 1-4.1-1.3v6.2c0 3.4-2.6 6-6 6s-6-2.4-6-5.8c0-3.6 3.1-6.3 6.8-5.7v3.4c-1.7-.5-3.4.6-3.4 2.4 0 1.4 1.1 2.5 2.6 2.5 1.6 0 2.6-1.1 2.6-2.9V3.7h3.3z"/></g></svg>'};
+const socialTop=()=>`<nav class="soct" aria-label="Winear.me on social media">${WM_SOCIAL.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}" title="Follow us on ${n}">${WM_LOGO[n]}</a>`).join("")}</nav>`;
+document.querySelector(".bar .sp").innerHTML=socialTop();
+document.body.insertAdjacentHTML("beforeend",socialTop().replace('class="soct"','class="soct soct-m"').replace(/igg/g,"iggm"));
 $("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
-$("#legend").insertAdjacentHTML("beforeend",socialHtml());
-document.body.insertAdjacentHTML("beforeend",`<nav class="socm" aria-label="Winear.me on social media">${WM_SOCIAL.map(([n,u,i])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}" title="${n}">${i}</a>`).join("")}</nav>`);
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}

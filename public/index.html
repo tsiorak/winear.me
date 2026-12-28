@@ -664,6 +664,10 @@ path.leaflet-interactive:focus{outline:none}
 .gp-badge svg,.tb svg{vertical-align:-2px;margin-right:4px}
 .pcard h3 .ppin{flex:none;filter:drop-shadow(0 1px 1px #0003)}
 .soc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0}.soc span{color:var(--mute);font-size:12px}.soc a{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:#B3141F;text-decoration:none;border:1.5px solid #B3141F33;border-radius:999px;padding:4px 10px 4px 8px;min-height:30px}.soc a:hover{background:#B3141F12}
+.socm{display:none}
+@media(max-width:700px){.socm{display:flex;position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));z-index:880;gap:6px;background:var(--card);border-radius:999px;padding:5px;box-shadow:0 6px 16px #0003}
+ .socm a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#B3141F;background:#B3141F10}.socm svg{width:19px;height:19px}
+ body:has(.news:not([hidden])) .socm,body:has(.panel.open) .socm,body:has(.sheet.open) .socm{display:none}}
 .lgt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 0}.lgt span{display:inline-flex;align-items:center;gap:3px}.lgt small{color:var(--mute)}
 .gpin{position:relative;width:26px;height:44px}
 .gpin .bottle{filter:drop-shadow(0 0 3px #E0BC62) drop-shadow(0 0 1px #8a6a1a)}
@@ -1335,6 +1339,7 @@ const WM_SOCIAL=[["Instagram","https://www.instagram.com/winear.me/",'<svg width
 const socialHtml=()=>`<p class="soc"><span>Follow us</span>${WM_SOCIAL.map(([n,u,i])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}">${i}${n}</a>`).join("")}</p>`;
 $("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
 $("#legend").insertAdjacentHTML("beforeend",socialHtml());
+document.body.insertAdjacentHTML("beforeend",`<nav class="socm" aria-label="Winear.me on social media">${WM_SOCIAL.map(([n,u,i])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}" title="${n}">${i}</a>`).join("")}</nav>`);
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -1797,7 +1802,7 @@ function say(html,who="bot",keep=true){const d=document.createElement("div");d.c
   if(keep){chat.hist.push({role:who==="me"?"user":"assistant",content:d.textContent.replace(/\s+/g," ").trim().slice(0,800)});if(chat.hist.length>16)chat.hist.splice(0,chat.hist.length-16)}return d}
 const chips=list=>`<div class="csug">${list.map(s=>`<button type="button" class="chip" data-ask="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
 function openChat(){chatEl.hidden=false;chat.open=true;fab.setAttribute("aria-expanded","true");fab.hidden=true;
-  if(!clog.children.length)say(`<div class="hello"><img src="/dionysus.svg" alt=""><div><p><b>Χαίρε${window.dzFirst()?", "+esc(window.dzFirst()):""}!</b> I'm Dionysus, god of wine.</p><p>Tell me what you'd like to drink and I'll find the wineries, wines and feasts on the map. Ask about a <b>colour</b>, <b>price</b>, <b>grape</b>, <b>country</b> or <b>wine area</b>, or about <b>events</b> on certain dates.</p><p>Hungry? Ask me for a restaurant.</p></div></div>${chips([...SUGG,FB_ASK])}`,"bot",false);
+  if(!clog.children.length)say(`<div class="hello"><img src="/dionysus.svg" alt=""><div><p><b>Χαίρε${window.dzFirst()?", "+esc(window.dzFirst()):""}!</b> I'm Dionysus, god of wine.</p><p>Tell me what you'd like to drink and I'll find the wineries, wines and feasts on the map. Ask about a <b>colour</b>, <b>price</b>, <b>grape</b>, <b>country</b> or <b>wine area</b>, or about <b>events</b> on certain dates.</p><p>Hungry? Ask me for a restaurant.</p>${socialHtml()}</div></div>${chips([...SUGG,FB_ASK])}`,"bot",false);
   if(innerWidth<=700)closeFilters();setTimeout(()=>$("#cq").focus(),50)}
 function closeChat(){chatEl.hidden=true;chat.open=false;fab.hidden=false;fab.setAttribute("aria-expanded","false")}
 fab.addEventListener("click",openChat);

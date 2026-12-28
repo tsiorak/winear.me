@@ -4,7 +4,7 @@
 const fs = require("fs");
 const c = require("./catalog.json"), L = require("./catalog-lines.json");
 // line ranges of Administrator-only code (stays English): find them again if index.html changes a lot
-const ADMIN_MARKERS = ["/* ---------- admin ---------- */", "/* ---------- admin page: winery requests and owners", "/* ---------- admin page: Gold requests and members", "/* ---------- Administrator \"View as\"", "/* ---------- administrator: announce and manage tours", "/* ---------- Administrator page → Users"];
+const ADMIN_MARKERS = ["/* ---------- admin ---------- */", "/* ---------- admin page: winery requests and owners", "/* ---------- admin page: Gold requests and members", "/* ---------- Administrator \"View as\"", "/* ---------- administrator: announce and manage tours", "/* ---------- Administrator page → Users", "/* ---------- admin page: restaurants"];
 const src = fs.readFileSync(__dirname + "/../../public/index.html", "utf8").split("\n");
 const ADMIN = ADMIN_MARKERS.map(m => { const a = src.findIndex(l => l.includes(m)); if (a < 0) throw new Error("marker not found: " + m); let b = a + 1; while (b < src.length && !/^\/\* (-{5,}|={5,})/.test(src[b])) b++; return [a + 1, b + 1]; });
 const adminOnly = k => (L[k] || []).length && L[k].every(l => ADMIN.some(([a, b]) => l >= a && l < b));

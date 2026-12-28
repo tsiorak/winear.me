@@ -25,12 +25,12 @@ service cloud.firestore {
     function profileOk(d) {
       return d.keys().hasOnly(['email', 'name', 'role', 'createdAt', 'updatedAt',
           'firstName', 'lastName', 'organization', 'phone', 'place', 'about',
-          'savedWineries', 'savedWines', 'savedEvents', 'wineryId', 'taste',
+          'savedWineries', 'savedWines', 'savedEvents', 'savedRestaurants', 'wineryId', 'taste',
           'provider', 'authCreated', 'lastSeen', 'admin', 'loc', 'tz', 'lang'])
         && optStr(d, 'name', 100) && optStr(d, 'firstName', 100) && optStr(d, 'lastName', 100)
         && optStr(d, 'organization', 150) && optStr(d, 'phone', 40) && optStr(d, 'place', 100)
         && optStr(d, 'about', 1000)
-        && optList(d, 'savedWineries') && optList(d, 'savedWines') && optList(d, 'savedEvents')
+        && optList(d, 'savedWineries') && optList(d, 'savedWines') && optList(d, 'savedEvents') && optList(d, 'savedRestaurants')
         && optStr(d, 'provider', 20) && optStr(d, 'authCreated', 40)
         && optStr(d, 'tz', 60) && optStr(d, 'lang', 20)
         && (!('loc' in d) || (d.loc is list && d.loc.size() == 2 && d.loc[0] is number && d.loc[1] is number))
@@ -124,6 +124,9 @@ service cloud.firestore {
         && (!('lat' in d) || (d.lat is number && d.lat >= -90 && d.lat <= 90))
         && (!('lng' in d) || (d.lng is number && d.lng >= -180 && d.lng <= 180));
     }
+    // Plan requests and news belong to a winery or to a restaurant page (ids of restaurants start with "rs-")
+    function isRest(id) { return id.matches('^rs-.*'); }
+    function managesAny(id) { return isRest(id) ? managesRest(id) : canManage(id); }
     // Membership plans: only the administrator writes gold/{wineryId} = { active, tier: bronze|silver|gold, period }.
     // Older documents without "tier" count as Gold.
     function memberDoc(id) { return get(/databases/$(database)/documents/gold/$(id)).data; }
@@ -173,9 +176,9 @@ service cloud.firestore {
 
     // Plan requests (Bronze / Silver / Gold), one per winery, sent by its owner or team
     match /goldRequests/{id} {
-      allow read: if isAdmin() || (signedIn() && canManage(id));
+      allow read: if isAdmin() || (signedIn() && managesAny(id));
       allow create, update: if isAdmin()
-        || (signedIn() && canManage(id)
+        || (signedIn() && managesAny(id)
             && request.resource.data.keys().hasOnly(['wineryId', 'wineryName', 'uid', 'email', 'name', 'plan', 'period', 'status', 'createdAt'])
             && request.resource.data.get('plan', 'gold') in ['bronze', 'silver', 'gold', 'monthly']
             && request.resource.data.get('period', 'month') in ['month', 'year']
@@ -194,7 +197,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['wineryId', 'wineryName', 'lat', 'lng', 'kind', 'title', 'text',
             'link', 'push', 'radius', 'uid', 'createdAt'])
         && request.resource.data.wineryId is string
-        && (isAdmin() || (canManage(request.resource.data.wineryId) && silverUp(request.resource.data.wineryId)
+        && (isAdmin() || (managesAny(request.resource.data.wineryId) && (isRest(request.resource.data.wineryId) ? isGold(request.resource.data.wineryId) : silverUp(request.resource.data.wineryId))
             && (request.resource.data.push == false || isGold(request.resource.data.wineryId))))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.createdAt == request.time
@@ -205,7 +208,7 @@ service cloud.firestore {
         && request.resource.data.push is bool
         && request.resource.data.radius is number && request.resource.data.radius > 0 && request.resource.data.radius <= 300
         && request.resource.data.lat is number && request.resource.data.lng is number;
-      allow delete: if isAdmin() || (signedIn() && canManage(resource.data.wineryId));
+      allow delete: if isAdmin() || (signedIn() && managesAny(resource.data.wineryId));
     }
 
     // Photos (small JPEGs as data URLs), one document per photo: "{wineryId}__{slot}"
@@ -218,6 +221,84 @@ service cloud.firestore {
         && request.resource.data.data is string && request.resource.data.data.size() <= 400000
         && request.resource.data.data.matches('data:image/(jpeg|png|webp);base64,.*');
       allow delete: if canManage(resource.data.wineryId);
+    }
+
+    // Restaurants added by their owners (28 Dec 2026). status: "new" (waiting) | "approved" | "rejected".
+    // Only an administrator approves or rejects; a rejected page can be sent again by its owner.
+    // listId = the award-list restaurant (public/restaurants.json) it claims to be; the owner can't change it later.
+    function restOk(d) {
+      return d.keys().hasOnly(['name', 'region', 'country', 'cuisine', 'address', 'phone', 'email', 'website', 'about',
+          'hours', 'openHours', 'lat', 'lng', 'cur', 'menu', 'wines', 'events', 'photos', 'published', 'status', 'ownerUid', 'listId',
+          'createdAt', 'updatedAt', 'decidedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && optStr(d, 'region', 120) && optStr(d, 'country', 60) && optStr(d, 'cuisine', 80) && optStr(d, 'address', 200)
+        && optStr(d, 'phone', 40) && optStr(d, 'email', 120) && optStr(d, 'website', 200) && optStr(d, 'about', 3000)
+        && optStr(d, 'hours', 120) && optStr(d, 'cur', 3) && optStr(d, 'listId', 100)
+        && (!('openHours' in d) || d.openHours is map)
+        && (!('menu' in d) || (d.menu is list && d.menu.size() <= 100))
+        && (!('wines' in d) || (d.wines is list && d.wines.size() <= 100))
+        && (!('events' in d) || (d.events is list && d.events.size() <= 100))
+        && (!('photos' in d) || (d.photos is map && d.photos.size() <= 110))
+        && (!('published' in d) || d.published is bool)
+        && (!('lat' in d) || (d.lat is number && d.lat >= -90 && d.lat <= 90))
+        && (!('lng' in d) || (d.lng is number && d.lng >= -180 && d.lng <= 180));
+    }
+    // Plans (gold/{id}, as for wineries): Bronze = menu, text, photos; Silver = + wine list; Gold = + events, news, newsletter
+    function kept(k) { return request.resource.data.get(k, null) == resource.data.get(k, null); }
+    function restPlanOk(id) {
+      return ((kept('menu') && kept('about') && kept('photos')) || isMember(id))
+        && (kept('wines') || silverUp(id))
+        && (kept('events') || isGold(id));
+    }
+    match /restaurants/{id} {
+      allow read: if resource.data.status == 'approved'
+        || (signedIn() && resource.data.ownerUid == request.auth.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && id.matches('^rs-[a-z0-9]{6,40}$')
+        && request.resource.data.status == 'new'
+        && !request.resource.data.keys().hasAny(['decidedAt', 'menu', 'wines', 'events', 'about', 'photos'])
+        && restOk(request.resource.data);
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerUid', 'listId', 'createdAt', 'decidedAt'])
+            && (request.resource.data.status == resource.data.status
+                || (resource.data.status == 'rejected' && request.resource.data.status == 'new'))
+            && restOk(request.resource.data) && restPlanOk(id));
+      allow delete: if isAdmin();
+      // Followers, for the restaurant's newsletter: a visitor adds or removes only themself; the owner reads the list
+      match /followers/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || managesRest(id));
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'createdAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.email == request.auth.token.email
+          && optStr(request.resource.data, 'name', 100);
+        allow delete: if signedIn() && (request.auth.uid == uid || managesRest(id));
+      }
+      // Who sent it and their message: only the owner and administrators
+      match /private/contact {
+        allow read: if signedIn() && (isAdmin() || get(/databases/$(database)/documents/restaurants/$(id)).data.ownerUid == request.auth.uid);
+        allow create: if signedIn() && getAfter(/databases/$(database)/documents/restaurants/$(id)).data.ownerUid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['email', 'name', 'message'])
+          && request.resource.data.email == request.auth.token.get('email', '')
+          && optStr(request.resource.data, 'name', 100) && optStr(request.resource.data, 'message', 1000);
+        allow delete: if isAdmin();
+      }
+    }
+    // Photos of restaurants, id "{restaurantId}__{slot}": cover, p1-p6, m_<dish id>
+    function managesRest(id) {
+      return isAdmin() || get(/databases/$(database)/documents/restaurants/$(id)).data.ownerUid == request.auth.uid;
+    }
+    match /restPhotos/{pid} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['restId', 'slot', 'data', 'updatedAt'])
+        && request.resource.data.slot.matches('^(cover|p[1-6]|m_[a-z0-9]{1,12})$')
+        && pid == request.resource.data.restId + '__' + request.resource.data.slot
+        && request.resource.data.data is string && request.resource.data.data.size() <= 400000
+        && request.resource.data.data.matches('data:image/(jpeg|png|webp);base64,.*')
+        && managesRest(request.resource.data.restId) && (isAdmin() || isMember(request.resource.data.restId));
+      allow delete: if signedIn() && managesRest(resource.data.restId);
     }
 
     // Wine tours announced by the administrator (30 Nov 2026).

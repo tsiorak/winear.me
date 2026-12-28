@@ -1309,3 +1309,134 @@
 1352	{0}: {1} € al mese
 1353	{0}: {1} € all’anno
 1354	🔒 Pagamento sicuro con carta tramite Stripe{0}. Il piano inizia dopo il pagamento e quando abbiamo un documento che mostra che la cantina è tua (richiesto una sola volta), poi si rinnova automaticamente. Puoi disdire quando vuoi: resta attivo fino alla fine del periodo pagato. Il passaggio a un piano superiore si paga subito, meno la parte non usata del piano attuale.
+1355	Il tuo ristorante
+1356	Info
+1357	E se ti viene fame, questi ristoranti sono vicino a te:
+1358	Ingrandisci la foto
+1359	Bottiglia
+1360	A cura del ristorante
+1361	Impossibile aprire la pagina. Riprova.
+1362	Cucina
+1363	Dolci
+1364	Piatto
+1366	Bevande
+1367	Per cantine e ristoranti
+1369	Calice
+1370	Dio del vino · la tua guida a cantine, vini, ristoranti ed eventi
+1371	Cappello d’oro (Grecia)
+1372	Premio della cucina greca
+1373	Ecco i 6 più vicini:
+1374	Ecco i primi 6:
+1375	Nascosto
+1376	Hai fame? Chiedimi un ristorante.
+1377	Non riesco a trovare la tua posizione. Dimmi una città o un’isola e ti trovo un tavolo lì.
+1378	Non conosco ancora ristoranti lì. La mia lista copre soprattutto la Grecia.
+1379	Conosco 1 ristorante.
+1380	È il tuo ristorante?
+1381	Link copiato
+1382	Visibile sulla mappa
+1383	Secondi piatti
+1384	Mappa per indicare la posizione del ristorante
+1385	Il mio ristorante
+1386	Nuovo ristorante
+1388	Ancora nessun piatto.
+1389	Ancora nessun piatto. Aggiungi il primo.
+1390	Ancora nessun ristorante. Apri un ristorante sulla mappa e tocca “☆ Salva ristorante”.
+1391	Ancora nessun vino. Se scegli una cantina dall’elenco, i visitatori possono aprirla sulla mappa.
+1392	Non approvato
+1393	Solo il proprietario del ristorante può modificare questa pagina.
+1394	Altro
+1395	Le foto vengono ridimensionate e salvate subito. Le foto dei piatti si aggiungono nella scheda Menu.
+1396	Aggiungi il nome del ristorante.
+1397	Prezzo al calice
+1398	Nome del ristorante
+1399	Ristorante non più in elenco
+1400	Ristorante salvato nel tuo account
+1401	Ristoranti ad Atene
+1402	Ristoranti a Creta
+1403	Ristoranti a Santorini
+1404	Ristoranti vicino a me
+1405	Insalate
+1406	Salva e invia di nuovo
+1407	Ristoranti salvati
+1408	Salvato. Comparirà sulla mappa quando l’amministratore lo approverà.
+1409	Salvato. Per ora il tuo ristorante è nascosto sulla mappa.
+1410	Cerca cantine e ristoranti
+1411	Cerca cantine, ristoranti, luoghi
+1412	Sezione
+1413	Vedi la cantina sulla mappa
+1414	Invia e continua
+1416	Imposta prima la posizione del ristorante sulla mappa oppure togli la spunta a “Mostra sulla mappa”.
+1417	Accedi per aggiungere il tuo ristorante.
+1418	Antipasti
+1419	Tocca la mappa dove si trova il ristorante o trascina il segnaposto. I visitatori ricevono indicazioni per questo punto esatto.
+1420	Dicci dove si trova il ristorante.
+1421	Questa pagina non è stata approvata. Modificala e inviala di nuovo.
+1422	Spunta i giorni di apertura. Gli orari sono locali. Va bene anche dopo mezzanotte, es. 19:00–01:00.
+1423	Orari nell’ora locale del ristorante.
+1424	Per aggiungere il tuo ristorante, apri winear.me nel browser del telefono e accedi.
+1425	Massimo 100.
+1426	In attesa di approvazione
+1427	In attesa dell’amministratore. Per ora solo tu puoi vedere questa pagina.
+1428	Cantine nelle vicinanze
+1429	Cantina o ristorante?
+1430	La tua cucina, i tuoi piatti, i vini che ami…
+1431	Il tuo ristorante è stato approvato! Ora è sulla mappa.
+1432	Il tuo ristorante
+1433	es. greca, pesce
+1434	es. Sono il proprietario. Potete contattarmi al …
+1435	es. La cucina chiude alle 22:30, chiuso a gennaio
+1436	“restaurants in Santorini”
+1437	☆ Salva ristorante
+1438	🍽️ Dove mangiare nei dintorni
+1439	＋ Aggiungi un piatto
+1440	＋ Nuovo ristorante
+1441	＋ Nuova cantina
+1442	Conosco {0} ristoranti nell’area visibile della mappa.
+1443	Conosco {0} ristoranti vicino a te.
+1444	Conosco {0} ristoranti vicino a {1}.
+1445	Conosco {0} ristoranti.
+1446	Menu ({0})
+1447	Questo ristorante è nella nostra lista dei premiati ({0}). La tua pagina sarà collegata e mostrerà i premi.
+1448	Carta dei vini ({0})
+1449	{0} ristoranti
+1450	Ristoranti premiati
+1451	Ristoranti su Winear.me
+1452	Foto {0}
+1453	Menu
+1454	Carta dei vini
+1455	Scegli quando inizia l’evento.
+1456	Descrizione e foto
+1457	Descrizione del tuo ristorante
+1458	Gestisci un ristorante? Inseriscilo gratis sulla mappa.
+1459	Eventi sulla tua pagina e nel calendario
+1460	Tutto di Bronze
+1461	Tutto del Gratis
+1462	Tutto di Silver
+1463	Marketing: notizie con notifiche push, segnaposto luminoso, messo in evidenza da Dioniso
+1464	Nome, cucina e posizione sulla mappa
+1465	Nuovo piatto
+1466	Newsletter e marketing
+1467	Ancora nessun evento: musica dal vivo, cene con vino, menu speciali…
+1468	Incluso nei piani Bronze, Silver e Gold.
+1469	Incluso nel piano Gold.
+1470	Incluso nei piani Silver e Gold.
+1471	Telefono, email, sito e indicazioni
+1472	Inviato! Ora imposta posizione e orari.
+1473	Imposta prima la posizione del ristorante.
+1474	Visibile sulla tua pagina e in “📣 Notizie” per i visitatori entro 300 km e per chi ti segue.
+1475	L’inserimento è gratuito. L’amministratore lo controlla, poi compare sulla mappa. Menu: da Bronze. Carta dei vini: da Silver. Eventi, newsletter e marketing: Gold.
+1476	I visitatori ti seguono con il pulsante 🔔 sulla tua pagina.
+1477	Ti contatteremo per prezzo e pagamento.
+1478	Si apre la tua app email con i follower in Ccn, così nessuno vede gli indirizzi degli altri.
+1479	I tuoi eventi
+1480	Il tuo menu con i prezzi
+1481	La tua carta dei vini, collegata alle cantine sulla mappa
+1482	La tua carta dei vini
+1483	★ Piani
+1484	✦ In evidenza
+1485	Richiedere il piano {0}?\n\nTi contatteremo per prezzo e pagamento. Ora non viene addebitato nulla.
+1486	Follower: {0} · Con email: {1}
+1487	Pubblicato. Notifiche inviate: {0}
+1488	Ne restano {0} su {1} questo mese
+1489	✓ Hai richiesto {0}.

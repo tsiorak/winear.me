@@ -12,7 +12,7 @@
   var LANGS = [["en", "English", "EN"], ["el", "Ελληνικά", "EL"], ["de", "Deutsch", "DE"], ["fr", "Français", "FR"], ["it", "Italiano", "IT"],
     ["es", "Español", "ES"], ["pl", "Polski", "PL"], ["ru", "Русский", "RU"], ["ja", "日本語", "JA"], ["zh", "中文", "ZH"]];
   var LOCALE = { en: "en-GB", el: "el-GR", de: "de-DE", fr: "fr-FR", it: "it-IT", es: "es-ES", pl: "pl-PL", ru: "ru-RU", ja: "ja-JP", zh: "zh-CN" };
-  var VER = "20261227a";
+  var VER = "20261228a";
   var codes = LANGS.map(function (l) { return l[0]; });
   function ok(c) { c = String(c || "").toLowerCase().slice(0, 2); return codes.indexOf(c) >= 0 ? c : ""; }
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -128,7 +128,7 @@
     var r = tr(v); done.set(n, r); if (r !== v) n.data = r;
   }
   function doAttrs(el) {
-    if (blocked(el)) return;
+    if (blocked(el.tagName === "TEXTAREA" ? el.parentElement : el)) return; // a text box: its hint, never what is typed in it
     for (var i = 0; i < ATTRS.length; i++) {
       var a = ATTRS[i], v = el.getAttribute(a);
       if (v && /[A-Za-z]/.test(v)) { var r = tr(v); if (r !== v) el.setAttribute(a, r); }
@@ -141,7 +141,7 @@
     if (blocked(root)) return;
     doAttrs(root);
     var tw = document.createTreeWalker(root, 5, null), n;
-    while ((n = tw.nextNode())) { if (n.nodeType === 3) doText(n); else if (SKIP[n.tagName]) continue; else doAttrs(n); }
+    while ((n = tw.nextNode())) { if (n.nodeType === 3) doText(n); else if (SKIP[n.tagName] && n.tagName !== "TEXTAREA") continue; else doAttrs(n); }
   }
   var mo = new MutationObserver(function (list) {
     for (var i = 0; i < list.length; i++) {

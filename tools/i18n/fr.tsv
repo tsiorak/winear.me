@@ -1309,3 +1309,134 @@
 1352	{0} : {1} € par mois
 1353	{0} : {1} € par an
 1354	🔒 Paiement sécurisé par carte via Stripe{0}. Votre formule commence une fois payée et dès que nous avons un document montrant que le domaine est à vous (demandé une seule fois), puis se renouvelle automatiquement. Résiliable à tout moment, elle reste active jusqu’à la fin de la période payée. Un passage à une formule supérieure est facturé aussitôt, moins la partie non utilisée de la formule actuelle.
+1355	À propos de votre restaurant
+1356	À propos
+1357	Et si vous avez faim, ces restaurants sont près de vous :
+1358	Agrandir la photo
+1359	Bouteille
+1360	Par le restaurant
+1361	Impossible d’ouvrir la page. Veuillez réessayer.
+1362	Cuisine
+1363	Desserts
+1364	Plat
+1366	Boissons
+1367	Pour les domaines et les restaurants
+1369	Verre
+1370	Dieu du vin · votre guide des domaines, des vins, des restaurants et des événements
+1371	Toque d’or (Grèce)
+1372	Prix de la cuisine grecque
+1373	Voici les 6 plus proches :
+1374	Voici les 6 meilleurs :
+1375	Masqué
+1376	Une petite faim ? Demandez-moi un restaurant.
+1377	Je n’ai pas pu obtenir votre position. Indiquez-moi une ville ou une île et je vous y trouverai une table.
+1378	Je n’y connais pas encore de restaurant. Ma liste couvre surtout la Grèce.
+1379	Je connais 1 restaurant.
+1380	C’est votre restaurant ?
+1381	Lien copié
+1382	Visible sur la carte
+1383	Plats principaux
+1384	Carte pour placer le restaurant
+1385	Mon restaurant
+1386	Nouveau restaurant
+1388	Pas encore de plats.
+1389	Pas encore de plats. Ajoutez le premier.
+1390	Pas encore de restaurants. Ouvrez un restaurant sur la carte et touchez « ☆ Enregistrer le restaurant ».
+1391	Pas encore de vins. Si vous choisissez un domaine dans la liste, les visiteurs pourront l’ouvrir sur la carte.
+1392	Non approuvé
+1393	Seul le propriétaire du restaurant peut modifier cette page.
+1394	Autres
+1395	Les photos sont redimensionnées et enregistrées aussitôt. Les photos des plats s’ajoutent dans l’onglet Menu.
+1396	Veuillez ajouter le nom du restaurant.
+1397	Prix au verre
+1398	Nom du restaurant
+1399	Restaurant retiré de la liste
+1400	Restaurant enregistré dans votre compte
+1401	Restaurants à Athènes
+1402	Restaurants en Crète
+1403	Restaurants à Santorin
+1404	Restaurants près de moi
+1405	Salades
+1406	Enregistrer et renvoyer
+1407	Restaurants enregistrés
+1408	Enregistré. Il apparaîtra sur la carte dès que l’administrateur l’aura approuvé.
+1409	Enregistré. Votre restaurant est masqué sur la carte pour l’instant.
+1410	Rechercher des domaines et des restaurants
+1411	Rechercher domaines, restaurants, lieux
+1412	Rubrique
+1413	Voir le domaine sur la carte
+1414	Envoyer et continuer
+1416	Placez d’abord votre restaurant sur la carte ou décochez « Afficher sur la carte ».
+1417	Connectez-vous pour ajouter votre restaurant.
+1418	Entrées
+1419	Touchez la carte à l’emplacement de votre restaurant ou faites glisser le repère. Les visiteurs seront guidés jusqu’à ce point précis.
+1420	Indiquez-nous où se trouve le restaurant.
+1421	Cette page n’a pas été approuvée. Modifiez-la et renvoyez-la.
+1422	Cochez vos jours d’ouverture. Les heures sont locales. Après minuit, c’est possible, p. ex. de 19:00 à 01:00.
+1423	Horaires à l’heure locale du restaurant.
+1424	Pour ajouter votre restaurant, ouvrez winear.me dans le navigateur de votre téléphone et connectez-vous.
+1425	100 maximum.
+1426	En attente d’approbation
+1427	En attente de l’administrateur. Pour l’instant, vous seul voyez cette page.
+1428	Domaines à proximité
+1429	Domaine ou restaurant ?
+1430	Votre cuisine, vos plats, les vins que vous aimez…
+1431	Votre restaurant est approuvé ! Il est en ligne sur la carte.
+1432	Votre restaurant
+1433	p. ex. grecque, fruits de mer
+1434	p. ex. Je suis le propriétaire. Vous pouvez me joindre au …
+1435	p. ex. Cuisine jusqu’à 22:30, fermé en janvier
+1436	« restaurants in Santorini »
+1437	☆ Enregistrer le restaurant
+1438	🍽️ Où manger à proximité
+1439	＋ Ajouter un plat
+1440	＋ Nouveau restaurant
+1441	＋ Nouveau domaine
+1442	Je connais {0} restaurants dans la zone visible de la carte.
+1443	Je connais {0} restaurants près de vous.
+1444	Je connais {0} restaurants près de {1}.
+1445	Je connais {0} restaurants.
+1446	Menu ({0})
+1447	Ce restaurant figure dans notre liste de restaurants primés ({0}). Votre page y sera liée et affichera ses prix.
+1448	Carte des vins ({0})
+1449	{0} restaurants
+1450	Restaurants primés
+1451	Restaurants sur Winear.me
+1452	Photo {0}
+1453	Menu
+1454	Carte des vins
+1455	Choisissez quand l’événement commence.
+1456	Description et photos
+1457	Description de votre restaurant
+1458	Vous tenez un restaurant ? Inscrivez-le gratuitement sur la carte.
+1459	Événements sur votre page et dans le calendrier
+1460	Tout de Bronze
+1461	Tout du Gratuit
+1462	Tout de Silver
+1463	Marketing : actualités avec notifications, repère lumineux, mise en avant par Dionysos
+1464	Nom, cuisine et emplacement sur la carte
+1465	Nouveau plat
+1466	Newsletter et marketing
+1467	Pas encore d’événements : musique live, dîners accords vins, menus spéciaux…
+1468	Inclus dans les formules Bronze, Silver et Gold.
+1469	Inclus dans la formule Gold.
+1470	Inclus dans les formules Silver et Gold.
+1471	Téléphone, e-mail, site et itinéraire
+1472	Envoyé ! Indiquez maintenant l’emplacement et les horaires.
+1473	Indiquez d’abord l’emplacement de votre restaurant.
+1474	Affiché sur votre page et dans « 📣 Actualités » pour les visiteurs à moins de 300 km et vos abonnés.
+1475	L’inscription est gratuite. L’administrateur la vérifie, puis elle apparaît sur la carte. Menu : dès Bronze. Carte des vins : dès Silver. Événements, newsletter et marketing : Gold.
+1476	Les visiteurs vous suivent avec le bouton 🔔 de votre page.
+1477	Nous vous contacterons pour le prix et le paiement.
+1478	Votre messagerie s’ouvre avec les abonnés en Cci : personne ne voit l’adresse des autres.
+1479	Vos événements
+1480	Votre menu avec les prix
+1481	Votre carte des vins, reliée aux domaines de la carte
+1482	Votre carte des vins
+1483	★ Formules
+1484	✦ Mis en avant
+1485	Demander la formule {0} ?\n\nNous vous contacterons pour le prix et le paiement. Rien n’est débité maintenant.
+1486	Abonnés : {0} · Avec e-mail : {1}
+1487	Publié. Notifications envoyées : {0}
+1488	Encore {0} sur {1} ce mois-ci
+1489	✓ Vous avez demandé {0}.

@@ -1309,3 +1309,134 @@
 1352	{0}: {1} € miesięcznie
 1353	{0}: {1} € rocznie
 1354	🔒 Bezpieczna płatność kartą przez Stripe{0}. Plan rusza po opłaceniu i gdy mamy dokument potwierdzający, że winnica należy do Ciebie (prosimy raz), i odnawia się automatycznie. Możesz zrezygnować w każdej chwili; działa do końca opłaconego okresu. Wyższy plan jest naliczany od razu, minus niewykorzystana część obecnego.
+1355	O Twojej restauracji
+1356	O nas
+1357	A gdy zgłodniejesz, te restauracje są blisko Ciebie:
+1358	Większe zdjęcie
+1359	Butelka
+1360	Od restauracji
+1361	Nie udało się otworzyć strony. Spróbuj ponownie.
+1362	Kuchnia
+1363	Desery
+1364	Danie
+1366	Napoje
+1367	Dla winnic i restauracji
+1369	Kieliszek
+1370	Bóg wina · Twój przewodnik po winnicach, winach, restauracjach i wydarzeniach
+1371	Złota Czapka Kucharska (Grecja)
+1372	Nagroda Kuchni Greckiej
+1373	Oto 6 najbliższych:
+1374	Oto 6 najlepszych:
+1375	Ukryta
+1376	Głodny? Zapytaj mnie o restaurację.
+1377	Nie udało się ustalić Twojej lokalizacji. Podaj miasto lub wyspę, a znajdę tam restaurację.
+1378	Nie znam tam jeszcze restauracji. Moja lista obejmuje głównie Grecję.
+1379	Znam 1 restaurację.
+1380	To Twoja restauracja?
+1381	Link skopiowany
+1382	Widoczna na mapie
+1383	Dania główne
+1384	Mapa do ustawienia lokalizacji restauracji
+1385	Moja restauracja
+1386	Nowa restauracja
+1388	Brak dań.
+1389	Brak dań. Dodaj pierwsze.
+1390	Brak restauracji. Otwórz restaurację na mapie i dotknij „☆ Zapisz restaurację”.
+1391	Brak win. Jeśli wybierzesz winnicę z listy, goście będą mogli otworzyć ją na mapie.
+1392	Niezatwierdzona
+1393	Tylko właściciel restauracji może edytować tę stronę.
+1394	Inne
+1395	Zdjęcia są zmniejszane i zapisywane od razu. Zdjęcia dań dodasz w karcie Menu.
+1396	Podaj nazwę restauracji.
+1397	Cena za kieliszek
+1398	Nazwa restauracji
+1399	Restauracji nie ma już na liście
+1400	Restauracja zapisana na Twoim koncie
+1401	Restauracje w Atenach
+1402	Restauracje na Krecie
+1403	Restauracje na Santorini
+1404	Restauracje w pobliżu
+1405	Sałatki
+1406	Zapisz i wyślij ponownie
+1407	Zapisane restauracje
+1408	Zapisano. Pojawi się na mapie po zatwierdzeniu przez administratora.
+1409	Zapisano. Twoja restauracja jest na razie ukryta na mapie.
+1410	Szukaj winnic i restauracji
+1411	Szukaj winnic, restauracji, miejsc
+1412	Kategoria
+1413	Zobacz winnicę na mapie
+1414	Wyślij i kontynuuj
+1416	Najpierw ustaw lokalizację restauracji na mapie lub odznacz „Pokaż na mapie”.
+1417	Zaloguj się, aby dodać restaurację.
+1418	Przystawki
+1419	Dotknij mapy w miejscu restauracji lub przeciągnij pinezkę. Goście dostaną wskazówki dokładnie do tego punktu.
+1420	Podaj, gdzie jest restauracja.
+1421	Ta strona nie została zatwierdzona. Popraw ją i wyślij ponownie.
+1422	Zaznacz dni otwarcia. Podaj czas lokalny. Może być po północy, np. 19:00–01:00.
+1423	Godziny według czasu lokalnego restauracji.
+1424	Aby dodać restaurację, otwórz winear.me w przeglądarce telefonu i zaloguj się.
+1425	Maksymalnie 100.
+1426	Czeka na zatwierdzenie
+1427	Czeka na administratora. Na razie tylko Ty widzisz tę stronę.
+1428	Winnice w pobliżu
+1429	Winnica czy restauracja?
+1430	Twoja kuchnia, dania, ulubione wina…
+1431	Twoja restauracja została zatwierdzona! Jest już na mapie.
+1432	Twoja restauracja
+1433	np. grecka, owoce morza
+1434	np. Jestem właścicielem. Mój kontakt: …
+1435	np. Kuchnia do 22:30, w styczniu nieczynne
+1436	„restaurants in Santorini”
+1437	☆ Zapisz restaurację
+1438	🍽️ Gdzie zjeść w pobliżu
+1439	＋ Dodaj danie
+1440	＋ Nowa restauracja
+1441	＋ Nowa winnica
+1442	Restauracje w widocznym obszarze mapy: {0}.
+1443	Restauracje w pobliżu: {0}.
+1444	Restauracje w pobliżu {1}: {0}.
+1445	Znalezione restauracje: {0}.
+1446	Menu ({0})
+1447	Ta restauracja jest na naszej liście nagrodzonych ({0}). Twoja strona zostanie z nią połączona i pokaże nagrody.
+1448	Karta win ({0})
+1449	Restauracje: {0}
+1450	Nagradzane restauracje
+1451	Restauracje na Winear.me
+1452	Zdjęcie {0}
+1453	Menu
+1454	Karta win
+1455	Wybierz, kiedy zaczyna się wydarzenie.
+1456	Opis i zdjęcia
+1457	Opis Twojej restauracji
+1458	Prowadzisz restaurację? Dodaj ją na mapę za darmo.
+1459	Wydarzenia na Twojej stronie i w kalendarzu
+1460	Wszystko z Bronze
+1461	Wszystko z planu darmowego
+1462	Wszystko z Silver
+1463	Marketing: aktualności z powiadomieniami, świecąca pinezka, wyróżnienie u Dionizosa
+1464	Nazwa, kuchnia i miejsce na mapie
+1465	Nowe danie
+1466	Newsletter i marketing
+1467	Brak wydarzeń: muzyka na żywo, kolacje z winem, specjalne menu…
+1468	W planach Bronze, Silver i Gold.
+1469	W planie Gold.
+1470	W planach Silver i Gold.
+1471	Telefon, e-mail, strona i dojazd
+1472	Wysłano! Teraz ustaw lokalizację i godziny.
+1473	Najpierw ustaw lokalizację restauracji.
+1474	Widoczne na Twojej stronie i w „📣 Aktualności” dla gości w promieniu 300 km i obserwujących.
+1475	Wpis jest darmowy. Najpierw sprawdza go administrator, potem pojawia się na mapie. Menu: od Bronze. Karta win: od Silver. Wydarzenia, newsletter i marketing: Gold.
+1476	Goście obserwują Cię przyciskiem 🔔 na Twojej stronie.
+1477	Skontaktujemy się w sprawie ceny i płatności.
+1478	Otworzy się Twoja poczta z obserwującymi w UDW, więc nikt nie widzi adresów innych.
+1479	Twoje wydarzenia
+1480	Twoje menu z cenami
+1481	Twoja karta win, połączona z winnicami na mapie
+1482	Twoja karta win
+1483	★ Plany
+1484	✦ Wyróżniona
+1485	Poprosić o plan {0}?\n\nSkontaktujemy się w sprawie ceny i płatności. Teraz nic nie pobieramy.
+1486	Obserwujący: {0} · Z e-mailem: {1}
+1487	Opublikowano. Wysłane powiadomienia: {0}
+1488	Zostało {0} z {1} w tym miesiącu
+1489	✓ Poproszono o {0}.

@@ -1309,3 +1309,134 @@
 1352	{0}: {1} € al mes
 1353	{0}: {1} € al año
 1354	🔒 Pago seguro con tarjeta mediante Stripe{0}. Su plan empieza cuando ha pagado y tenemos un documento que muestra que la bodega es suya (se pide una vez), y se renueva automáticamente. Cancele cuando quiera: sigue activo hasta el final del periodo pagado. Subir de plan se cobra al momento, menos la parte no usada del plan actual.
+1355	Sobre su restaurante
+1356	Información
+1357	Y si le entra hambre, estos restaurantes están cerca de usted:
+1358	Ampliar la foto
+1359	Botella
+1360	Por el restaurante
+1361	No se pudo abrir la página. Inténtelo de nuevo.
+1362	Cocina
+1363	Postres
+1364	Plato
+1366	Bebidas
+1367	Para bodegas y restaurantes
+1369	Copa
+1370	Dios del vino · tu guía de bodegas, vinos, restaurantes y eventos
+1371	Gorro de Oro (Grecia)
+1372	Premio de Cocina Griega
+1373	Estos son los 6 más cercanos:
+1374	Estos son los 6 mejores:
+1375	Oculto
+1376	¿Tiene hambre? Pregúnteme por un restaurante.
+1377	No pude obtener su ubicación. Dígame una ciudad o isla y le encontraré una mesa allí.
+1378	Todavía no conozco ningún restaurante allí. Mi lista cubre sobre todo Grecia.
+1379	Conozco 1 restaurante.
+1380	¿Es su restaurante?
+1381	Enlace copiado
+1382	Visible en el mapa
+1383	Platos principales
+1384	Mapa para situar el restaurante
+1385	Mi restaurante
+1386	Nuevo restaurante
+1388	Todavía no hay platos.
+1389	Todavía no hay platos. Añada el primero.
+1390	Todavía no hay restaurantes. Abra uno en el mapa y toque «☆ Guardar restaurante».
+1391	Todavía no hay vinos. Si elige una bodega de la lista, los visitantes podrán abrirla en el mapa.
+1392	No aprobado
+1393	Solo el propietario del restaurante puede editar esta página.
+1394	Otros
+1395	Las fotos se redimensionan y se guardan al momento. Las fotos de los platos se añaden en la pestaña Carta.
+1396	Añada el nombre del restaurante.
+1397	Precio por copa
+1398	Nombre del restaurante
+1399	Restaurante ya no disponible
+1400	Restaurante guardado en su cuenta
+1401	Restaurantes en Atenas
+1402	Restaurantes en Creta
+1403	Restaurantes en Santorini
+1404	Restaurantes cerca de mí
+1405	Ensaladas
+1406	Guardar y enviar de nuevo
+1407	Restaurantes guardados
+1408	Guardado. Aparecerá en el mapa cuando el administrador lo apruebe.
+1409	Guardado. Por ahora su restaurante está oculto en el mapa.
+1410	Buscar bodegas y restaurantes
+1411	Buscar bodegas, restaurantes, lugares
+1412	Sección
+1413	Ver la bodega en el mapa
+1414	Enviar y continuar
+1416	Sitúe primero su restaurante en el mapa o desmarque «Mostrar en el mapa».
+1417	Inicie sesión para añadir su restaurante.
+1418	Entrantes
+1419	Toque el mapa donde está su restaurante o arrastre el marcador. Los visitantes recibirán indicaciones a ese punto exacto.
+1420	Díganos dónde está el restaurante.
+1421	Esta página no fue aprobada. Edítela y envíela de nuevo.
+1422	Marque los días de apertura. Las horas son locales. Puede pasar de medianoche, p. ej. de 19:00 a 01:00.
+1423	Horario en la hora local del restaurante.
+1424	Para añadir su restaurante, abra winear.me en el navegador del móvil e inicie sesión.
+1425	Hasta 100.
+1426	Pendiente de aprobación
+1427	A la espera del administrador. Por ahora solo usted ve esta página.
+1428	Bodegas cercanas
+1429	¿Bodega o restaurante?
+1430	Su cocina, sus platos, los vinos que le gustan…
+1431	¡Su restaurante ha sido aprobado! Ya está en el mapa.
+1432	Su restaurante
+1433	p. ej. griega, marisco
+1434	p. ej. Soy el propietario. Puede contactarme en …
+1435	p. ej. La cocina cierra a las 22:30, cerrado en enero
+1436	«restaurants in Santorini»
+1437	☆ Guardar restaurante
+1438	🍽️ Dónde comer cerca
+1439	＋ Añadir un plato
+1440	＋ Nuevo restaurante
+1441	＋ Nueva bodega
+1442	Conozco {0} restaurantes en la zona visible del mapa.
+1443	Conozco {0} restaurantes cerca de usted.
+1444	Conozco {0} restaurantes cerca de {1}.
+1445	Conozco {0} restaurantes.
+1446	Carta ({0})
+1447	Este restaurante está en nuestra lista de premiados ({0}). Su página se vinculará y mostrará sus premios.
+1448	Vinos ({0})
+1449	{0} restaurantes
+1450	Restaurantes premiados
+1451	Restaurantes en Winear.me
+1452	Foto {0}
+1453	Carta
+1454	Vinos
+1455	Elija cuándo empieza el evento.
+1456	Descripción y fotos
+1457	Descripción de su restaurante
+1458	¿Tiene un restaurante? Inclúyalo gratis en el mapa.
+1459	Eventos en su página y en el calendario
+1460	Todo lo de Bronze
+1461	Todo lo del plan gratuito
+1462	Todo lo de Silver
+1463	Marketing: noticias con notificaciones, marcador brillante, destacado por Dioniso
+1464	Nombre, cocina y lugar en el mapa
+1465	Nuevo plato
+1466	Boletín y marketing
+1467	Todavía no hay eventos: música en vivo, cenas maridaje, menús especiales…
+1468	Incluido en los planes Bronze, Silver y Gold.
+1469	Incluido en el plan Gold.
+1470	Incluido en los planes Silver y Gold.
+1471	Teléfono, correo, web e indicaciones
+1472	¡Enviado! Ahora indique la ubicación y el horario.
+1473	Indique primero la ubicación de su restaurante.
+1474	Se muestra en su página y en «📣 Noticias» a visitantes a menos de 300 km y a sus seguidores.
+1475	El registro es gratuito. El administrador lo revisa y después aparece en el mapa. Carta: desde Bronze. Vinos: desde Silver. Eventos, boletín y marketing: Gold.
+1476	Los visitantes le siguen con el botón 🔔 de su página.
+1477	Le contactaremos sobre el precio y el pago.
+1478	Se abre su correo con los seguidores en CCO, así nadie ve la dirección de los demás.
+1479	Sus eventos
+1480	Su carta con precios
+1481	Sus vinos, enlazados con las bodegas del mapa
+1482	Sus vinos
+1483	★ Planes
+1484	✦ Destacado
+1485	¿Solicitar el plan {0}?\n\nLe contactaremos sobre el precio y el pago. Ahora no se cobra nada.
+1486	Seguidores: {0} · Con correo: {1}
+1487	Publicado. Notificaciones enviadas: {0}
+1488	Quedan {0} de {1} este mes
+1489	✓ Ha solicitado {0}.

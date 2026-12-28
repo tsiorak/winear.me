@@ -203,7 +203,6 @@
 202	Dionysus is thinking…
 203	Dionysus tells you about events near you
 204	Dionysus's picks
-205	Dionysus, god of wine, smiling and swirling a cup of wine
 206	Dionysus
 207	Directions taps
 208	Directions
@@ -264,7 +263,6 @@
 265	For wineries that want to make more systematic use of their presence on Winear.me.
 266	For wineries that want to manage and enrich their presence.
 267	For wineries that want to showcase their wines and experiences in full detail.
-268	For wineries
 269	Fortified
 270	Founded
 271	Fr
@@ -282,7 +280,6 @@
 283	Georgia
 284	Germany
 285	Gladly! I'm all ears. What do you like, what would you change, and which winery or feature is missing? Write anything, it goes straight to the Winear.me team.
-286	God of wine · your guide to wineries, wines and events
 287	Gold page views
 288	Gold pin on the map
 289	Gold
@@ -599,8 +596,6 @@
 600	Search an address or village
 601	Search an address
 602	Search is not available right now. Tap the map instead.
-603	Search wineries, regions, countries
-604	Search wineries
 605	Search
 606	Searching…
 607	Seats may free up: check again later.
@@ -1093,7 +1088,6 @@
 1094	Allow location for winear.me in your browser (the 📍 or 🔒 icon next to the address), then reload. I'll tell you about wine events within {0} km in the next {1} days.
 1095	Allow your location to see events within {0} km. Showing events everywhere for now.
 1096	Anonymous answers to Dionysus's first-visit questions (one per browser{0}).
-1097	Award-winning restaurants{0}
 1098	Bigger photo of {0}
 1099	Bigger photo{0}
 1100	Book a seat{0}
@@ -1230,7 +1224,6 @@
 1231	{0} and pick wineries for you.{1}
 1232	{0} and {1}
 1233	{0} award-winning restaurants on the map
-1234	{0} award-winning restaurants
 1235	{0} closes
 1236	{0} countries selected
 1237	{0} days
@@ -1343,3 +1336,134 @@
 1352	{0}: €{1} a month
 1353	{0}: €{1} a year
 1354	🔒 Secure card payment by Stripe{0}. Your plan starts once you've paid and we have a document that shows the winery is yours (asked once), and renews automatically; cancel any time and it stays on until the end of the period you paid for. Moving up is charged at once, minus the unused part of your current plan.
+1355	About your restaurant
+1356	About
+1357	And if you get hungry, these restaurants are close to you:
+1358	Bigger photo
+1359	Bottle
+1360	By the restaurant
+1361	Couldn't open the page. Please try again.
+1362	Cuisine
+1363	Desserts
+1364	Dish
+1366	Drinks
+1367	For wineries and restaurants
+1369	Glass
+1370	God of wine · your guide to wineries, wines, restaurants and events
+1371	Golden Chef's Hat
+1372	Greek Cuisine Award
+1373	Here are the closest 6:
+1374	Here are the top 6:
+1375	Hidden
+1376	Hungry? Ask me for a restaurant.
+1377	I couldn't get your location. Tell me a town or island and I'll find a table there.
+1378	I don't know a restaurant there yet. My list covers Greece best.
+1379	I know 1 restaurant.
+1380	Is this your restaurant?
+1381	Link copied
+1382	Live on the map
+1383	Main courses
+1384	Map to set the restaurant location
+1385	My restaurant
+1386	New restaurant
+1388	No dishes listed yet.
+1389	No dishes yet. Add your first one.
+1390	No restaurants yet. Open a restaurant on the map and tap “☆ Save restaurant”.
+1391	No wines yet. If you pick a winery from the list, visitors can open it on the map.
+1392	Not approved
+1393	Only the restaurant's owner can edit this page.
+1394	Other
+1395	Photos are resized and saved at once. Photos of dishes are added on the Menu tab.
+1396	Please add the restaurant name.
+1397	Price per glass
+1398	Restaurant name
+1399	Restaurant no longer listed
+1400	Restaurant saved to your account
+1401	Restaurants in Athens
+1402	Restaurants in Crete
+1403	Restaurants in Santorini
+1404	Restaurants near me
+1405	Salads
+1406	Save and send again
+1407	Saved restaurants
+1408	Saved. It appears on the map once the administrator approves it.
+1409	Saved. Your restaurant is hidden from the map for now.
+1410	Search wineries and restaurants
+1411	Search wineries, restaurants, places
+1412	Section
+1413	See the winery on the map
+1414	Send and continue
+1416	Set your restaurant's location on the map first, or untick “Show on the map”.
+1417	Sign in to add your restaurant.
+1418	Starters
+1419	Tap the map where your restaurant is, or drag the pin. Visitors get directions to this exact spot.
+1420	Tell us where the restaurant is.
+1421	This page was not approved. Edit it and send it again.
+1422	Tick the days you are open. Times are your local time. After midnight is fine, e.g. 19:00 to 01:00.
+1423	Times are local to the restaurant.
+1424	To add your restaurant, open winear.me in your phone's browser and sign in.
+1425	Up to 100.
+1426	Waiting for approval
+1427	Waiting for the administrator. Only you can see this page for now.
+1428	Wineries nearby
+1429	Winery or restaurant?
+1430	Your kitchen, your dishes, the wines you love…
+1431	Your restaurant is approved! It is live on the map.
+1432	Your restaurant
+1433	e.g. Greek, seafood
+1434	e.g. I am the owner. You can reach me at …
+1435	e.g. Kitchen closes at 22:30, closed in January
+1436	“restaurants in Santorini”
+1437	☆ Save restaurant
+1438	🍽️ Where to eat nearby
+1439	＋ Add a dish
+1440	＋ New restaurant
+1441	＋ New winery
+1442	I know {0} restaurants in the visible map area.
+1443	I know {0} restaurants near you.
+1444	I know {0} restaurants near {1}.
+1445	I know {0} restaurants.
+1446	Menu ({0})
+1447	This restaurant is in our award list ({0}). Your page will be linked to it and show its awards.
+1448	Wine list ({0})
+1449	{0} restaurants
+1450	Award-winning restaurants
+1451	Restaurants on Winear.me
+1452	Photo {0}
+1453	Menu
+1454	Wine list
+1455	Choose when the event starts.
+1456	Description and photos
+1457	Description of your restaurant
+1458	Do you run a restaurant? List it on the map for free.
+1459	Events on your page and in the calendar
+1460	Everything in Bronze
+1461	Everything in Free
+1462	Everything in Silver
+1463	Marketing: news with push notifications, glowing pin, highlighted by Dionysus
+1464	Name, cuisine and place on the map
+1465	New dish
+1466	Newsletter and marketing
+1467	No events yet: live music, wine dinners, special menus…
+1468	Part of the Bronze, Silver and Gold plans.
+1469	Part of the Gold plan.
+1470	Part of the Silver and Gold plans.
+1471	Phone, email, website and directions
+1472	Sent! Now set your location and hours.
+1473	Set your restaurant's location first.
+1474	Shown on your page and in “📣 News” to visitors within 300 km and to your followers.
+1475	The listing is free. The administrator checks it first, then it appears on the map. Menu: from Bronze. Wine list: from Silver. Events, newsletter and marketing: Gold.
+1476	Visitors follow you with the 🔔 Follow button on your page.
+1477	We'll contact you about the price and payment.
+1478	Your email app opens with the followers in BCC, so they don't see each other's addresses.
+1479	Your events
+1480	Your menu with prices
+1481	Your wine list, linked to the wineries on the map
+1482	Your wine list
+1483	★ Plans
+1484	✦ Featured
+1485	Ask for the {0} plan? We'll contact you about the price and payment. Nothing is charged now.
+1486	Followers: {0} · With email: {1}
+1487	Published. Notifications sent: {0}
+1488	{0} of {1} left this month
+1489	✓ You asked for {0}.

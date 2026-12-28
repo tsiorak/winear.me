@@ -956,7 +956,7 @@ body.touring .join{display:none}
 if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add("inapp");
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Winear.me","url":"https://winear.me","logo":"https://winear.me/icons/icon-512.png","sameAs":["https://www.facebook.com/profile.php?id=61598040876033","https://www.tiktok.com/@winear.me"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Winear.me","url":"https://winear.me","logo":"https://winear.me/icons/icon-512.png","sameAs":["https://www.instagram.com/winear.me/","https://www.facebook.com/profile.php?id=61598040876033","https://www.tiktok.com/@winear.me"]}</script>
 </head>
 <body>
 <div id="map" aria-label="World map of wineries"></div>
@@ -1329,7 +1329,8 @@ Promise.all(["pdo.json?v=20261125a","areas-europe.json?v=20261125a"].map(u=>fetc
 
 /* ---------- legend ---------- */
 /* ---------- Winear.me social pages ---------- */
-const WM_SOCIAL=[["Facebook","https://www.facebook.com/profile.php?id=61598040876033",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'],
+const WM_SOCIAL=[["Instagram","https://www.instagram.com/winear.me/",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.7a5.1 5.1 0 1 0 0 10.2 5.1 5.1 0 0 0 0-10.2zm0 8.4a3.3 3.3 0 1 1 0-6.6 3.3 3.3 0 0 1 0 6.6zm5.3-9.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>'],
+  ["Facebook","https://www.facebook.com/profile.php?id=61598040876033",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'],
   ["TikTok","https://www.tiktok.com/@winear.me",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2.3 1.8 3.9 4.2 4.1v3.3a8 8 0 0 1-4.1-1.3v6.2c0 3.4-2.6 6-6 6s-6-2.4-6-5.8c0-3.6 3.1-6.3 6.8-5.7v3.4c-1.7-.5-3.4.6-3.4 2.4 0 1.4 1.1 2.5 2.6 2.5 1.6 0 2.6-1.1 2.6-2.9V3h3.3z"/></svg>']];
 const socialHtml=()=>`<p class="soc"><span>Follow us</span>${WM_SOCIAL.map(([n,u,i])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}">${i}${n}</a>`).join("")}</p>`;
 $("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;

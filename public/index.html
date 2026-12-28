@@ -663,6 +663,7 @@ path.leaflet-interactive:focus{outline:none}
 .ph .meta span.tbg.t-bronze{background:linear-gradient(135deg,#F1D3B4,#D29A62);color:#3d2410}
 .gp-badge svg,.tb svg{vertical-align:-2px;margin-right:4px}
 .pcard h3 .ppin{flex:none;filter:drop-shadow(0 1px 1px #0003)}
+.soc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0}.soc span{color:var(--mute);font-size:12px}.soc a{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:#B3141F;text-decoration:none;border:1.5px solid #B3141F33;border-radius:999px;padding:4px 10px 4px 8px;min-height:30px}.soc a:hover{background:#B3141F12}
 .lgt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 0}.lgt span{display:inline-flex;align-items:center;gap:3px}.lgt small{color:var(--mute)}
 .gpin{position:relative;width:26px;height:44px}
 .gpin .bottle{filter:drop-shadow(0 0 3px #E0BC62) drop-shadow(0 0 1px #8a6a1a)}
@@ -955,6 +956,7 @@ body.touring .join{display:none}
 if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add("inapp");
 </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Winear.me","url":"https://winear.me","logo":"https://winear.me/icons/icon-512.png","sameAs":["https://www.facebook.com/profile.php?id=61598040876033","https://www.tiktok.com/@winear.me"]}</script>
 </head>
 <body>
 <div id="map" aria-label="World map of wineries"></div>
@@ -1326,7 +1328,12 @@ Promise.all(["pdo.json?v=20261125a","areas-europe.json?v=20261125a"].map(u=>fetc
 }).catch(()=>{});
 
 /* ---------- legend ---------- */
+/* ---------- Winear.me social pages ---------- */
+const WM_SOCIAL=[["Facebook","https://www.facebook.com/profile.php?id=61598040876033",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>'],
+  ["TikTok","https://www.tiktok.com/@winear.me",'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.4 2.3 1.8 3.9 4.2 4.1v3.3a8 8 0 0 1-4.1-1.3v6.2c0 3.4-2.6 6-6 6s-6-2.4-6-5.8c0-3.6 3.1-6.3 6.8-5.7v3.4c-1.7-.5-3.4.6-3.4 2.4 0 1.4 1.1 2.5 2.6 2.5 1.6 0 2.6-1.1 2.6-2.9V3h3.3z"/></svg>']];
+const socialHtml=()=>`<p class="soc"><span>Follow us</span>${WM_SOCIAL.map(([n,u,i])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}">${i}${n}</a>`).join("")}</p>`;
 $("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
+$("#legend").insertAdjacentHTML("beforeend",socialHtml());
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -3334,6 +3341,7 @@ const lockLine=(t,what)=>`<p class="lockl">🔒 ${esc(what)}: ${TIER_N[t]} plan$
 const priceTxt=(k,per)=>{const p=PLANS.find(x=>x.k===k);return p&&p.m?(per==="year"?`€${p.y} per year`:`€${p.m} per month`):"free"};
 const PLAN_NOTES=`<p class="pvat">The prices are indicative and do not include VAT.</p>
   <div class="pextra"><h4>Additional services</h4><p>The production of photographic or video material, the drafting of extensive text, translations, content management, and special campaigns can be provided subject to a separate agreement.</p></div>
+  ${socialHtml()}
   <p class="pfine">The subscription does not guarantee positive reviews, a specific ranking in search results, or a specific number of visitors. Information and reviews remain independent of the subscription tier.</p>`;
 function planCards(o){
   const ci=TIERS.indexOf(o.cur||"free");

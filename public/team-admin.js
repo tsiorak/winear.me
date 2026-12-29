@@ -73,8 +73,8 @@ window.teamAdmin = (function () {
       '<div class="tm"><div class="tm-side"><div class="tm-roles" role="group" aria-label="Team members"></div><div id="tmTasks" class="tm-tasks"></div><form id="tmAdd" class="tm-add"><label class="sr" for="tmNew">New task</label><input id="tmNew" maxlength="200" placeholder="New task"><label class="sr" for="tmDue">Due date, optional</label><input id="tmDue" type="date"><button class="btn">Add</button></form></div><p id="tmNone" class="tm-none" hidden>The main administrator hasn\'t given you access to a member of the team yet.</p><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
       '<div class="tm-log" id="tmLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>' +
       '<form class="tm-form" id="tmForm"><label class="sr" for="tmText">Your message</label><textarea id="tmText" rows="2" maxlength="4000" placeholder="Write a message"></textarea>' +
-      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmAppr"></div><div id="tmAcc"></div><div id="tmMem"></div><div id="tmDocs"></div>' +
-      '<p class="note">Every Monday morning each director writes a report here and the CEO sums them up. On Tuesdays and Fridays marketing prepares an email for wineries, and once a month a newsletter. The team prepares and asks. Availability emails to wineries and the monthly newsletter are sent from here only after you approve them. Your messages and the site\'s totals go to Anthropic\'s Claude. For voice input, your browser may send the sound to its maker (Google or Apple).</p></div>';
+      '<div class="tm-acts"><button type="button" class="btn" id="tmTalk" data-tm="talk"></button><select id="tmLang" aria-label="Voice language"><option value="el-GR">Ελληνικά</option><option value="en-US">English</option></select><button class="btn pri" id="tmSend">Send</button></div></form></div></div><div id="tmKnow"></div><div id="tmAppr"></div><div id="tmAcc"></div><div id="tmMem"></div><div id="tmDocs"></div>' +
+      '<p class="note">Every Monday morning each director writes a report here and the CEO sums them up. On Tuesdays and Fridays marketing prepares an email for wineries, and once a month a newsletter. The team prepares and asks. Availability emails to wineries, the monthly newsletter and Buffer posts go out from here only after you approve them. Your messages and the site\'s totals go to Anthropic\'s Claude. For voice input, your browser may send the sound to its maker (Google or Apple).</p></div>';
     box.querySelector("#tmLang").value = lang; drawTalk();
   }
   function drawTalk() {
@@ -113,12 +113,48 @@ window.teamAdmin = (function () {
     var open = a.status === "pending";
     return '<div class="req"><small>' + esc(nameOf(a.role)) + " · " + esc(KINDS[a.kind] || a.kind) + " · Cost: " + esc(a.cost || "not given") + " · " + esc(time(a.at)) + "</small><b>" + esc(a.title) + '</b><details><summary>Read what you approve</summary><div class="tm-det">' + esc(a.details) + "</div></details>" +
       (a.html ? '<div class="acts"><button type="button" class="btn" data-tmview="' + esc(a.id) + '">Preview email</button>' + (a.status === "approved" ? '<button type="button" class="btn" data-tmcopy="' + esc(a.id) + '">Copy HTML for your mailing service</button>' : "") + '</div><div id="v-' + esc(a.id) + '"></div>' : "") +
-      (open && !me.approve ? "<small>Waiting for the main administrator</small>" : open ? '<label class="sr" for="n-' + esc(a.id) + '">Note</label><input id="n-' + esc(a.id) + '" class="tm-note" maxlength="1000" placeholder="Note (optional)"><div class="acts"><button type="button" class="btn pri" data-tmyes="' + esc(a.id) + '">Approve</button><button type="button" class="btn" data-tmno="' + esc(a.id) + '">Reject</button></div>'
+      bufHtml(a, open) + (open && !me.approve ? "<small>Waiting for the main administrator</small>" : open ? '<label class="sr" for="n-' + esc(a.id) + '">Note</label><input id="n-' + esc(a.id) + '" class="tm-note" maxlength="1000" placeholder="Note (optional)"><div class="acts"><button type="button" class="btn pri" data-tmyes="' + esc(a.id) + '">Approve</button><button type="button" class="btn" data-tmno="' + esc(a.id) + '">Reject</button></div>'
         : "<small><b>" + esc(a.status) + "</b> " + esc(a.by || "") + (a.decidedAt ? " · " + esc(time(a.decidedAt)) : "") + (a.note ? " · " + esc(a.note) : "") + "</small>") + "</div>";
+  }
+  // a post that goes to Buffer when approved: its photo or video is added here
+  var sending = {};
+  function bufHtml(a, open) {
+    var b = a.buffer; if (!b || !b.create) return ""; var m = b.media, id = esc(a.id);
+    return "<div>" + (m ? (m.type === "video" ? "Video: " : "Photo: ") + "<b>" + esc(m.name) + "</b>" : b.needsMedia ? "<b>Needs a photo or video</b>" : "No photo or video (optional)") + "</div>" +
+      (open && me.approve ? '<div class="acts"><label class="btn"' + (sending[a.id] ? ' aria-disabled="true"' : "") + '><span id="u-' + id + '">' + (sending[a.id] || (m ? "Change the file" : "Add photo or video")) + '</span><input type="file" class="sr" data-tmfileup="' + id + '" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime"' + (sending[a.id] ? " disabled" : "") + '></label></div><small>Approving puts exactly this in Buffer. To change the text, reject it and write what to change in the note.</small>' : "");
+  }
+  async function sendFile(id, file) {
+    if (sending[id]) return; if (file.size > 95 * 1048576) return toast("The file is too big (95 MB at most).");
+    var say = function (t) { sending[id] = t; var el = document.getElementById("u-" + id); if (el) el.textContent = t || "Add photo or video"; };
+    say("Uploading…");
+    try {
+      var tok = await (S.realUser || S.fbUser).getIdToken();
+      await new Promise(function (ok, fail) {
+        var x = new XMLHttpRequest(); x.open("POST", "/api/team/media?id=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(file.name)); x.setRequestHeader("Authorization", "Bearer " + tok); x.setRequestHeader("Content-Type", "application/octet-stream");
+        x.upload.onprogress = function (e) { if (e.lengthComputable) say("Uploading " + Math.min(99, Math.round(e.loaded / e.total * 100)) + "%"); };
+        x.onload = function () { var j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200) ok(); else fail(new Error(j.error || "The file could not be uploaded.")); };
+        x.onerror = function () { fail(new Error("The upload stopped. Please try again.")); }; x.send(file);
+      });
+      toast("The file is ready. Now you can approve.");
+    } catch (e) { toast(e.message); }
+    sending[id] = ""; apSig = ""; refresh();
+  }
+  /* what marketing knows: notes the main administrator writes or loads from a file */
+  var know = null;
+  async function drawKnow(force) {
+    var el = box.querySelector("#tmKnow"); if (role !== "marketing" || locked(role)) { el.innerHTML = ""; know = null; return; }
+    var t = el.querySelector("#tmKnowT"); if (!force && know && ((t && t.value !== know.text) || Date.now() - drawKnow.at < 25000)) return; // keep what is being typed
+    drawKnow.at = Date.now(); var k; try { k = await call("knowledge?role=marketing"); } catch (e) { return; }
+    if (role !== "marketing" || (!force && know && k.at === know.at)) return;
+    t = el.querySelector("#tmKnowT"); if (!force && t && know && t.value !== know.text) return;
+    know = k; var was = el.querySelector("details"), open = was ? was.open : !k.text;
+    el.innerHTML = '<details class="tm-old"' + (open ? " open" : "") + "><summary><b>What marketing knows</b> (" + (k.text ? "updated " + esc(time(k.at)) + (k.by ? " by " + esc(k.by) : "") : "empty") + ')</summary><p class="note">The marketing director reads these notes before every answer. They are private: only administrators who can open marketing see them.</p><label class="sr" for="tmKnowT">Notes for marketing</label><textarea id="tmKnowT" class="tm-note" rows="12" maxlength="' + k.max + '"' + (k.edit ? "" : " readonly") + "></textarea>" +
+      (k.edit ? '<div class="acts"><button type="button" class="btn pri" data-tm="know">Save notes</button><label class="btn">Load from a text file<input type="file" class="sr" id="tmKnowF" accept=".txt,.md,text/plain,text/markdown"></label></div>' : "") + "</details>";
+    el.querySelector("#tmKnowT").value = k.text;
   }
   var apSig = "";
   function drawApprovals() {
-    var sig = JSON.stringify(approvals.map(function (a) { return a.id + a.status; })); if (sig === apSig) return; // keep a note being typed
+    var sig = JSON.stringify(approvals.map(function (a) { return a.id + a.status + (a.buffer && a.buffer.media ? a.buffer.media.id : ""); })); if (sig === apSig) return; // keep a note being typed
     apSig = sig;
     var wait = approvals.filter(function (a) { return a.status === "pending"; }), go = box.querySelector("#tmWait");
     go.hidden = !wait.length; go.textContent = "Waiting for your approval: " + wait.length;
@@ -225,6 +261,7 @@ window.teamAdmin = (function () {
       on = true; box.querySelector("#tmOn").hidden = false; roles = st.roles; approvals = st.approvals; me = { main: st.main, approve: st.approve }; err = "";
       box.querySelector(".tm-chat").hidden = box.querySelector("#tmAdd").hidden = locked(role); box.querySelector("#tmNone").hidden = !locked(role);
       box.querySelector("#tmOff").innerHTML = st.mail ? "" : '<p class="note">Email is not set up yet, so wineries and tour guests get no messages. Add <b>BREVO_API_KEY</b> in the GoDaddy app settings.</p>';
+      if (!st.buffer && !locked("marketing")) box.querySelector("#tmOff").innerHTML += '<p class="note">Buffer is not connected yet, so marketing cannot schedule posts. Add <b>BUFFER_API_KEY</b> in the GoDaddy app settings.</p>';
       if (mine === role && ch && ch.msgs) {
         var was = busy; msgs = ch.msgs; busy = ch.busy;
         var last = msgs[msgs.length - 1];
@@ -234,7 +271,7 @@ window.teamAdmin = (function () {
           if (last.from === "role") { setState("speak"); speak(last.text, function () { if (talk) listen(); }); } else stopTalk();
         }
       }
-      drawRoles(); drawApprovals(); drawLog(); drawMembers(); drawDocs(); drawAccess();
+      drawRoles(); drawApprovals(); drawLog(); drawMembers(); drawDocs(); drawAccess(); drawKnow();
     } catch (e) { err = e.message; if (on) drawLog(); else box.querySelector("#tmOff").innerHTML = '<p class="note">' + esc(err) + "</p>"; }
     plan();
   }
@@ -249,6 +286,10 @@ window.teamAdmin = (function () {
     var d = b.dataset;
     if (d.tmrole) { if (d.tmrole === role) return; if (locked(d.tmrole)) return toast("You don't have access to " + nameOf(d.tmrole) + ". The main administrator can give it."); stopTalk(); role = d.tmrole; msgs = []; busy = false; drawRoles(); drawLog(); if (matchMedia("(max-width:760px)").matches) box.querySelector("#tmTasks").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); return refresh(); }
     if (d.tmdrop) { if (confirm("Remove this task?")) task({ action: "remove", id: d.tmdrop }); return; }
+    if (d.tm === "know") {
+      b.disabled = true; var kt = box.querySelector("#tmKnowT").value;
+      try { await call("knowledge", { role: "marketing", text: kt, seen: know.at }); toast("Saved. Marketing knows this from its next answer."); drawKnow(true); } catch (x) { toast(x.message); b.disabled = false; } return;
+    }
     if (d.tm === "wait") return box.querySelector("#tmAppr").scrollIntoView({ behavior: "smooth" });
     if (d.tm === "talk") return talk ? stopTalk() : startTalk();
     if (d.tmsay) { var m = msgs.find(function (x) { return x.id === d.tmsay; }); if (canSpeak && speechSynthesis.speaking) { stopTalk(); return; } if (m) speak(m.text); return; }
@@ -265,8 +306,8 @@ window.teamAdmin = (function () {
     if (d.tmview && ap) { var v = document.getElementById("v-" + ap.id); if (v.firstChild) { v.textContent = ""; return; } var f = document.createElement("iframe"); f.className = "tm-mail"; f.title = "Email preview"; f.setAttribute("sandbox", ""); f.srcdoc = ap.html; v.appendChild(f); return; }
     if (d.tmcopy && ap) { try { await navigator.clipboard.writeText(ap.html); toast("Copied. Paste it as an HTML email in your mailing service."); } catch (x) { toast("Couldn't copy. Please try again."); } return; }
     var id = d.tmyes || d.tmno; if (!id) return;
-    var note = document.getElementById("n-" + id); b.disabled = true;
-    try { await call("decide", { id: id, decision: d.tmyes ? "approve" : "reject", note: note ? note.value : "" }); toast(d.tmyes ? "Approved. The director prepares the final version." : "Rejected."); }
+    var note = document.getElementById("n-" + id), buf = (approvals.find(function (x) { return x.id === id; }) || {}).buffer; b.disabled = true;
+    try { await call("decide", { id: id, decision: d.tmyes ? "approve" : "reject", note: note ? note.value : "" }); toast(d.tmyes ? buf ? "Approved. It goes to Buffer now; the result appears in the marketing chat." : "Approved. The director prepares the final version." : "Rejected."); }
     catch (x) { toast(x.message); b.disabled = false; }
     refresh();
   }
@@ -280,6 +321,8 @@ window.teamAdmin = (function () {
       box.addEventListener("keydown", function (e) { if (e.target.id === "tmText" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); box.querySelector("#tmSend").click(); } });
       box.addEventListener("change", async function (e) {
         var fs = e.target.closest(".tm-acc"); if (fs) return saveAccess(fs);
+        if (e.target.dataset.tmfileup) { var up = e.target.files[0]; e.target.value = ""; if (up) sendFile(e.target.dataset.tmfileup, up); return; }
+        if (e.target.id === "tmKnowF") { var kf = e.target.files[0]; e.target.value = ""; if (!kf) return; if (kf.size > 3e5) return toast("This file is too long."); var ta = box.querySelector("#tmKnowT"); if (ta.value.trim() && !confirm("Replace the notes in the box with this file? Nothing is saved until you press Save notes.")) return; ta.value = await kf.text(); toast("Loaded. Press Save notes to keep it."); return; }
         if (e.target.dataset.tmtask) return task({ action: e.target.checked ? "done" : "open", id: e.target.dataset.tmtask });
         if (e.target.id !== "tmCsv" || !e.target.files[0]) return; var file = e.target.files[0]; e.target.value = "";
         if (file.size > 2e6) return toast("This file is too big (2 MB at most).");

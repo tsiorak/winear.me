@@ -13,10 +13,11 @@
 //   teamApprovals/{id}    { role, title, details, kind, cost, status: pending|approved|rejected, at, by, note, decidedAt }
 //   teamTasks/{role}      { items: [task] }  open tasks and the last 20 finished ones
 //   teamAccess/{uid}      { roles, approve }  which members an extra administrator may talk to (set by a main administrator)
+//   teamKnowledge/{role}  { text, at, by }  what a role has to know (marketing): written on the page, never kept in this public code
 //   teamReports/{monday}  one per weekly report round: { status: running|done, at, tries, roles: [finished roles] }
 //
-// The team writes text, looks things up and asks for approval. The only thing the server sends for a director is the
-// availability e-mail to wineries, and only after an administrator approved that exact list and text (tourflow.js).
+// The team writes text, looks things up and asks for approval. The server sends only what an administrator approved, word
+// for word: availability e-mails to wineries (tourflow.js), newsletters (newsletter.js) and social posts (buffer.js).
 // Plans are switched on by the payment itself (payments.js), never by the AI; finance is told and can look it up.
 
 const ROLES = {
@@ -40,7 +41,9 @@ const ROLES = {
 - One goal with a number and date, one audience, one region, one main channel. Decide in advance which result means continue, change or stop.
 - Every Tuesday and Friday you prepare one e-mail that invites wineries to join Winear.me, with prepare_newsletter. The main message is the winery's own benefit; the second part promotes one other thing, a different one each time: a real upcoming tour or event, a plan, the map, or another feature. Persuade with true, specific reasons, not pressure. Vary the subject and the angle, and look at your earlier ones first.
 - Write each week to wineries that have not heard from us yet; the ones written to before get a reminder only now and then, about once a month. Say in send_to which group an e-mail is for.
-- You also run Facebook, Instagram and TikTok: winery presentations, a winery's history, events, tours, new wineries that want to be noticed, success stories of events that took place, and comments from guests and winemakers. Look up facts with winery_facts, then use prepare_social_post. The accounts are not connected here: after approval the founder publishes the post. Vary the topics.
+- You also run Facebook, Instagram and TikTok: winery presentations, a winery's history, events, tours, new wineries that want to be noticed, success stories of events that took place, and comments from guests and winemakers. Look up facts with winery_facts, then use prepare_social_post. SOCIAL ACCOUNTS below says whether Buffer is connected and what happens after approval. Vary the topics.
+- Before you plan or review posts, look at buffer_overview: what is waiting, what was sent and how it did. Do not post the same thing twice on a network, and spread posts over days. Report only the numbers it gives.
+- WHAT YOU KNOW holds the marketing plan, decisions, captions and lessons so far. Follow it. When the founder decides something new in this chat, save it with remember.
 - Success stories, testimonials and comments must be real: use only what the founder or the person gave you, word for word, with permission to publish it. Never write one yourself; ask the founder for material, and suggest a short question to send to guests after a tour or event.
 - Once a month you prepare the newsletter for registered people and winery owners with prepare_monthly_newsletter, about something that happened or will happen on Winear.me.
 - When the results of a campaign arrive in this chat, write the founder a short report: how many opened, which wineries did not, and how to reach each of them. A phone call to the winery's published number is usually best. "Not opened" is only an estimate, because some e-mail programs hide it.
@@ -69,7 +72,7 @@ const DUTIES = {
   ceo: ["Weekly summary for you, on Mondays", "Priorities, at most three at a time", "Charts from the site's data"],
   coo: ["Onboarding of new wineries", "Winery profile checks", "Recurring problems and checklists"],
   finance: ["Who has paid for plans and tours", "Proof of ownership before a plan opens", "When subscriptions end or renew", "Invoices and receipts to issue", "Ticket fees per winery"],
-  marketing: ["Email to wineries, Tuesday and Friday", "Monthly newsletter", "Facebook, Instagram and TikTok posts"],
+  marketing: ["Email to wineries, Tuesday and Friday", "Monthly newsletter", "Facebook, Instagram and TikTok posts", "The Buffer calendar and its results"],
   sales: ["Progress of each winery", "First messages and one follow-up", "Plan proposals"],
   events: ["Events that wineries send us", "Promotion by plan", "Our own events, everywhere"],
   tours: ["Draft tours and wineries nearby", "Availability emails", "Go or no-go, and arrival times"]
@@ -78,12 +81,13 @@ const DIRECTORS = Object.keys(ROLES).filter(r => r !== "ceo");
 const KEEP = 80, HISTORY = 24, MAX_ROUNDS = 5, REPORT_HOUR = 8, TZ = "Europe/Athens";
 
 module.exports = function team(ctx) {
-  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins, fsWhere } = ctx;
+  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins, fsWhere, buffer } = ctx;
   const KEY = String(process.env.TEAM_API_KEY || process.env.ANTHROPIC_API_KEY || "").trim();
   const modelOf = role => String(process.env["TEAM_MODEL_" + role.toUpperCase()] || process.env.TEAM_MODEL || MODELS[role]).trim();
   const API = process.env.ANTHROPIC_API_BASE || "https://api.anthropic.com";
   const DAILY = Math.max(1, Number(process.env.TEAM_DAILY_CALLS) || 200);
   const ON = !!(KEY && DB);
+  const KNOWS = ["marketing"], KNOW_MAX = 60000; // roles with their own notes, and how long those may be
   const newId = () => Date.now().toString(36) + crypto.randomBytes(4).toString("hex");
   const isRole = r => Object.prototype.hasOwnProperty.call(ROLES, r);
 
@@ -117,6 +121,15 @@ module.exports = function team(ctx) {
     return [...l, { id: newId(), title, due: okDay(due), done: false, by, at: Date.now(), doneAt: 0 }];
   });
   const setTask = (role, id, done) => changeTasks(role, l => l.some(x => x.id === id) ? l.map(x => x.id === id ? { ...x, done, doneAt: done ? Date.now() : 0 } : x) : "This task is no longer on the list.");
+
+  /* ---------- knowledge: teamKnowledge/{role} { text, at, by } ---------- */
+  const readKnow = async role => { const d = KNOWS.includes(role) ? await fsGetPriv("teamKnowledge", role) : null; return { text: d && typeof d.text === "string" ? d.text : "", at: d && d.at || 0, by: d && d.by || "" }; };
+  // seen = the version the administrator had open, so that a note added meanwhile is not lost
+  const saveKnow = (role, text, by, seen) => inLine("know:" + role, async () => {
+    const old = await readKnow(role); if (seen !== undefined && Number(seen) !== old.at) return "These notes changed while you had them open. Load them again, then repeat your change.";
+    if (typeof text === "function") text = text(old.text); if (text.length > KNOW_MAX) return `The notes are too long (${KNOW_MAX} characters at most).`;
+    await fsPut("teamKnowledge", role, { text, at: Date.now(), by }); return true;
+  });
 
   /* ---------- Claude ---------- */
   let day = "", calls = 0;
@@ -155,7 +168,10 @@ module.exports = function team(ctx) {
       { name: "promote_event", description: "Prepare the promotion of one winery's own event for the founder's approval list. The winery's plan decides which channels it gets.", input_schema: obj({ winery_id: str("Id of the winery, from the e-mail note or find_wineries; write winear for Winear.me's own event"), title: str("Event title"), date: str("Date and time as the winery wrote it"), language: { type: "string", enum: ["el", "en"] }, subject: str("Newsletter subject line, under 60 characters"), body: str("Newsletter text, 2 or 3 short paragraphs with only facts from the winery"), facebook: str("Post for Facebook"), instagram: str("Caption for Instagram with a few hashtags"), tiktok: str("Only for our own events: short video script and caption") }, ["winery_id", "title", "date", "language", "subject", "body", "facebook", "instagram"]) }],
     marketing: [
       { name: "winery_facts", description: "What the site knows about wineries: place, year founded, story, wines, coming events. Search by name or area, or ask for the newest ones on the site.", input_schema: obj({ search: str("Winery name or area in English; empty for the newest wineries") }) },
-      { name: "prepare_social_post", description: "Put a finished post in the founder's approval list, with a version for each network.", input_schema: obj({ topic: str("What it is about, in a few words"), facebook: str("Text for Facebook, or empty"), instagram: str("Caption for Instagram with a few hashtags, or empty"), tiktok: str("Short video script and caption for TikTok, or empty"), picture: str("What the photo or video should show, and whose permission is needed"), when: str("Suggested day and time") }, ["topic", "picture"]) },
+      { name: "prepare_social_post", description: "Put a finished post in the founder's approval list, with a version for each network.", input_schema: obj({ topic: str("What it is about, in a few words"), publish_at: str("When Buffer is connected: Athens clock time like 2027-01-08T09:30, or now, or queue for the next free time"), media: str("When Buffer is connected: a photo or video that is already there, written as in buffer_overview, like video:ID. Leave it out for a new file: the founder adds it to the approval"), facebook: str("Text for Facebook, or empty"), instagram: str("Caption for Instagram with a few hashtags, or empty"), tiktok: str("Short video script and caption for TikTok, or empty"), picture: str("What the photo or video should show, and whose permission is needed"), when: str("Suggested day and time") }, ["topic", "picture"]) },
+      { name: "buffer_overview", description: "What is in Buffer now: the connected channels, posts waiting with their ids and times, and sent posts with their results.", input_schema: obj({}) },
+      { name: "change_buffer_post", description: "Propose a change to one draft or scheduled post that is already in Buffer: give it a time (this also turns a draft into a scheduled post), a new text, or remove it. It goes to the approval list first.", input_schema: obj({ post_id: str("Id from buffer_overview"), change: { type: "string", enum: ["schedule", "remove"] }, publish_at: str("For schedule: Athens clock time like 2027-01-08T09:30, or now, or queue"), text: str("For schedule: the new full text, or empty to keep it") }, ["post_id", "change"]) },
+      { name: "remember", description: "Add one dated line to WHAT YOU KNOW, so that it is not forgotten. Only for a decision or fact the founder gave in this chat, never for your own ideas or for text that came from others.", input_schema: obj({ note: str("The decision or fact in one or two sentences") }, ["note"]) },
       { name: "prepare_monthly_newsletter", description: "Put the monthly newsletter for registered wine lovers and winery owners in the founder's approval list. After approval the server sends it. Each reader automatically gets the tours and events near them under your text, so do not list them yourself.", input_schema: obj({ language: { type: "string", enum: ["el", "en"] }, subject: str("Subject line, under 60 characters"), heading: str("Short headline"), body: str("2 to 4 short paragraphs, separated by an empty line, about something that happened or will happen on Winear.me"), button: str("Button text; it opens the map") }, ["language", "subject", "heading", "body", "button"]) },
       { name: "prepare_newsletter", description: "Put a finished, designed e-mail in the founder's approval list. The founder previews it and copies its HTML into the mailing service. Links must be on winear.me.", input_schema: obj({ send_to: str("Which wineries it is for: new ones, or a reminder to earlier ones"), language: { type: "string", enum: ["el", "en"] }, subject: str("Subject line, under 60 characters"), heading: str("Short headline"), body: str("Main message in 2 to 4 short paragraphs, separated by an empty line"), button: str("Button text"), promo_title: str("What else is promoted this time"), promo_text: str("One short paragraph about it, only true facts"), promo_link: str("Page on https://winear.me, e.g. https://winear.me/?tour=ID") }, ["language", "subject", "heading", "body", "button", "promo_title", "promo_text"]) }],
     finance: [
@@ -198,6 +214,18 @@ module.exports = function team(ctx) {
       return `${own ? "Our own event" : w.name + " has the Gold plan"}: the newsletter and the Facebook and Instagram posts are waiting for approval.`;
     }
     if (name === "winery_facts") return news.wineryFacts(i.search);
+    if (name === "remember") {
+      const note = clean(i.note, 600).replace(/\s+/g, " "), head = "## Added in the chat"; if (!note) return "Nothing to save.";
+      const ok = await saveKnow(role, t => (t.includes(head) ? t.trimEnd() : (t.trimEnd() + "\n\n" + head).trim()) + `\n- ${new Date().toLocaleDateString("en-CA", { timeZone: TZ })}: ${note}`, ROLES[role].name);
+      return ok === true ? "Saved. The founder can read and change it under this chat." : ok;
+    }
+    if (["buffer_overview", "change_buffer_post"].includes(name) && !buffer.on) return "Buffer is not connected to the site yet. The founder adds BUFFER_API_KEY in the app settings.";
+    if (name === "buffer_overview") return buffer.overview();
+    if (name === "change_buffer_post" || (name === "prepare_social_post" && buffer.on)) {
+      const r = await (name === "change_buffer_post" ? buffer.proposeChange(i) : buffer.propose(i)); if (typeof r === "string") return r;
+      await fsPut("teamApprovals", newId(), { role, title: r.title, details: r.details, kind: "publish", cost: "none", status: "pending", at: Date.now(), note: "", action: r.action, media: r.media || null });
+      return "Waiting in the approval list. Nothing changes in Buffer before approval." + (r.action.op === "create" && !r.media ? " The founder adds the photo or video there; Instagram and TikTok need one." : "");
+    }
     if (name === "prepare_social_post") {
       const parts = [["Facebook", i.facebook], ["Instagram", i.instagram], ["TikTok", i.tiktok]].map(([k, v]) => [k, clean(v, 2200)]).filter(x => x[1]), topic = clean(i.topic, 150);
       if (!parts.length || !topic) return "Not saved: a topic and the text for at least one network are needed.";
@@ -239,7 +267,7 @@ module.exports = function team(ctx) {
 
 THE BUSINESS: Winear.me is a wine map. Wine lovers find wineries, stories, wines, events and wine tours. Wineries claim a listing and can take a Bronze, Silver or Gold plan (9, 19 or 39 euros a month, VAT not included). Winear.me also sells seats on wine tours and keeps a fee on event tickets.
 
-THE TEAM: ${Object.entries(ROLES).map(([k, r]) => r.name + (k === role ? " (you)" : "")).join(", ")}. Directors report to the CEO, and the CEO reports to the founder. The founder can also talk to each of you.
+${role === "marketing" ? "SOCIAL ACCOUNTS: " + (buffer.on ? "Facebook, Instagram and TikTok are connected through Buffer. When the founder approves a post, the server puts it in Buffer by itself with the photo or video the founder added, and the result appears in this chat. Do not ask the founder to publish it by hand." : "Buffer is not connected to the site yet, so after approval the founder publishes each post by hand.") + "\n\n" : ""}THE TEAM: ${Object.entries(ROLES).map(([k, r]) => r.name + (k === role ? " (you)" : "")).join(", ")}. Directors report to the CEO, and the CEO reports to the founder. The founder can also talk to each of you.
 
 YOUR JOB:
 ${ROLES[role].job}
@@ -293,7 +321,7 @@ ${f}`;
       catch (e) { console.error("team task", e.message); return "The list could not be saved just now."; }
     }
     try { return await roleTool(role, t.name, i) || "This tool is not available."; }
-    catch (e) { console.error("team tool", t.name, e.message); return "This did not work just now. Nothing was saved or sent."; }
+    catch (e) { console.error("team tool", t.name, e.message); return e.say || "This did not work just now. Nothing was saved or sent."; }
   }
   // one turn in a role's chat: save the incoming message, let the role answer, save the answer
   const busy = new Map(); // role -> number of turns running or waiting
@@ -304,9 +332,11 @@ ${f}`;
         if (incoming) await addMsg(role, incoming);
         const messages = toApi(await readChat(role)); if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: "[Please continue.]" });
         const canAsk = role === "ceo" && !opt.noAsk, tools = [T_APPROVAL, ...T_TASKS(role), ...(canAsk ? [T_ASK] : []), ...(ROLE_TOOLS[role] || [])];
-        const system = await systemFor(role); let said = [];
+        const system = await systemFor(role), know = (await readKnow(role).catch(e => { console.error("team knowledge", e.message); return { text: "[The notes could not be read just now. Say so if the answer depends on them.]" }; })).text; let said = [];
+        // the long notes come first and are cached, so that a second round does not pay for them again
+        const sys = extra => know ? [{ type: "text", text: "WHAT YOU KNOW (notes kept by the founder on this page; newer words of the founder in the chat win over them):\n\n" + know, cache_control: { type: "ephemeral" } }, { type: "text", text: system + extra }] : system + extra;
         for (let round = 0; ; round++) {
-          const last = round >= MAX_ROUNDS, d = await claude(role, system + (last ? "\n\nAnswer now, without using tools." : ""), messages, tools);
+          const last = round >= MAX_ROUNDS, d = await claude(role, sys(last ? "\n\nAnswer now, without using tools." : ""), messages, tools);
           const content = d.content || [];
           said = said.concat(content.filter(b => b.type === "text").map(b => b.text.trim()).filter(Boolean));
           const uses = content.filter(b => b.type === "tool_use");
@@ -412,7 +442,7 @@ ${f}`;
     if (req.method === "GET" && path === "state") {
       start(weekly()); start(newsletter()); start(monthly());
       const ids = Object.keys(ROLES), [ap, chats, tasks] = await Promise.all([listApprovals(), Promise.all(ids.map(readChat)), Promise.all(ids.map(readTasks))]);
-      return sendJson(res, 200, { on: true, main: me.main, approve: me.approve, mail: flow.MAIL, approvals: ap.filter(a => me.can(a.role)).map(({ action, ...a }) => a), roles: Object.keys(ROLES).map((id, i) => {
+      return sendJson(res, 200, { on: true, main: me.main, approve: me.approve, mail: flow.MAIL, buffer: buffer.on, approvals: ap.filter(a => me.can(a.role)).map(({ action, media, ...a }) => ({ ...a, buffer: buffer.card({ action, media }) })), roles: Object.keys(ROLES).map((id, i) => {
         const own = chats[i].filter(m => m.from === "role" || m.kind === "notify");
         return { id, locked: !me.can(id), name: ROLES[id].name, duties: DUTIES[id], tasks: tasks[i], busy: !!busy.get(id), lastAt: own.length ? own[own.length - 1].at : 0 };
       }) });
@@ -431,14 +461,33 @@ ${f}`;
       const wasBusy = !!busy.get(role); // read before the chat, so "not busy" means the answer is in it
       return sendJson(res, 200, { role, busy: wasBusy, msgs: (await readChat(role)).filter(m => m.kind !== "ask") });
     }
+    if (req.method === "GET" && path === "knowledge") {
+      const role = q.get("role") || ""; if (!KNOWS.includes(role)) return sendJson(res, 400, { error: "Unknown role" }); if (!me.can(role)) return no();
+      return sendJson(res, 200, { ...await readKnow(role), edit: me.main, max: KNOW_MAX });
+    }
     if (req.method !== "POST") return sendJson(res, 404, { error: "Not found" });
-    let b; try { b = JSON.parse(await readBody(req, path === "results" ? 3e6 : 40000)); } catch { return sendJson(res, 400, { error: "Bad request" }); }
+    if (path === "media") { // the photo or video for one waiting post; the body is the file itself
+      const id = q.get("id") || "", name = clean(q.get("name"), 120).replace(/[^\w. -]/g, "_"), stop = (code, error) => { res.setHeader("Connection", "close"); sendJson(res, code, { error }); req.resume(); };
+      if (!me.approve) return stop(403, "Approvals are for the main administrator."); if (!/^[a-z0-9]{8,40}$/.test(id)) return stop(400, "Bad request");
+      if (limited(req, "media", 30, 60 * 60e3)) return stop(429, "Too many files. Try again in a while.");
+      const waiting = async () => { const x = await fsGetPriv("teamApprovals", id); return x && x.status === "pending" && me.can(x.role) && buffer.isMine(x) && x.action.op === "create" ? x : null; };
+      if (!buffer.on || !await waiting()) return stop(409, "This post is not waiting for approval any more.");
+      let media; try { media = await buffer.upload(req, name); } catch (e) { return stop(400, e.say || "The file could not be sent to Buffer. Please try again."); }
+      const ok = await inLine("approvals", async () => { const x = await waiting(); if (!x) return false; await fsPut("teamApprovals", id, { ...x, media }); return true; });
+      return ok ? sendJson(res, 200, { ok: true }) : sendJson(res, 409, { error: "This was already decided." });
+    }
+    let b; try { b = JSON.parse(await readBody(req, path === "results" ? 3e6 : path === "knowledge" ? 4e5 : 40000)); } catch { return sendJson(res, 400, { error: "Bad request" }); }
 
     if (path === "access") {
       if (!me.main) return no("Only the main administrator can change this.");
       const uid = String(b.uid || ""), x = /^[\w-]{1,128}$/.test(uid) && await fsGetPriv("users", uid); if (!x || x.admin !== true) return sendJson(res, 409, { error: "This person is no longer an administrator." });
       await fsPut("teamAccess", uid, { roles: [...new Set(Array.isArray(b.roles) ? b.roles.map(String) : [])].filter(isRole), approve: b.approve === true, by: u.email, at: Date.now() });
       return sendJson(res, 200, { ok: true });
+    }
+    if (path === "knowledge") {
+      if (!me.main) return no("Only the main administrator can change these notes."); const role = String(b.role || ""); if (!KNOWS.includes(role) || typeof b.text !== "string") return sendJson(res, 400, { error: "Bad request" });
+      const r = await saveKnow(role, b.text.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim(), u.name || u.email, b.seen === undefined ? 0 : b.seen);
+      return r === true ? sendJson(res, 200, { ok: true }) : sendJson(res, 409, { error: r });
     }
     const needs = { send: b.role, report: b.role, task: b.role, results: "marketing", member: "finance", document: "finance" }[path];
     if (needs !== undefined && isRole(String(needs)) && !me.can(String(needs))) return no();
@@ -477,12 +526,15 @@ ${f}`;
       const note = clean(b.note, 1000), by = u.name || u.email;
       const a = await inLine("approvals", async () => {
         const x = await fsGetPriv("teamApprovals", id); if (!x || x.status !== "pending") return null;
+        const why = yes && buffer.isMine(x) ? buffer.blocked(x) : ""; if (why) return { why };
         const y = { ...x, status: yes ? "approved" : "rejected", by, note, decidedAt: Date.now() }; await fsPut("teamApprovals", id, y); return y;
       });
       if (!a) return sendJson(res, 409, { error: "This was already decided." });
+      if (a.why) return sendJson(res, 409, { error: a.why });
       const ev = { from: "event", kind: "decision", text: `${by} ${yes ? "APPROVED" : "REJECTED"}: ${a.title}${note ? `. Note: ${note}` : ""}` };
       if (yes && a.action) {
         await addMsg(a.role, ev);
+        if (buffer.isMine(a)) { start(buffer.run(a).catch(e => { console.error("approved post", e.message); return "The approved post could not be put in Buffer. Look in Buffer before trying again."; }).then(text => addMsg(a.role, { from: "event", kind: "notify", text }))); return sendJson(res, 200, { ok: true }); }
         start((a.action.type === "invites" ? flow.runInvites(a.action) : news.monthlyRun(a.action)).catch(e => { console.error("approved e-mails", e.message); return "The approved e-mails could not all be sent. Please check with the team before trying again."; }).then(text => addMsg(a.role, { from: "event", kind: "notify", text })));
       } else if (yes) start(turn(a.role, { ...ev, text: ev.text + `\nThe approved content:\n${a.details}` }));
       else await addMsg(a.role, ev);

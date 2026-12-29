@@ -18,6 +18,7 @@
 //                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
 //   TEAM_API_KEY, TEAM_MODEL, TEAM_DAILY_CALLS: the AI team on the Administrator page, see team.js.
+//   BUFFER_API_KEY     social posts of the marketing director, after approval, see buffer.js.
 //   BREVO_API_KEY, EMAIL_FROM and more: e-mails to wineries and tour guests, see tourflow.js.
 //   Proof of ownership and subscription reminders: members.js (no settings of its own).
 //   TRIPADVISOR_KEY    Tripadvisor Terra API key (tripadvisor.com/developers): restaurant cards then show live Tripadvisor ratings
@@ -896,7 +897,8 @@ const flow = require("./tourflow")({ crypto, limited, clean, readBody, DB, ON: D
 const fiscal = require("./fiscal")({ clean, DB, db: pay.db, createOnce, flow, notify: tellTeam });
 const members = require("./members")({ crypto, clean, sendJson, DB, ON: pay.on, db: pay.db, pay: () => pay, readBody, limited, flow, fsDel, createOnce, admins: pay.admins, ai: (...a) => team.ai(...a), tell: tellTeam });
 const news = require("./newsletter")({ crypto, clean, readBody, ...pay.db, allWineries, flow, liveTours: () => live.tours.map(d => ({ id: docId(d), ...docData(d) })), secret: SA ? SA.private_key : crypto.randomBytes(32) });
-const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins: pay.admins, fsWhere: pay.db.fsWhere });
+const buffer = require("./buffer")({ clean });
+const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins: pay.admins, fsWhere: pay.db.fsWhere, buffer });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });

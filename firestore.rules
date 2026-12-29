@@ -436,6 +436,7 @@ service cloud.firestore {
     match /teamAccess/{id} { allow read, write: if false; }
     match /teamTasks/{id} { allow read, write: if false; }
     match /teamReports/{id} { allow read, write: if false; }
+    match /teamKnowledge/{id} { allow read, write: if false; }
     // Tour e-mails (tourflow.js): what wineries answered, their contact address, and which e-mails were sent.
     match /teamInvites/{id} { allow read, write: if false; }
     match /teamContacts/{id} { allow read, write: if false; }

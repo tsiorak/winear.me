@@ -151,3 +151,8 @@ arcadia|αρκαδια
 peloponnes|πελοποννησ
 name,email {0}
 {0} — {1} · {2}/?r={3} You get this because you follow us on Winear.me.
+500 40px Outfit
+600 100px Fraunces
+Fraunces,Georgia,serif
+restqr:
+winear-qr-{0}.png

@@ -31,3 +31,6 @@ Restaurants on Winear.me
 Photo {0}
 Menu
 Wine list
+QR code · {0}
+Scan to see our restaurant
+Scan to see our winery

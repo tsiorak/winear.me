@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/i18n.js?v=20261228a"></script>
+<script src="/i18n.js?v=20261230a"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#B3141F">
 <meta name="description" content="Find wineries, read their stories, browse their wines and never miss a tasting.">
@@ -414,7 +414,7 @@ form h3{font-size:22px;margin-top:22px}
 .req .person{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .req img{width:34px;height:34px;border-radius:50%}
 .req small{color:var(--mute);display:block}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:3000;transition:transform .25s;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(calc(100% + 60px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:3000;pointer-events:none;transition:transform .25s;max-width:90vw}
 .toast.show{transform:translateX(-50%)}
 
 /* gate */
@@ -763,6 +763,16 @@ path.leaflet-interactive:focus{outline:none}
 .nw-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nw-a .btn{min-height:36px}
 .nw-push{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;margin-bottom:14px;border-radius:14px;background:linear-gradient(135deg,#fff6dc,#f1dea8);color:#2a1a00;font-size:14px}
 .nw-push span{flex:1 1 200px}
+/* QR code for the window */
+.dlg .qrf{position:relative;max-height:calc(100dvh - 32px);overflow:auto;text-align:center}
+.qrf .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px}
+.qrf .qrp{display:block;width:min(100%,270px);max-height:46dvh;object-fit:contain;margin:0 auto 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.dlg .qrl{font-size:13px;overflow-wrap:anywhere}
+.qrf .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#qrPrint{display:none}
+@media print{html.qr-print,html.qr-print body{background:#fff!important;height:auto!important;overflow:visible!important}
+ html.qr-print body>*{display:none!important}
+ html.qr-print body>#qrPrint{display:block!important;width:148mm;max-width:100%;max-height:250mm;object-fit:contain;margin:0 auto}}
 /* full Gold page */
 .gp{position:fixed;inset:0;z-index:1500;background:var(--bg);overflow:auto;overscroll-behavior:contain}
 .gp[hidden]{display:none}
@@ -1439,7 +1449,7 @@ function renderWinery(){
   const st=STYLES[w.style]||STYLES.red;
   const fbS=!!S.fbUser,svW=fbS&&isSavedW(w.id);loadPhotos(w);
   const ph=showT(w,"silver")?(w.photos||{}):{},cover=ph.cover?photoUrl(w.id,"cover"):"",logo=ph.logo?photoUrl(w.id,"logo"):"",on=openState(w);
-  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.tier&&w.tier!=="free"?tierBadge(w):w.managed?'<span title="This page is managed by the winery">By the winery</span>':""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>`:""}${(isManager(w.id)||isAdminUser(S.fbUser))&&!w.gold?`<button class="svw gold" data-gold="${esc(w.id)}">★ ${w.tier&&w.tier!=="free"?"Upgrade plan":"Plans"}</button>`:""}</div>`;
+  const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${w.founded?`<span>Since ${esc(w.founded)}</span>`:""}<span>${esc(st[0])} specialist</span>${!on&&w.hours?`<span>${esc(w.hours)}</span>`:""}${w.tier&&w.tier!=="free"?tierBadge(w):w.managed?'<span title="This page is managed by the winery">By the winery</span>':""}${fbS?`<button class="svw ${svW?"on":""}" data-svw="${esc(w.id)}" aria-pressed="${svW}">${svW?"★ Saved":"☆ Save winery"}</button>`:""}${canEdit(w.id)?`<button class="svw" data-edit="${esc(w.id)}">✎ Edit page</button>${w.managed?`<button class="svw" data-qr="${esc(w.id)}">QR code</button>`:""}`:""}${(isManager(w.id)||isAdminUser(S.fbUser))&&!w.gold?`<button class="svw gold" data-gold="${esc(w.id)}">★ ${w.tier&&w.tier!=="free"?"Upgrade plan":"Plans"}</button>`:""}</div>`;
   const tabs=[["story","Story"],["wines",`Wines (${(w.wines||[]).length})`],["events",`Events (${(w.events||[]).length})`]];
   let body="";
   if(S.tab==="story"){
@@ -1525,7 +1535,7 @@ async function renderMenu(){
     const adm=isAdminUser(u),win=S.viewAs?S.viewAs.mode==="winery":S.role==="winery";
     const n=svList("savedWineries").length+svList("savedWines").length+svList("savedEvents").length;
     const items=[`<button role="menuitem" data-m="account">Account${n?` <span class="badge">${n}</span>`:""}</button>`];
-    if(myWineryId()){const nb=inboxNew();items.push(`<button role="menuitem" data-m="mywinery">My winery${nb?` <span class="badge" title="New booking requests">${nb}</span>`:""}</button>`)}
+    if(myWineryId()){const nb=inboxNew();items.push(`<button role="menuitem" data-m="mywinery">My winery${nb?` <span class="badge" title="New booking requests">${nb}</span>`:""}</button>`,`<button role="menuitem" data-m="myqr">Winery QR code</button>`)}
     else if(!(S.role==="winery"&&!S.viewAs))items.push(`<button role="menuitem" data-m="newwinery">＋ New winery</button>`);
     if(S.fs&&window.restMenu)items.push(restMenu());
     if(adm)items.push(`<button role="menuitem" data-m="fbadmin">Administrator</button>`);
@@ -1547,8 +1557,8 @@ async function renderMenu(){
   $("#menu .who small").textContent=me?.email||(S.owner?"Administrator":S.id?"":"Not signed in");
 }
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;hideMenu();
-  if(/^(newrest$|rest:)/.test(b.dataset.m))return window.restMenuClick(b.dataset.m);
-  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,account:openAccount,mywinery:()=>openEditor(myWineryId()),viewas:openViewAs,newwinery:()=>openWineryDlg(true),signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
+  if(/^(newrest$|rest:|restqr:)/.test(b.dataset.m))return window.restMenuClick(b.dataset.m);
+  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,account:openAccount,mywinery:()=>openEditor(myWineryId()),myqr:()=>openQr(myWineryId()),viewas:openViewAs,newwinery:()=>openWineryDlg(true),signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
 
 /* ---------- winery request & editor ---------- */
 function renderWineryArea(){
@@ -3017,6 +3027,63 @@ async function toggleFollow(id){
   else{toast(`You no longer follow ${w.name}.`);pushSync()}
   newsBadge();if(GP)gpRender();
 }
+
+/* ---------- QR code for the window (30 Dec 2026) ----------
+   Every winery with an owner and every approved restaurant with an owner, on any plan. Shown only to the owner,
+   the team and administrators: menu → QR code, or next to "Edit page". The code holds the page's own link
+   (winear.me/?w=<id> or ?r=<id>), so it is unique and a printed sticker keeps working when the page or plan changes. */
+const qrLink=id=>"https://winear.me/?"+(isRest(id)?"r":"w")+"="+encodeURIComponent(id);
+const qrDlg=document.createElement("div");qrDlg.className="dlg";qrDlg.id="qrDlg";qrDlg.hidden=true;document.body.appendChild(qrDlg);
+const qrPrint=document.createElement("img");qrPrint.id="qrPrint";qrPrint.alt="";document.body.appendChild(qrPrint);
+let qrLib=null,qrBack=null;
+const qrLoad=()=>qrLib||(qrLib=new Promise((ok,no)=>{const s=document.createElement("script");s.src="/qrcode.js?v=204";s.onload=()=>ok(window.qrcode);s.onerror=()=>{qrLib=null;s.remove();no(new Error("qr"))};document.head.appendChild(s)}));
+async function qrSticker(id,o){
+  const lib=await qrLoad();try{await Promise.all([document.fonts.load("600 100px Fraunces"),document.fonts.load("500 40px Outfit")])}catch{}
+  const q=lib(0,"M");q.addData(qrLink(id));q.make();
+  const W=1240,H=1748,c=document.createElement("canvas"),g=c.getContext("2d"),t=x=>window.WL?WL.t(x):x,ser='Fraunces,Georgia,serif',san=getComputedStyle(document.body).fontFamily||"sans-serif";
+  c.width=W;c.height=H;g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#B3141F";g.fillRect(0,0,W,300);g.fillStyle="#C9A34E";g.fillRect(0,300,W,10);
+  g.textAlign="center";g.textBaseline="alphabetic";
+  const fit=(x,y,px,min,font,col,max=W-140)=>{g.fillStyle=col;let z=px;do{g.font=font(z);z-=2}while(z>min&&g.measureText(x).width>max);g.fillText(x,W/2,y,max)};
+  // logo: gold bottle pin + wordmark
+  g.font="600 150px "+ser;const a=g.measureText("Winear").width,b=g.measureText(".me").width,k=3,lw=30*k,x0=(W-(lw+36+a+b))/2;
+  g.save();g.translate(x0-17*k,150-35*k);g.scale(k,k);g.fillStyle="#E0BC62";g.fill(new Path2D("M28.5 8 H35.5 V15 C35.5 21 47 23.5 47 32 V45 L32 62 L17 45 V32 C17 23.5 28.5 21 28.5 15 Z"));g.fillStyle="#B3141F";g.beginPath();g.arc(32,36,6,0,7);g.fill();g.restore();
+  g.textAlign="left";g.fillStyle="#F7F1E6";g.fillText("Winear",x0+lw+36,202);g.fillStyle="#E0BC62";g.fillText(".me",x0+lw+36+a,202);g.textAlign="center";
+  // name on one or two lines
+  const words=String(o.name).split(/\s+/);let lines=[words.join(" ")];g.font="600 78px "+ser;
+  if(g.measureText(lines[0]).width>W-140&&words.length>1){let best=null;for(let i=1;i<words.length;i++){const l=[words.slice(0,i).join(" "),words.slice(i).join(" ")],m=Math.max(...l.map(v=>g.measureText(v).width));if(!best||m<best.m)best={m,l}}lines=best.l}
+  const two=lines.length>1;lines.forEach((l,i)=>fit(l,two?405+i*86:445,two?78:92,30,z=>`600 ${z}px ${ser}`,"#2A1A1E"));
+  if(o.sub)fit(o.sub,two?553:520,42,22,z=>`500 ${z}px ${san}`,"#6d5d65");
+  // QR code: whole pixels per square, white quiet zone around it
+  const n=q.getModuleCount(),m=Math.floor(860/n),size=n*m,qx=Math.round((W-size)/2),qy=610+Math.round((860-size)/2);
+  g.fillStyle="#000";for(let r=0;r<n;r++)for(let i=0;i<n;i++)if(q.isDark(r,i))g.fillRect(qx+i*m,qy+r*m,m,m);
+  fit(t(isRest(id)?"Scan to see our restaurant":"Scan to see our winery"),1590,68,30,z=>`600 ${z}px ${ser}`,"#B3141F");
+  fit("winear.me",1672,44,30,z=>`500 ${z}px ${san}`,"#6d5d65");
+  return c.toDataURL("image/png");
+}
+function closeQr(){qrDlg.hidden=true;qrDlg.innerHTML="";qrBack?.focus?.();qrBack=null}
+async function openQr(id){
+  if(!id)return;let o;
+  if(isRest(id))o=window.restQr(id);
+  else{if(!find(id)&&!S.allLoaded){try{await ensureAll()}catch{}}const w=find(id);if(w&&w.managed)o={name:w.name,sub:[w.region,w.country].filter(Boolean).join(", ")}}
+  if(!o)return toast("The QR code is ready when the page is live on the map.");
+  let src;try{src=await qrSticker(id,o)}catch(e){console.warn(e);return toast("Couldn't make the QR code. Please try again.")}
+  qrBack=document.activeElement;qrPrint.src=src;
+  const file="winear-qr-"+(norm(o.name).replace(/[^\p{L}\d]+/gu,"-").replace(/^-|-$/g,"")||"page")+".png";
+  qrDlg.innerHTML=`<form class="qrf" role="dialog" aria-modal="true" aria-labelledby="qrT"><button type="button" class="x" data-qrx aria-label="Close">×</button><h2 id="qrT">Your QR code</h2>
+    <p>Print it and put it on your window. Visitors who scan it open your page on Winear.me.</p>
+    <img class="qrp" src="${src}" alt="Sticker with your QR code">
+    <p class="qrl" translate="no">${esc(qrLink(id).replace("https://",""))}</p>
+    <div class="acts"><button type="button" class="btn pri" data-qrprint>Print</button><a class="btn" href="${src}" download="${esc(file)}">Download picture</a></div></form>`;
+  qrDlg.hidden=false;qrDlg.querySelector("[data-qrprint]").focus();
+}
+window.openQr=openQr;
+qrDlg.addEventListener("submit",e=>e.preventDefault());
+qrDlg.addEventListener("click",async e=>{
+  if(e.target===qrDlg||e.target.closest("[data-qrx]"))return closeQr();
+  if(e.target.closest("[data-qrprint]")){try{await qrPrint.decode()}catch{}document.documentElement.classList.add("qr-print");window.print()}});
+addEventListener("afterprint",()=>document.documentElement.classList.remove("qr-print"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!qrDlg.hidden)closeQr()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-qr]");if(b)openQr(b.dataset.qr)});
 
 /* ---------- full Gold page (winear.me/?w=<id>) ---------- */
 let GP=null,GP_MAP=null;
@@ -4834,7 +4901,7 @@ window.dzWelcome=dzWelcome;
         return`<div class="rdish">${im?`<button type="button" data-rzoom="m_${esc(x.id)}" aria-label="Bigger photo"><img src="${im}" alt=""></button>`:""}<div translate="no"><b>${esc(x.name)}</b>${x.desc?`<small>${esc(x.desc)}</small>`:""}</div><span class="pr">${priceOf(x.price,d.cur)}</span></div>`}).join("")}`).join("")||'<p class="empty">No dishes listed yet.</p>'}
     if(R.tab==="wines")body=wl.map(x=>`<div class="rdish"><i style="background:${TYPECOL[x.type]||"#999"}"></i><div><b translate="no">${esc(x.name)}</b><small><span>${esc(x.type||"Red")}</span>${x.winery?` · <span translate="no">${esc(x.winery)}</span>`:""}${x.vintage?" · "+esc(x.vintage):""}</small></div><span class="pr">${x.glass!==""&&x.glass!=null?`<small>Glass</small> ${priceOf(x.glass,d.cur)}<br>`:""}${x.bottle!==""&&x.bottle!=null?`<small>Bottle</small> ${priceOf(x.bottle,d.cur)}`:""}</span></div>${wineryNamed(x.winery)?`<button type="button" class="lnk rwy" data-open="${esc(wineryNamed(x.winery).id)}">See the winery on the map</button>`:""}`).join("")||'<p class="empty">No wines listed yet.</p>';
     if(R.tab==="events")body=evs.map(e=>evCard({id,name:r.n,region:r.town,country:r.country,wines:[]},e,false)).join("")||'<p class="empty">No upcoming events.</p>';
-    const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${d.cuisine?`<span translate="no">${esc(d.cuisine)}</span>`:""}${planBadge(id)||"<span>By the restaurant</span>"}${d.status==="approved"?svBtn(r):""}${own?`<button type="button" class="svw" data-redit="${esc(id)}">✎ Edit page</button>${T("gold")?"":`<button type="button" class="svw gold" data-rplan="${esc(id)}">★ ${T("bronze")?"Upgrade plan":"Plans"}</button>`}`:""}</div>`;
+    const meta=`<div class="meta">${on?`<span class="${on.open?"opn":"cls"}">${esc(on.label)}</span>`:""}${d.cuisine?`<span translate="no">${esc(d.cuisine)}</span>`:""}${planBadge(id)||"<span>By the restaurant</span>"}${d.status==="approved"?svBtn(r):""}${own?`<button type="button" class="svw" data-redit="${esc(id)}">✎ Edit page</button>${d.status==="approved"?`<button type="button" class="svw" data-qr="${esc(id)}">QR code</button>`:""}${T("gold")?"":`<button type="button" class="svw gold" data-rplan="${esc(id)}">★ ${T("bronze")?"Upgrade plan":"Plans"}</button>`}`:""}</div>`;
     const hd=`<div class="ph${cover?" cov":""}"${cover?` style="background-image:linear-gradient(180deg,#0000 0%,#0008 50%,#000d),url('${cover}')"`:""}><button class="x" aria-label="Close">×</button><div class="tt"><div><h2 translate="no">${esc(r.n)}</h2><div class="sub" translate="no">${esc([d.region,d.country].filter(Boolean).join(" · "))}</div></div></div>${meta}</div>`;
     const tabs=[["about","About"],T("bronze")&&["menu",`Menu (${menu.length})`],T("silver")&&["wines",`Wine list (${wl.length})`],T("gold")&&["events",`Events (${evs.length})`]].filter(Boolean);
     show(hd+`${tabs.length>1?`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-rtab="${k}" aria-selected="${R.tab===k}">${l}</button>`).join("")}</div>`:""}<div class="pb">${body}</div>`,"rest");
@@ -4933,8 +5000,9 @@ window.dzWelcome=dzWelcome;
       if(was)for(const x of R.mine)if(was[x.id]==="new"&&x.d.status==="approved")toast("Your restaurant is approved! It is live on the map.");
       was=Object.fromEntries(R.mine.map(x=>[x.id,x.d.status]));window.restRerender()},e=>console.warn("my restaurants",e.code||e))};
   const stTxt=d=>d.status==="approved"?(d.published===false?"Hidden":"Live on the map"):d.status==="rejected"?"Not approved":"Waiting for approval";
-  window.restMenu=()=>R.mine.map(x=>`<button role="menuitem" data-m="rest:${esc(x.id)}">${R.mine.length>1?esc(x.d.name):"My restaurant"}</button>`).join("")+`<button role="menuitem" data-m="newrest">＋ New restaurant</button>`;
-  window.restMenuClick=k=>k==="newrest"?start():openX(k.slice(5));
+  window.restMenu=()=>R.mine.map(x=>`<button role="menuitem" data-m="rest:${esc(x.id)}">${R.mine.length>1?esc(x.d.name):"My restaurant"}</button>${x.d.status==="approved"?`<button role="menuitem" data-m="restqr:${esc(x.id)}">${R.mine.length>1?`QR code · ${esc(x.d.name)}`:"Restaurant QR code"}</button>`:""}`).join("")+`<button role="menuitem" data-m="newrest">＋ New restaurant</button>`;
+  window.restMenuClick=k=>k==="newrest"?start():k.startsWith("restqr:")?window.openQr(k.slice(7)):openX(k.slice(5));
+  window.restQr=id=>{const r=byId(id);return r&&r.member&&r.d.status==="approved"?{name:r.n,sub:place(r)}:null};
   function renderAcct(){
     const sv=svList("savedRestaurants").map(id=>({id,r:byId(id)}));if(sv.length&&!R.list)load().then(()=>{if(!ac.hidden)renderAcct()});
     $("#acRsN").textContent=sv.length;

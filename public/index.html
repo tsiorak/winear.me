@@ -225,6 +225,7 @@ button{cursor:pointer}
 .tkm-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0 32px;font-size:14px;color:var(--mute)}.tkm-meta .late{color:light-dark(#b3261e,#ff9b92);font-weight:600}
 .tkm-tag{color:var(--ink);background:var(--soft);border-radius:6px;padding:0 6px}button.tkm-tag{border:1px solid var(--mute);font:inherit;min-height:32px;padding:0 10px;cursor:pointer}button.tkm-tag:hover{border-color:var(--wine)}
 .tkm-tag.me{background:var(--gold);color:#2a1a00}
+.tkm-ans{margin:8px 0 0 32px;border:1px solid var(--line);border-radius:10px;padding:4px 12px;overflow-wrap:anywhere}.tkm-ans[open]{padding-bottom:12px}.tkm-ans summary{font-weight:600;font-size:15px;padding:6px 0}.tkm-ans div{font-size:15px;margin-bottom:10px}
 .tkm-acts{margin:2px 0 0 26px}.tkm-acts button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}.tkm-acts button:hover{color:var(--ink)}
 .tkm-sec summary{cursor:pointer;padding:10px 0 4px;font-weight:600;font-size:15px}
 .adm-empty{border:2px dashed var(--line);border-radius:20px;padding:48px 24px;text-align:center;color:var(--mute)}
@@ -1572,7 +1573,7 @@ async function renderMenu(){
     if(myWineryId()){const nb=inboxNew();items.push(`<button role="menuitem" data-m="mywinery">My winery${nb?` <span class="badge" title="New booking requests">${nb}</span>`:""}</button>`,`<button role="menuitem" data-m="myqr">Winery QR code</button>`)}
     else if(!(S.role==="winery"&&!S.viewAs))items.push(`<button role="menuitem" data-m="newwinery">＋ New winery</button>`);
     if(S.fs&&window.restMenu)items.push(restMenu());
-    if(adm){items.push(`<button role="menuitem" data-m="fbadmin">Administrator</button>`,`<button role="menuitem" data-m="tasks" translate="no">Task manager <span class="badge" id="tkmN" title="Open tasks where you are tagged"${tkmCount.n?"":" hidden"}>${tkmCount.n||""}</span></button>`);tkmCount()}
+    if(adm){items.push(`<button role="menuitem" data-m="fbadmin">Administrator</button>`,`<button role="menuitem" data-m="tasks" translate="no">Task manager <span class="badge" id="tkmN" title="Open tasks where you are tagged, and new answers from AI agents"${tkmCount.n?"":" hidden"}>${tkmCount.n||""}</span></button>`);tkmCount()}
     if(realAdmin(u))items.push(`<button role="menuitem" data-m="viewas">👁 View as…${S.viewAs?` <span class="badge">test</span>`:""}</button>`);
     $("#menu").innerHTML=`<div class="who"><b></b>${adm?'<span class="role">Admin</span>':win?'<span class="role">Winery</span>':""}<small></small></div>${items.join("")}<button role="menuitem" data-m="signout">Sign out</button>`;
     $("#menu .who b").textContent=(S.profile&&S.profile.name)||u.displayName||"Signed in";$("#menu .who small").textContent=u.email||"";return;
@@ -2153,8 +2154,8 @@ function tkmTab(k){
   if(!team){document.querySelector("#tmTalk.on")?.click();window.speechSynthesis?.cancel()} // nobody listens or speaks from a hidden part
   history.replaceState(null,"",team?"#team":"#tasks");
   // both again: a tick in one part also shows in the other
-  tkmLoad("taskBoard","/task-board.js?v=20261231c",()=>taskBoard($("#taskBox"),{S,esc,toast,openAgent:id=>{tkmTab("team");document.querySelector(`[data-tmrole="${id}"]`)?.click()}}));
-  tkmLoad("teamAdmin","/team-admin.js?v=20261231c",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
+  tkmLoad("taskBoard","/task-board.js?v=20261231d",()=>taskBoard($("#taskBox"),{S,esc,rich,toast,openAgent:id=>{tkmTab("team");document.querySelector(`[data-tmrole="${id}"]`)?.click()}}));
+  tkmLoad("teamAdmin","/team-admin.js?v=20261231d",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
 }
 function tkmLoad(name,src,go){
   if(window[name])return go();if(tkmLoad[name])return;tkmLoad[name]=1;

@@ -347,7 +347,7 @@ ${f}`;
         if (incoming) await addMsg(role, incoming);
         const messages = toApi(await readChat(role)); if (!messages.length || messages[messages.length - 1].role !== "user") messages.push({ role: "user", content: "[Please continue.]" });
         const canAsk = role === "ceo" && !opt.noAsk, tools = [T_APPROVAL, ...T_TASKS(role), ...(canAsk ? [T_ASK] : []), ...(ROLE_TOOLS[role] || [])];
-        const system = await systemFor(role), know = (await readKnow(role).catch(e => { console.error("team knowledge", e.message); return { text: "[The notes could not be read just now. Say so if the answer depends on them.]" }; })).text; let said = [];
+        const system = await systemFor(role), know = (await readKnow(role).catch(e => { console.error("team knowledge", e.message); return { text: "[The notes could not be read just now. Say so if the answer depends on them.]" }; })).text; let said = [], closed = [];
         // the long notes come first and are cached, so that a second round does not pay for them again
         const sys = extra => know ? [{ type: "text", text: "WHAT YOU KNOW (notes kept by the founder on this page; newer words of the founder in the chat win over them):\n\n" + know, cache_control: { type: "ephemeral" } }, { type: "text", text: system + extra }] : system + extra;
         for (let round = 0; ; round++) {
@@ -356,12 +356,14 @@ ${f}`;
           said = said.concat(content.filter(b => b.type === "text").map(b => b.text.trim()).filter(Boolean));
           const uses = content.filter(b => b.type === "tool_use");
           if (d.stop_reason !== "tool_use" || !uses.length || last) break;
-          said = []; // keep only the text after the last tool call
+          said = []; closed = closed.concat(uses.filter(t => t.name === "finish_task" && (role !== "ceo" || t.input && t.input.role === role)).map(t => String(t.input && t.input.id)));
           messages.push({ role: "assistant", content });
           messages.push({ role: "user", content: await Promise.all(uses.map(async t => ({ type: "tool_result", tool_use_id: t.id, content: await useTool(role, t, canAsk) }))) });
         }
         const text = said.join("\n\n") || "Done. Please see the approval list.";
         await addMsg(role, { from: "role", by: ROLES[role].name, text, kind: opt.kind || "" });
+        // the result of a task that came from the Task manager also goes there, to the person who gave it
+        if (closed.length) for (const x of (await readTasks(role)).filter(x => x.board && closed.includes(x.id))) await boardAnswered(x.board, role, text).catch(e => console.error("task manager answer", e.message));
         return text;
       } catch (e) {
         console.error("team", role, e.message);
@@ -373,10 +375,11 @@ ${f}`;
   // an administrator gave this role a task or an idea: it works on it now and answers in its chat. false = not on the list, or already waiting
   const working = new Set();
   async function work(role, pick, by) {
-    const x = (await readTasks(role)).find(x => !x.done && pick(x)); if (!x || working.has(x.id)) return false;
-    const idea = /^Idea, give your view: /.test(x.title); working.add(x.id);
+    const x = (await readTasks(role)).find(x => !x.done && pick(x)); if (!x || working.has(x.id)) return false; const ref = x.board ? role + "|" + x.board : x.id;
+    const idea = /^Idea, give your view: /.test(x.title); working.add(x.id).add(ref);
     start(turn(role, { from: "event", kind: "notify", text: `${by} gave you ${idea ? "an idea to look at" : "a task"} (id ${x.id}${x.due ? ", due " + x.due : ""}): ${x.title}` })
-      .then(() => x.board && boardAnswered(x.board, role)).finally(() => working.delete(x.id)));
+      .then(text => x.board && boardAnswered(x.board, role, text), e => x.board && boardAnswered(x.board, role, e.say || "I couldn't answer just now. Please open my chat and press Start beside this task."))
+      .catch(e => console.error("task manager answer", e.message)).finally(() => { working.delete(x.id); working.delete(ref); }));
     return true;
   }
   const start = p => { p.catch(() => {}); }; // runs on; the page asks for the result
@@ -568,5 +571,5 @@ ${f}`;
     }
     return sendJson(res, 404, { error: "Not found" });
   }
-  return { work, boardTask, taskRoom, members: Object.keys(ROLES).map(id => ({ id, name: ROLES[id].name })), canOf: async u => (await accessOf(u)).can, api, mailIn, on: ON, ai: (...a) => KEY ? claude(...a) : Promise.reject(new Error("no AI key")), weekly, newsletter, monthly, athens, notify: (role, text) => DB ? addMsg(role, { from: "event", kind: "notify", text }) : Promise.resolve() };
+  return { work, isWorking: (role, ref) => working.has(role + "|" + ref), boardTask, taskRoom, members: Object.keys(ROLES).map(id => ({ id, name: ROLES[id].name })), canOf: async u => (await accessOf(u)).can, api, mailIn, on: ON, ai: (...a) => KEY ? claude(...a) : Promise.reject(new Error("no AI key")), weekly, newsletter, monthly, athens, notify: (role, text) => DB ? addMsg(role, { from: "event", kind: "notify", text }) : Promise.resolve() };
 };

@@ -53,6 +53,10 @@ Code: `team.js` (server, no packages) and `public/team-admin.js` (loaded only on
 
 Setup in the GoDaddy app settings: `TEAM_API_KEY` (Claude API key; it also turns on Dionysus's AI answers for visitors, unless `DIONYSUS_AI=off`; `ANTHROPIC_API_KEY` gives him a key of his own, and `CHAT_DAILY_CALLS`, default 300, caps his answers per day) and `FIREBASE_SERVICE_ACCOUNT`. Optional: `TEAM_MODEL_CEO`, `TEAM_MODEL_COO`, `TEAM_MODEL_FINANCE`, `TEAM_MODEL_MARKETING`, `TEAM_MODEL_SALES`, `TEAM_MODEL_EVENTS`, `TEAM_MODEL_TOURS` (defaults: CEO `claude-opus-5-6`; operations and finance `claude-haiku-5-5`; the others `claude-sonnet-5-6`), or `TEAM_MODEL` for all, `TEAM_DAILY_CALLS` (default 200, caps the cost). For e-mails to wineries and tour guests: `BREVO_API_KEY` (brevo.com, with the winear.me domain authenticated; Brevo starts blocking API calls from new IP addresses after 30 days, so authorise the server's address or turn that off under Settings → Security) and `EMAIL_FROM`. Then publish the latest `firestore.rules`.
 
+## Company mailbox
+
+`inbox.js`: every 3 minutes the COO reads new e-mails of info@winear.me (IMAP, read only), makes each one a task for the right AI agent and its administrators, and the agent prepares a reply. The reply is sent through Brevo only after approval. Settings: `MAILBOX_PASSWORD` (needed), `MAILBOX_USER`, `MAILBOX_HOST`, `MAILBOX_DAILY` (60 e-mails a day). Data: Firestore `teamInbox`, server only, deleted after 90 days.
+
 ## Task manager
 
 Menu → Task manager, for administrators only. Code: `board.js` (server) and `public/task-board.js` (page). Each administrator has a list of ideas and tasks and can tag other administrators or AI agents. Data: Firestore `adminBoard/{uid}`, reached only through the server (`/api/board`). Tasks with a tagged agent are also on that agent's list (`teamTasks`), and a tick in one place shows in the other.

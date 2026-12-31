@@ -111,9 +111,9 @@ window.teamAdmin = (function () {
   }
   function apCard(a) {
     var open = a.status === "pending";
-    return '<div class="req"><small>' + esc(nameOf(a.role)) + " · " + esc(KINDS[a.kind] || a.kind) + " · Cost: " + esc(a.cost || "not given") + " · " + esc(time(a.at)) + "</small><b>" + esc(a.title) + '</b><details><summary>Read what you approve</summary><div class="tm-det">' + esc(a.details) + "</div></details>" +
+    return '<div class="req"><small>' + esc(nameOf(a.role)) + " · " + esc(KINDS[a.kind] || a.kind) + " · Cost: " + esc(a.cost || "not given") + " · " + esc(time(a.at)) + "</small><b>" + esc(a.title) + "</b><details" + (open && a.reply ? " open" : "") + '><summary>Read what you approve</summary><div class="tm-det">' + esc(a.details) + "</div></details>" +
       (a.html ? '<div class="acts"><button type="button" class="btn" data-tmview="' + esc(a.id) + '">Preview email</button>' + (a.status === "approved" ? '<button type="button" class="btn" data-tmcopy="' + esc(a.id) + '">Copy HTML for your mailing service</button>' : "") + '</div><div id="v-' + esc(a.id) + '"></div>' : "") +
-      bufHtml(a, open) + (open && !me.approve ? "<small>Waiting for the main administrator</small>" : open ? '<label class="sr" for="n-' + esc(a.id) + '">Note</label><input id="n-' + esc(a.id) + '" class="tm-note" maxlength="1000" placeholder="Note (optional)"><div class="acts"><button type="button" class="btn pri" data-tmyes="' + esc(a.id) + '">Approve</button><button type="button" class="btn" data-tmno="' + esc(a.id) + '">Reject</button></div>'
+      bufHtml(a, open) + (open && !me.approve ? "<small>Waiting for the main administrator</small>" : open ? '<label class="sr" for="n-' + esc(a.id) + '">Note</label><input id="n-' + esc(a.id) + '" class="tm-note" maxlength="1000" placeholder="' + (a.reply ? "To change it: write what, then press Reject" : "Note (optional)") + '"><div class="acts"><button type="button" class="btn pri" data-tmyes="' + esc(a.id) + '">' + (a.reply ? "Approve and send" : "Approve") + '</button><button type="button" class="btn" data-tmno="' + esc(a.id) + '">Reject</button></div>'
         : "<small><b>" + esc(a.status) + "</b> " + esc(a.by || "") + (a.decidedAt ? " · " + esc(time(a.decidedAt)) : "") + (a.note ? " · " + esc(a.note) : "") + "</small>") + "</div>";
   }
   // a post that goes to Buffer when approved: its photo or video is added here
@@ -261,6 +261,8 @@ window.teamAdmin = (function () {
       on = true; box.querySelector("#tmOn").hidden = false; roles = st.roles; approvals = st.approvals; me = { main: st.main, approve: st.approve }; err = "";
       box.querySelector(".tm-chat").hidden = box.querySelector("#tmAdd").hidden = locked(role); box.querySelector("#tmNone").hidden = !locked(role);
       box.querySelector("#tmOff").innerHTML = st.mail ? "" : '<p class="note">Email is not set up yet, so wineries and tour guests get no messages. Add <b>BREVO_API_KEY</b> in the GoDaddy app settings.</p>';
+      var ib = st.inbox || {}, mt = box.querySelector("#tmMailT"), mr = mt ? mt.textContent : "";
+      box.querySelector("#tmOff").innerHTML += '<p class="note">' + (!ib.on ? "The team does not read the company mailbox yet. Add <b>MAILBOX_PASSWORD</b> in the GoDaddy app settings." : ib.error ? "<b>Mailbox:</b> " + esc(ib.error) : "The COO reads " + esc(ib.address) + (ib.at ? ". Last checked " + esc(time(ib.at)) : "") + ".") + (st.main ? ' <button type="button" class="lnk" data-tm="mail">Check email</button> <span id="tmMailT" role="status">' + esc(mr) + "</span>" : "") + "</p>";
       if (!st.buffer && !locked("marketing")) box.querySelector("#tmOff").innerHTML += '<p class="note">Buffer is not connected yet, so marketing cannot schedule posts. Add <b>BUFFER_API_KEY</b> in the GoDaddy app settings.</p>';
       if (mine === role && ch && ch.msgs) {
         var was = busy; msgs = ch.msgs; busy = ch.busy;
@@ -291,6 +293,10 @@ window.teamAdmin = (function () {
       try { await call("knowledge", { role: "marketing", text: kt, seen: know.at }); toast("Saved. Marketing knows this from its next answer."); drawKnow(true); } catch (x) { toast(x.message); b.disabled = false; } return;
     }
     if (d.tmgo) { busy = true; drawLog(); if (!await task({ action: "work", id: d.tmgo })) busy = false; clearTimeout(timer); timer = setTimeout(refresh, 1500); return; }
+    if (d.tm === "mail") {
+      var say = function (t) { var el = box.querySelector("#tmMailT"); if (el) el.textContent = t; }; say("Checking, up to a minute…");
+      try { var c = await call("mailtest", {}); say("Sending: " + c.send + " Reading: " + c.read); } catch (x) { say(x.message); } return;
+    }
     if (d.tm === "wait") return box.querySelector("#tmAppr").scrollIntoView({ behavior: "smooth" });
     if (d.tm === "talk") return talk ? stopTalk() : startTalk();
     if (d.tmsay) { var m = msgs.find(function (x) { return x.id === d.tmsay; }); if (canSpeak && speechSynthesis.speaking) { stopTalk(); return; } if (m) speak(m.text); return; }
@@ -307,8 +313,8 @@ window.teamAdmin = (function () {
     if (d.tmview && ap) { var v = document.getElementById("v-" + ap.id); if (v.firstChild) { v.textContent = ""; return; } var f = document.createElement("iframe"); f.className = "tm-mail"; f.title = "Email preview"; f.setAttribute("sandbox", ""); f.srcdoc = ap.html; v.appendChild(f); return; }
     if (d.tmcopy && ap) { try { await navigator.clipboard.writeText(ap.html); toast("Copied. Paste it as an HTML email in your mailing service."); } catch (x) { toast("Couldn't copy. Please try again."); } return; }
     var id = d.tmyes || d.tmno; if (!id) return;
-    var note = document.getElementById("n-" + id), buf = (approvals.find(function (x) { return x.id === id; }) || {}).buffer; b.disabled = true;
-    try { await call("decide", { id: id, decision: d.tmyes ? "approve" : "reject", note: note ? note.value : "" }); toast(d.tmyes ? buf ? "Approved. It goes to Buffer now; the result appears in the marketing chat." : "Approved. The director prepares the final version." : "Rejected."); }
+    var note = document.getElementById("n-" + id), apv = approvals.find(function (x) { return x.id === id; }) || {}, buf = apv.buffer; b.disabled = true;
+    try { await call("decide", { id: id, decision: d.tmyes ? "approve" : "reject", note: note ? note.value : "" }); toast(d.tmyes ? buf ? "Approved. It goes to Buffer now; the result appears in the marketing chat." : apv.reply ? "The reply was sent." : "Approved. The director prepares the final version." : apv.reply && note && note.value.trim() ? "Rejected. A new reply is being prepared." : "Rejected."); }
     catch (x) { toast(x.message); b.disabled = false; }
     refresh();
   }

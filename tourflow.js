@@ -30,18 +30,18 @@ module.exports = function tourflow(ctx) {
   const fromM = /^\s*(.*?)\s*<([^<>]+)>\s*$/.exec(FROM), SENDER = fromM ? { name: fromM[1] || "Winear.me", email: fromM[2] } : { name: "Winear.me", email: FROM.trim() };
   // Brevo wants an HTML body: plain messages become simple paragraphs with working links
   const plainHtml = s => `<div style="font:16px/1.55 Arial,sans-serif;color:#22171d;max-width:600px">${h(s).split(/\n\s*\n/).map(x => `<p style="margin:0 0 16px">${x.replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" style="color:#6d1a36">${u}</a>`).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
-  async function send(to, subject, text, html) {
+  async function send(to, subject, text, html, headers) {
     if (!MAIL) throw new Error("e-mail is not set up");
     if (!okMail(to)) throw new Error("bad address");
     const r = await fetch(API + "/v3/smtp/email", { method: "POST", headers: { "api-key": KEY, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ sender: SENDER, to: [{ email: to }], replyTo: { email: REPLY }, subject: clean(subject, 200).replace(/[\r\n]+/g, " "), htmlContent: html || plainHtml(text), textContent: text }), signal: AbortSignal.timeout(20000) });
+      body: JSON.stringify({ sender: SENDER, to: [{ email: to }], replyTo: { email: REPLY }, subject: clean(subject, 200).replace(/[\r\n]+/g, " "), htmlContent: html || plainHtml(text), textContent: text, ...(headers ? { headers } : {}) }), signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error("e-mail " + r.status + " " + (await r.text()).slice(0, 200));
   }
   // send once per key, also with two copies of the server running
-  async function sendOnce(key, to, subject, text, html) {
+  async function sendOnce(key, to, subject, text, html, headers) {
     const id = crypto.createHash("sha256").update(key).digest("hex").slice(0, 40);
     if (!(await createOnce("teamMail", id, { at: Date.now(), about: key.slice(0, 200) }))) return false;
-    try { await send(to, subject, text, html); return true; }
+    try { await send(to, subject, text, html, headers); return true; }
     catch (e) { await fsDel("teamMail", id).catch(() => {}); throw e; } // tried again on the next round
   }
   const tellAdmin = async (role, text) => {
@@ -227,5 +227,5 @@ Asked wineries: ${inv.map(({ data: i }) => `${i.name}: ${i.status === "yes" ? `y
     }))).join("\n");
   }
   if (ON && DB) { setInterval(() => check(true), 5 * 60e3).unref(); setTimeout(() => check(true), 90e3).unref(); }
-  return { MAIL, sendOnce, findWineries, toursText, createDraft, prepareInvites, runInvites, answerPage, check, round, tourPayments, planPayments, need };
+  return { MAIL, sender: SENDER.email.toLowerCase(), send, sendOnce, findWineries, toursText, createDraft, prepareInvites, runInvites, answerPage, check, round, tourPayments, planPayments, need };
 };

@@ -2154,8 +2154,8 @@ function tkmTab(k){
   if(!team){document.querySelector("#tmTalk.on")?.click();window.speechSynthesis?.cancel()} // nobody listens or speaks from a hidden part
   history.replaceState(null,"",team?"#team":"#tasks");
   // both again: a tick in one part also shows in the other
-  tkmLoad("taskBoard","/task-board.js?v=20261231d",()=>taskBoard($("#taskBox"),{S,esc,rich,toast,openAgent:id=>{tkmTab("team");document.querySelector(`[data-tmrole="${id}"]`)?.click()}}));
-  tkmLoad("teamAdmin","/team-admin.js?v=20261231d",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
+  tkmLoad("taskBoard","/task-board.js?v=20261231e",()=>taskBoard($("#taskBox"),{S,esc,rich,toast,openAgent:id=>{tkmTab("team");document.querySelector(`[data-tmrole="${id}"]`)?.click()}}));
+  tkmLoad("teamAdmin","/team-admin.js?v=20261231e",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
 }
 function tkmLoad(name,src,go){
   if(window[name])return go();if(tkmLoad[name])return;tkmLoad[name]=1;

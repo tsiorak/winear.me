@@ -438,6 +438,8 @@ service cloud.firestore {
     match /teamReports/{id} { allow read, write: if false; }
     // Task manager of the administrators (board.js)
     match /adminBoard/{id} { allow read, write: if false; }
+    // E-mails that reached the company mailbox (inbox.js)
+    match /teamInbox/{id} { allow read, write: if false; }
     match /teamKnowledge/{id} { allow read, write: if false; }
     // Tour e-mails (tourflow.js): what wineries answered, their contact address, and which e-mails were sent.
     match /teamInvites/{id} { allow read, write: if false; }

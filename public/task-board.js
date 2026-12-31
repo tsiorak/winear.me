@@ -46,7 +46,7 @@ window.taskBoard = (function () {
     var own = p.uid === data.me || data.main, tick = own || x.tags.indexOf("a:" + data.me) >= 0, today = new Date().toLocaleDateString("en-CA"), late = x.due && !x.done && x.due < today, k = esc(p.uid + "|" + x.id);
     var words = '<span class="tkm-text">' + esc(x.text) + "</span>";
     return '<li class="tkm-it' + (x.done ? " done" : "") + '">' + (x.kind === "task" ? '<label class="tkm-tick"><input type="checkbox" data-tick="' + k + '"' + (x.done ? " checked" : "") + (tick ? "" : ' disabled title="Only the writer or someone tagged can tick this"') + ">" + words + "</label>" : '<div class="tkm-tick"><i aria-hidden="true">💡</i>' + words + "</div>") +
-      '<div class="tkm-meta">' + (x.from ? "<span>From " + esc(x.from) + "</span>" : "") + (x.due && !x.done ? '<span class="' + (late ? "late" : "") + '">' + (late ? "Late, was due " : "Due ") + esc(day(x.due)) + "</span>" : "") +
+      '<div class="tkm-meta">' + (x.by || x.from ? "<span>From " + esc(x.by || x.from) + "</span>" : "") + (x.due && !x.done ? '<span class="' + (late ? "late" : "") + '">' + (late ? "Late, was due " : "Due ") + esc(day(x.due)) + "</span>" : "") +
       x.tags.map(function (t) { var ag = t[0] === "r" && data.agents.find(function (a) { return a.id === t.slice(2); }), ans = ag && x.answers && x.answers[ag.id];
         if (ag && ag.can) return '<button type="button" class="tkm-tag ai" data-agent="' + esc(ag.id) + '">@' + esc(ag.name) + ((x.working || []).indexOf(ag.id) >= 0 ? ": working…" : ": open chat") + "</button>";
         return '<span class="tkm-tag' + (t[0] === "r" ? " ai" : "") + (t === "a:" + data.me ? " me" : "") + '">@' + esc(tagName(t)) + (ans ? " answered" : "") + "</span>"; }).join("") +

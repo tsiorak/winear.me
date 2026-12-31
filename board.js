@@ -2,7 +2,7 @@
 // Every administrator has a list of ideas and tasks, and can tag other administrators or members of the AI team (team.js).
 //
 // Private Firestore collection (server only, closed to browsers by firestore.rules):
-//   adminBoard/{uid}  { name, main, items: [{ id, kind: task|idea, text, due, tags: ["a:<uid>" | "r:<role>"], answers: { role: { at, text, seen } }, at, done, doneBy, doneAt }] }
+//   adminBoard/{uid}  { name, main, items: [{ id, kind: task|idea, text, due, tags: ["a:<uid>" | "r:<role>"], answers: { role: { at, text, seen } }, at, done, doneBy, doneAt, mail, by }] } (mail, by: an e-mail passed on by the COO, see inbox.js)
 //
 // Who may do what: everyone reads everything and writes in their own list. A task is ticked by its writer, by an administrator
 // tagged in it, or by a tagged member of the AI team when it finishes the work; the page shows who ticked it.
@@ -54,7 +54,7 @@ module.exports = function (ctx) {
   async function sync(uid, name, it, before = []) {
     const ref = uid + ":" + it.id, now = rolesOf(it);
     for (const r of before.filter(r => !now.includes(r))) await team.boardTask(r, ref, null);
-    for (const r of now) await team.boardTask(r, ref, { title: (it.kind === "idea" ? "Idea, give your view: " : "") + it.text.replace(/\s+/g, " "), due: it.due, by: name, done: it.kind === "idea" ? undefined : it.done });
+    for (const r of now) await team.boardTask(r, ref, { title: (it.kind === "idea" ? "Idea, give your view: " : "") + it.text.replace(/\s+/g, " "), due: it.due, by: it.by || name, mail: it.mail, done: it.kind === "idea" ? undefined : it.done });
   }
   // a member of the AI team finished (or reopened) a task that came from this page
   async function fromAgent(ref, done, by) {
@@ -120,6 +120,17 @@ module.exports = function (ctx) {
     } catch (e) { console.error("board sync", e.message); }
   }
 
+  // an e-mail that the COO passes on: a task for one member of the AI team and for the administrators who may open that member's chat.
+  // The main administrator gets it too when none of them may approve the reply, and alone when there are none.
+  async function addMail(role, text, mail) {
+    const ps = [...(await people()).values()].filter(p => p.active), mains = ps.filter(p => p.main), theirs = []; let approve = false;
+    for (const p of ps.filter(p => !p.main)) { const a = await fsGetPriv("teamAccess", p.uid); if (a && (a.roles || []).includes(role)) { theirs.push(p); if (a.approve === true) approve = true; } }
+    const all = theirs.length ? [...theirs, ...(approve ? [] : mains)] : mains, by = "COO"; if (!all.length) { await team.boardTask(role, "mail:" + mail, { title: text.replace(/\s+/g, " "), due: "", by, mail, done: false }); return []; }
+    const x = { id: Date.now().toString(36) + crypto.randomBytes(4).toString("hex"), kind: "task", text, due: "", tags: [...all.slice(1).map(p => "a:" + p.uid), "r:" + role], at: Date.now(), done: false, doneBy: "", doneAt: 0, mail, by };
+    await change(all[0].uid, d => { d.name = all[0].name; d.main = all[0].main; d.items.push(x); }); await sync(all[0].uid, all[0].name, x);
+    return all.map(p => p.name);
+  }
+
   async function api(req, res) {
     const u = await who(req).catch(() => null);
     if (!u) return sendJson(res, 401, { error: "Please sign in again." });
@@ -137,5 +148,5 @@ module.exports = function (ctx) {
       console.error("board", e.message); return sendJson(res, 500, { error: "The list could not be saved or read just now. Please try again." });
     }
   }
-  return { api, fromAgent, answered };
+  return { api, fromAgent, answered, addMail };
 };

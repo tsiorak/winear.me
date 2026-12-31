@@ -55,7 +55,7 @@ Setup in the GoDaddy app settings: `TEAM_API_KEY` (Claude API key; it also turns
 
 ## Company mailbox
 
-`inbox.js`: every 3 minutes the COO reads new e-mails of info@winear.me (IMAP, read only), makes each one a task for the right AI agent and its administrators, and the agent prepares a reply. The reply is sent through Brevo only after approval. Settings: `MAILBOX_PASSWORD` (needed), `MAILBOX_USER`, `MAILBOX_HOST`, `MAILBOX_DAILY` (60 e-mails a day). Data: Firestore `teamInbox`, server only, deleted after 90 days.
+`inbox.js`: info@winear.me forwards a copy of each e-mail to info@in.winear.me; Brevo receives it (MX records of in.winear.me) and posts it to `/api/inbox-mail`. The COO makes each one a task for the right AI agent and its administrators, and the agent prepares a reply, which is sent through Brevo only after approval. "Check email" on the AI team part registers the address at Brevo and tests it. IMAP does not work: GoDaddy blocks it (EACCES). Settings: `BREVO_API_KEY`, optional `MAILBOX_USER`, `INBOX_DOMAIN`, `MAILBOX_DAILY` (60 e-mails a day). Data: Firestore `teamInbox`, server only, deleted after 90 days.
 
 ## Task manager
 

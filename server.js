@@ -619,6 +619,7 @@ async function api(req, res, p) {
   if (p === "/api/events-mail") return team.mailIn(req, res);
   if (p.startsWith("/api/team/")) return team.api(req, res, p);
   if (p === "/api/board") return board.api(req, res);
+  if (p === "/api/inbox-mail") return inbox.receive(req, res);
   if (p === "/api/chat" && req.method === "GET") return sendJson(res, 200, { ai: !!API_KEY });
   if (p === "/api/chat" && req.method === "POST") {
     if (!API_KEY) return sendJson(res, 503, { error: "AI chat is not set up" });
@@ -903,7 +904,7 @@ const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsP
 // Task manager of the administrators: see board.js
 const board = require("./board")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fsWhere: pay.db.fsWhere, fromFs, docId, DB, who: pay.who, admins: pay.admins, team });
 // The company mailbox, read by the COO: see inbox.js
-const inbox = require("./inbox")({ clean, DB, fsPut, fsGetPriv, fsQuery, fromFs, docId, fsDel, createOnce, flow, team, board, admins: pay.admins });
+const inbox = require("./inbox")({ crypto, clean, readBody, sendJson, limited, DB, fsPut, fsGetPriv, fsQuery, fromFs, docId, fsDel, createOnce, flow, team, board });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });

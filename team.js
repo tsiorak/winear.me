@@ -498,6 +498,7 @@ ${f}`;
     if (req.method === "GET" && ["members", "proof", "documents"].includes(path) && !me.can("finance")) return no();
     if (req.method === "GET" && path === "members") { const [checks, subs] = await Promise.all([members.checks(), members.subs()]); return sendJson(res, 200, { checks: checks.map(({ sid, uid, ...c }) => c), subs }); }
     if (req.method === "GET" && path === "proof") { const f = await members.readFile(String(q.get("w") || "").replace(/[^\w-]/g, "")); return f ? sendJson(res, 200, f) : sendJson(res, 404, { error: "The document is no longer kept." }); }
+    if (req.method === "GET" && path === "inbox") return me.main ? sendJson(res, 200, { mails: await inbox().latest() }) : no();
     if (req.method === "GET" && path === "documents") return sendJson(res, 200, { docs: (await fiscal.list()).slice(0, 200) });
     if (req.method === "GET" && path === "chat") {
       const role = q.get("role") || ""; if (!isRole(role)) return sendJson(res, 400, { error: "Unknown role" }); if (!me.can(role)) return no();

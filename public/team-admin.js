@@ -69,7 +69,7 @@ window.teamAdmin = (function () {
 
   /* ---------- drawing ---------- */
   function shell() {
-    box.innerHTML = '<h2 class="adm-h">Your team</h2><div id="tmOff"></div><div id="tmOn" hidden><button type="button" class="btn" id="tmWait" data-tm="wait" hidden></button>' +
+    box.innerHTML = '<h2 class="adm-h">Your team</h2><div id="tmOff"></div><div id="tmMails"></div><div id="tmOn" hidden><button type="button" class="btn" id="tmWait" data-tm="wait" hidden></button>' +
       '<div class="tm"><div class="tm-side"><div class="tm-roles" role="group" aria-label="Team members"></div><div id="tmTasks" class="tm-tasks"></div><form id="tmAdd" class="tm-add"><label class="sr" for="tmNew">New task</label><input id="tmNew" maxlength="200" placeholder="New task"><label class="sr" for="tmDue">Due date, optional</label><input id="tmDue" type="date"><button class="btn">Add</button></form></div><p id="tmNone" class="tm-none" hidden>The main administrator hasn\'t given you access to a member of the team yet.</p><div class="tm-chat"><div class="tm-top"><b id="tmName"></b><span class="acts"><label class="btn" id="tmCsvL" hidden>Add email results (CSV)<input type="file" id="tmCsv" accept=".csv,text/csv" class="sr"></label><button type="button" class="btn" data-tm="report">Report now</button></span></div>' +
       '<div class="tm-log" id="tmLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>' +
       '<form class="tm-form" id="tmForm"><label class="sr" for="tmText">Your message</label><textarea id="tmText" rows="2" maxlength="4000" placeholder="Write a message"></textarea>' +
@@ -262,7 +262,7 @@ window.teamAdmin = (function () {
       box.querySelector(".tm-chat").hidden = box.querySelector("#tmAdd").hidden = locked(role); box.querySelector("#tmNone").hidden = !locked(role);
       box.querySelector("#tmOff").innerHTML = st.mail ? "" : '<p class="note">Email is not set up yet, so wineries and tour guests get no messages. Add <b>BREVO_API_KEY</b> in the GoDaddy app settings.</p>';
       var ib = st.inbox || {}, mt = box.querySelector("#tmMailT"), mr = mt ? mt.textContent : "";
-      box.querySelector("#tmOff").innerHTML += '<p class="note">' + (!ib.on ? "The team does not read the company mailbox yet. Add <b>MAILBOX_PASSWORD</b> in the GoDaddy app settings." : ib.error ? "<b>Mailbox:</b> " + esc(ib.error) : "The COO reads " + esc(ib.address) + (ib.at ? ". Last checked " + esc(time(ib.at)) : "") + ".") + (st.main ? ' <button type="button" class="lnk" data-tm="mail">Check email</button> <span id="tmMailT" role="status">' + esc(mr) + "</span>" : "") + "</p>";
+      box.querySelector("#tmOff").innerHTML += '<p class="note">' + (ib.hook && ib.seen ? "The COO reads " + esc(ib.address) + ". Last received " + esc(time(ib.seen)) + "." : ib.hook ? "<b>Incoming e-mail:</b> nothing has arrived yet. Forward " + esc(ib.address) + " to <b>" + esc(ib.target) + "</b>, keeping a copy." : "The team does not receive the e-mails of " + esc(ib.address || "the company") + " yet." + (st.main ? " Press Check email to connect it." : "")) + (st.main ? ' <button type="button" class="lnk" data-tm="mail">Check email</button> <button type="button" class="lnk" data-tm="mails">Last received</button> <span id="tmMailT" role="status">' + esc(mr) + "</span>" : "") + "</p>";
       if (!st.buffer && !locked("marketing")) box.querySelector("#tmOff").innerHTML += '<p class="note">Buffer is not connected yet, so marketing cannot schedule posts. Add <b>BUFFER_API_KEY</b> in the GoDaddy app settings.</p>';
       if (mine === role && ch && ch.msgs) {
         var was = busy; msgs = ch.msgs; busy = ch.busy;
@@ -293,6 +293,10 @@ window.teamAdmin = (function () {
       try { await call("knowledge", { role: "marketing", text: kt, seen: know.at }); toast("Saved. Marketing knows this from its next answer."); drawKnow(true); } catch (x) { toast(x.message); b.disabled = false; } return;
     }
     if (d.tmgo) { busy = true; drawLog(); if (!await task({ action: "work", id: d.tmgo })) busy = false; clearTimeout(timer); timer = setTimeout(refresh, 1500); return; }
+    if (d.tm === "mails") {
+      var list = box.querySelector("#tmMails"); if (list.firstChild) { list.textContent = ""; return; }
+      try { var got = (await call("inbox")).mails; list.innerHTML = got.length ? got.map(function (m) { return '<details class="req"><summary>' + esc(time(m.at)) + " · " + esc(m.from) + " · " + esc(m.subject || "(no subject)") + "</summary><small>" + (m.status === "passed" ? "Passed to " + esc(nameOf(m.role)) : m.status === "spam" ? "Looks like junk" : m.status === "failed" ? "Could not be handled" : "Waiting") + '</small><div class="tm-det">' + esc(m.text) + "</div></details>"; }).join("") : '<p class="note">No e-mails have arrived yet. Our own test e-mails are not listed.</p>'; } catch (x) { toast(x.message); } return;
+    }
     if (d.tm === "mail") {
       var say = function (t) { var el = box.querySelector("#tmMailT"); if (el) el.textContent = t; }; say("Checking, up to a minute…");
       try { var c = await call("mailtest", {}); say("Sending: " + c.send + " Reading: " + c.read); } catch (x) { say(x.message); } return;

@@ -1,4 +1,4 @@
-// Winear.me - the AI team on the Administrator page: a CEO and six directors, each with its own chat.
+// Winear.me - the AI team on the Task manager page: a CEO and six directors, each with its own chat.
 // No packages. Administrators only (Firebase sign-in, same check as payments.js).
 //
 // Environment settings:
@@ -67,7 +67,7 @@ const ROLES = {
 };
 // a stronger model where judgement matters, a cheap one for look-ups and checklists
 const MODELS = { ceo: "claude-opus-5-6", coo: "claude-haiku-5-5", finance: "claude-haiku-5-5", marketing: "claude-sonnet-5-6", sales: "claude-sonnet-5-6", events: "claude-sonnet-5-6", tours: "claude-sonnet-5-6" };
-// what each role always looks after, shown under its star on the Administrator page
+// what each role always looks after, shown under its star on the Task manager page
 const DUTIES = {
   ceo: ["Weekly summary for you, on Mondays", "Priorities, at most three at a time", "Charts from the site's data"],
   coo: ["Onboarding of new wineries", "Winery profile checks", "Recurring problems and checklists"],
@@ -276,7 +276,7 @@ module.exports = function team(ctx) {
   async function systemFor(role) {
     const [f, ap, tk] = await Promise.all([factsText(), listApprovals().catch(() => []), Promise.all((role === "ceo" ? Object.keys(ROLES) : [role]).map(async r => (await readTasks(r).catch(() => [])).filter(x => !x.done).map(x => `- ${role === "ceo" ? r + ": " : ""}${x.title}${x.due ? ", due " + x.due : ""} (id ${x.id}, from ${x.by})`)))]);
     const mine = ap.filter(a => role === "ceo" || a.role === role).slice(0, 15).map(a => `- [${a.status}] ${ROLES[a.role] ? ROLES[a.role].name : a.role}: ${a.title}${a.note ? " (founder's note: " + a.note + ")" : ""}`).join("\n");
-    return `You are the ${ROLES[role].name} of Winear.me, an AI member of the team that works for its solo founder. You are talking inside the Administrator page of the site.
+    return `You are the ${ROLES[role].name} of Winear.me, an AI member of the team that works for its solo founder. You are talking inside the Task manager page of the site, which only administrators can open.
 
 THE BUSINESS: Winear.me is a wine map. Wine lovers find wineries, stories, wines, events and wine tours. Wineries claim a listing and can take a Bronze, Silver or Gold plan (9, 19 or 39 euros a month, VAT not included). Winear.me also sells seats on wine tours and keeps a fee on event tickets.
 

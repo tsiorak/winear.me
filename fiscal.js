@@ -1,7 +1,7 @@
 // Winear.me - invoices for wineries and receipts for guests, for the finance director. No packages. Used by team.js.
 // Every online payment does two things:
 //   1. The buyer gets a payment confirmation by e-mail (it says that it is not the tax document).
-//   2. A line is added to "Invoices and receipts to issue" on the Administrator page, with all details.
+//   2. A line is added to "Invoices and receipts to issue" on the Task manager page, under AI team, with all details.
 // The administrator issues the official document (AADE timologio / myDATAapp, or a licensed e-invoicing provider), enters its
 // number and link, and the server e-mails it to the buyer. In Greece only those channels produce valid documents, so
 // nothing here calls itself an invoice or receipt. A provider's API can later fill in the number and link by itself.

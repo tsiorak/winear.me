@@ -46,7 +46,7 @@ module.exports = function tourflow(ctx) {
   }
   const tellAdmin = async (role, text) => {
     await notify(role, text);
-    if (MAIL) await send(process.env.TEAM_NOTIFY_EMAIL || admins[0], "Winear.me: " + text.split("\n")[0].slice(0, 120), text + `\n\n${SITE}/#admin`).catch(e => console.error("admin mail", e.message));
+    if (MAIL) await send(process.env.TEAM_NOTIFY_EMAIL || admins[0], "Winear.me: " + text.split("\n")[0].slice(0, 120), text + `\n\n${SITE}/#team`).catch(e => console.error("admin mail", e.message));
   };
 
   /* ---------- what the directors can look up and prepare ---------- */

@@ -1,4 +1,4 @@
-/* Winear.me - AI team on the Administrator page (server side: team.js).
+/* Winear.me - AI team on the Task manager page (server side: team.js).
    Loaded by index.html only when an administrator opens the page. index.html passes in its S, esc, rich and toast. */
 window.teamAdmin = (function () {
   "use strict";
@@ -18,7 +18,7 @@ window.teamAdmin = (function () {
     catch (e) { throw new Error("No connection. Please try again."); }
     var j = await r.json().catch(function () { return {}; }); if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again."); return j;
   }
-  var visible = function () { return box && box.isConnected && !document.getElementById("adminPage").hidden; };
+  var visible = function () { return box && box.isConnected && !document.getElementById("taskPage").hidden; };
   var time = function (t) { return new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
   var locked = function (id) { var r = roles.find(function (x) { return x.id === id; }); return !!(r && r.locked); };
   var nameOf = function (id) { var r = roles.find(function (x) { return x.id === id; }); return r ? r.name : id; };
@@ -157,7 +157,7 @@ window.teamAdmin = (function () {
     var sig = JSON.stringify(approvals.map(function (a) { return a.id + a.status + (a.buffer && a.buffer.media ? a.buffer.media.id : ""); })); if (sig === apSig) return; // keep a note being typed
     apSig = sig;
     var wait = approvals.filter(function (a) { return a.status === "pending"; }), go = box.querySelector("#tmWait");
-    go.hidden = !wait.length; go.textContent = "Waiting for your approval: " + wait.length;
+    var tab = document.getElementById("tkmWait"); if (tab) { tab.hidden = !wait.length; tab.textContent = wait.length; } go.hidden = !wait.length; go.textContent = "Waiting for your approval: " + wait.length;
     var done = approvals.filter(function (a) { return a.status !== "pending"; });
     var kept = {}; box.querySelectorAll(".tm-note").forEach(function (i) { kept[i.id] = i.value; });
     box.querySelector("#tmAppr").innerHTML = '<h3 class="tm-h">Waiting for your approval <span class="badge">' + wait.length + "</span></h3>" + (wait.map(apCard).join("") || '<p class="note">Nothing waiting.</p>') +
@@ -171,8 +171,8 @@ window.teamAdmin = (function () {
     if (!force && drawAccess.at > Date.now() - 60000) return; drawAccess.at = Date.now();
     var list; try { list = (await call("access")).admins; } catch (e) { return; }
     var sig = JSON.stringify(list); if (sig === accSig) return; accSig = sig; var was = el.querySelector("details"), open = !!(was && was.open);
-    el.innerHTML = '<details class="tm-old"' + (open ? " open" : "") + "><summary><b>Who talks to whom</b> (" + list.length + ')</summary><p class="note">Every administrator sees the rest of this page. Here you choose which members of the team each one can open. Anyone who can talk to the CEO can learn what the other members know.</p>' +
-      (list.map(function (a) { return '<fieldset class="req tm-acc" data-uid="' + esc(a.uid) + '"><legend>' + esc(a.name || a.email) + "</legend><small>" + esc(a.email) + "</small><div>" + roles.map(function (r) { return '<label><input type="checkbox" data-r="' + esc(r.id) + '"' + (a.roles.indexOf(r.id) >= 0 ? " checked" : "") + "> " + esc(SHORT[r.id] || r.name) + "</label>"; }).join("") + '</div><label><input type="checkbox" data-ok' + (a.approve ? " checked" : "") + "> May also approve what these members propose</label></fieldset>"; }).join("") || '<p class="note">There are no other administrators yet. Make someone an administrator under Users on this page, then choose here.</p>') + "</details>";
+    el.innerHTML = '<details class="tm-old"' + (open ? " open" : "") + "><summary><b>Who talks to whom</b> (" + list.length + ')</summary><p class="note">Every administrator can open the Task manager. Here you choose which members of the team each one can open. Anyone who can talk to the CEO can learn what the other members know.</p>' +
+      (list.map(function (a) { return '<fieldset class="req tm-acc" data-uid="' + esc(a.uid) + '"><legend>' + esc(a.name || a.email) + "</legend><small>" + esc(a.email) + "</small><div>" + roles.map(function (r) { return '<label><input type="checkbox" data-r="' + esc(r.id) + '"' + (a.roles.indexOf(r.id) >= 0 ? " checked" : "") + "> " + esc(SHORT[r.id] || r.name) + "</label>"; }).join("") + '</div><label><input type="checkbox" data-ok' + (a.approve ? " checked" : "") + "> May also approve what these members propose</label></fieldset>"; }).join("") || '<p class="note">There are no other administrators yet. Make someone an administrator on the Administrator page, under Users, then choose here.</p>') + "</details>";
   }
   async function saveAccess(f) {
     var body = { uid: f.dataset.uid, approve: f.querySelector("[data-ok]").checked, roles: Array.prototype.map.call(f.querySelectorAll("[data-r]:checked"), function (i) { return i.dataset.r; }) };
@@ -330,7 +330,7 @@ window.teamAdmin = (function () {
       });
       box.addEventListener("change", function (e) { if (e.target.id === "tmLang") { lang = e.target.value; ls("winear.teamLang", lang); } });
       document.addEventListener("visibilitychange", function () { if (!document.hidden && visible()) refresh(); });
-      new MutationObserver(function () { if (!visible()) { stopTalk(); clearTimeout(timer); } }).observe(document.getElementById("adminPage"), { attributes: true, attributeFilter: ["hidden"] });
+      new MutationObserver(function () { if (!visible()) { stopTalk(); clearTimeout(timer); } }).observe(document.getElementById("taskPage"), { attributes: true, attributeFilter: ["hidden"] });
     }
     refresh();
   };

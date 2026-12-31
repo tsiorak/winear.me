@@ -200,7 +200,10 @@ button{cursor:pointer}
 @media(max-width:760px){.tm{grid-template-columns:1fr}}
 /* Task manager (#taskPage) */
 .tkm{padding:clamp(20px,3vw,36px) max(4vw,16px) 60px;max-width:1280px;width:100%;margin:0 auto}
-.tkm [hidden]{display:none!important}
+.tkm [hidden],.tkm[hidden],.adm-team[hidden],.tkm-tabs [hidden]{display:none!important}
+.tkm-tabs{display:flex;gap:4px;padding:0 max(4vw,16px);background:var(--wine-d);position:sticky;top:0;z-index:5;flex:none}
+.tkm-tabs button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;background:none;color:#f0dbe2;font:inherit;font-weight:600;border-bottom:4px solid transparent}
+.tkm-tabs button:hover{color:#fff}.tkm-tabs button[aria-pressed=true]{color:#fff;border-bottom-color:var(--gold)}
 .tkm-form{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:clamp(16px,2vw,24px);display:grid;gap:12px;max-width:760px;margin:0 0 28px}
 .tkm-form h2{font-size:26px}.tkm-form>label,.tkm-form legend,#tkmDueRow label{font-weight:600;font-size:15px;padding:0}
 .tkm-form textarea,.tkm-form input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:10px;padding:10px 12px}
@@ -1028,12 +1031,13 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
 <div class="lmenu" id="langMenu" role="menu" aria-label="Language" translate="no"></div>
 <section class="adm" id="adminPage" hidden aria-labelledby="admTitle">
   <div class="adm-bar"><h1 id="admTitle">Administrator</h1><button type="button" id="admClose">← Back to the map</button></div>
-  <div class="adm-team" id="teamBox" translate="no"></div>
   <div class="adm-body"></div>
 </section>
 <section class="adm" id="taskPage" hidden aria-labelledby="tkmTitle" translate="no">
   <div class="adm-bar"><h1 id="tkmTitle">Task manager</h1><button type="button" id="tkmClose">← Back to the map</button></div>
+  <div class="tkm-tabs" role="group" aria-label="Parts of this page"><button type="button" data-tkmtab="tasks" aria-pressed="true">Tasks and ideas</button><button type="button" data-tkmtab="team" aria-pressed="false">AI team <span class="badge" id="tkmWait" title="Waiting for approval" hidden></span></button></div>
   <div class="tkm" id="taskBox"></div>
+  <div class="adm-team" id="teamBox" hidden></div>
 </section>
 <div class="dlg" id="acctDlg" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
   <form id="acctForm" class="acct">
@@ -1586,7 +1590,7 @@ async function renderMenu(){
 }
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;hideMenu();
   if(/^(newrest$|rest:|restqr:)/.test(b.dataset.m))return window.restMenuClick(b.dataset.m);
-  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,tasks:openTasks,account:openAccount,mywinery:()=>openEditor(myWineryId()),myqr:()=>openQr(myWineryId()),viewas:openViewAs,newwinery:()=>openWineryDlg(true),signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
+  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,tasks:()=>openTasks(),account:openAccount,mywinery:()=>openEditor(myWineryId()),myqr:()=>openQr(myWineryId()),viewas:openViewAs,newwinery:()=>openWineryDlg(true),signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
 
 /* ---------- winery request & editor ---------- */
 function renderWineryArea(){
@@ -2135,23 +2139,34 @@ function openAdmin(){
   if(!isAdminUser(S.fbUser))return toast("Administrators only.");
   $("#adminPage").hidden=false;$("#admClose").focus();renderAdminPage();
   if(location.hash!=="#admin")history.replaceState(null,"","#admin");
-  // AI team (CEO and directors): its script is loaded only here
-  const tb=$("#teamBox");if(window.teamAdmin)teamAdmin(tb,{S,esc,rich,toast});else if(!openAdmin.ld){openAdmin.ld=1;const s=document.createElement("script");s.src="/team-admin.js?v=20261229a";s.onload=()=>teamAdmin(tb,{S,esc,rich,toast});s.onerror=()=>{openAdmin.ld=0;s.remove()};document.head.appendChild(s)}
 }
 function closeAdmin(){$("#adminPage").hidden=true;if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}
 $("#admClose").onclick=closeAdmin;
 addEventListener("hashchange",()=>{if(location.hash==="#admin")openAdmin();else if(!$("#adminPage").hidden)closeAdmin()});
 /* ---------- Task manager (31 Dec 2026): administrators only; page in task-board.js, server in board.js ---------- */
-function openTasks(){
-  if(!isAdminUser(S.fbUser))return toast("Administrators only.");
-  closeAdmin();$("#taskPage").hidden=false;$("#tkmClose").focus();tkmCount.at=0;
-  if(location.hash!=="#tasks")history.replaceState(null,"","#tasks");
-  const go=()=>taskBoard($("#taskBox"),{S,esc,toast});if(window.taskBoard)return go();
-  if(!openTasks.ld){openTasks.ld=1;const s=document.createElement("script");s.src="/task-board.js?v=20261231a";s.onload=go;s.onerror=()=>{openTasks.ld=0;s.remove();toast("The page could not load. Please try again.")};document.head.appendChild(s)}
+// two parts: "Tasks and ideas" (#tasks) and "AI team" (#team: the CEO and directors, team-admin.js, server in team.js)
+function tkmTab(k){
+  const team=k==="team";$("#taskBox").hidden=team;$("#teamBox").hidden=!team;
+  document.querySelectorAll("[data-tkmtab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tkmtab===k)));
+  if(!team){document.querySelector("#tmTalk.on")?.click();window.speechSynthesis?.cancel()} // nobody listens or speaks from a hidden part
+  history.replaceState(null,"",team?"#team":"#tasks");
+  // both again: a tick in one part also shows in the other
+  tkmLoad("taskBoard","/task-board.js?v=20261231b",()=>taskBoard($("#taskBox"),{S,esc,toast}));
+  tkmLoad("teamAdmin","/team-admin.js?v=20261231b",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
 }
-function closeTasks(){$("#taskPage").hidden=true;if(location.hash==="#tasks")history.replaceState(null,"",location.pathname+location.search)}
+function tkmLoad(name,src,go){
+  if(window[name])return go();if(tkmLoad[name])return;tkmLoad[name]=1;
+  const s=document.createElement("script");s.src=src;s.onload=go;s.onerror=()=>{tkmLoad[name]=0;s.remove();toast("The page could not load. Please try again.")};document.head.appendChild(s);
+}
+function openTasks(tab){
+  if(!isAdminUser(S.fbUser))return toast("Administrators only.");
+  closeAdmin();$("#taskPage").hidden=false;$("#tkmClose").focus();tkmCount.at=0;tkmTab(tab==="team"?"team":"tasks");
+}
+const tkmHash=()=>/^#(tasks|team)$/.test(location.hash);
+function closeTasks(){$("#taskPage").hidden=true;if(tkmHash())history.replaceState(null,"",location.pathname+location.search)}
 $("#tkmClose").onclick=closeTasks;
-addEventListener("hashchange",()=>{if(location.hash==="#tasks")openTasks();else if(!$("#taskPage").hidden)closeTasks()});
+document.querySelector(".tkm-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tkmtab]");if(b)tkmTab(b.dataset.tkmtab)});
+addEventListener("hashchange",()=>{if(tkmHash())openTasks(location.hash.slice(1));else if(!$("#taskPage").hidden)closeTasks()});
 // the number next to the menu button: open tasks where someone tagged me
 async function tkmCount(){
   const u=S.realUser||S.fbUser;if(!u||(tkmCount.u===u.uid&&Date.now()-(tkmCount.at||0)<60000))return;tkmCount.at=Date.now();tkmCount.u=u.uid;
@@ -4365,7 +4380,7 @@ if(!window.claude&&FB&&FB.apiKey){
       firebase.initializeApp(FB);S.fb=firebase.auth();
       try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();goldInit()}catch{S.fs=null}
       S.fb.onAuthStateChanged(async u=>{S.realUser=u;S.viewAs=u&&realAdmin(u)?lsJ("winear.viewAs",null):null;S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;renderAuth();viewBar();
-        window.restAuth?.();if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();if(location.hash==="#tasks"&&isAdminUser(u))openTasks();rerender();payAfterAuth()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
+        window.restAuth?.();if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();if(tkmHash()&&isAdminUser(u))openTasks(location.hash.slice(1));rerender();payAfterAuth()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
       $("#gBtn").hidden=false;finishEmailLink();
       $("#gBtn").onclick=()=>signIn();
     }catch{ /* sign-in unavailable: map keeps working */ }

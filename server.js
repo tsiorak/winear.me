@@ -17,7 +17,7 @@
 //                      Firestore (collections serverFeedback, pushSubs, serverState) instead of DATA_DIR, so
 //                      nothing is lost when the app is redeployed. Existing DATA_DIR files are copied over once.
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET and more: online payments, see payments.js.
-//   TEAM_API_KEY, TEAM_MODEL, TEAM_DAILY_CALLS: the AI team on the Administrator page, see team.js.
+//   TEAM_API_KEY, TEAM_MODEL, TEAM_DAILY_CALLS: the AI team on the Task manager page, see team.js.
 //   BUFFER_API_KEY     social posts of the marketing director, after approval, see buffer.js.
 //   BREVO_API_KEY, EMAIL_FROM and more: e-mails to wineries and tour guests, see tourflow.js.
 //   Proof of ownership and subscription reminders: members.js (no settings of its own).
@@ -822,7 +822,7 @@ const pay = require("./payments")({ crypto, sendJson, limited, clean, fsFetch, F
   onEvent: text => { team.notify("finance", text).catch(e => console.error("finance note", e.message)); if (/tour/i.test(text)) flow.check(false); },
   liveChanged: page => { live.goldAt = 0; if (page) live.incAt = 0; setTimeout(async () => { if (page) { await live.busy; await liveRun(liveInc); } liveRun(liveGold); }, page ? 300 : 1500); } });
 
-/* ---------- AI team on the Administrator page: see team.js ---------- */
+/* ---------- AI team on the Task manager page: see team.js ---------- */
 // Totals the team may use. No names, e-mails or phone numbers of visitors.
 async function siteFacts() {
   const out = [], days = n => Date.now() - n * 864e5, nl = s => clean(s, 300).replace(/\s+/g, " ");

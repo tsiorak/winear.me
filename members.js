@@ -17,7 +17,7 @@ module.exports = function members(ctx) {
   const day = (ms, l = "en-GB") => new Date(ms).toLocaleDateString(l, { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Athens" });
   const locks = new Map(), inLine = (k, fn) => { const p = (locks.get(k) || Promise.resolve()).then(fn, fn); locks.set(k, p.catch(() => {})); return p; };
   const mail = (key, to, subject, text) => flow.MAIL && to ? flow.sendOnce(key, to, subject, text).catch(e => console.error("member mail", e.message)) : Promise.resolve(false);
-  const adminMail = text => mail("adm|" + crypto.createHash("sha256").update(text).digest("hex"), process.env.TEAM_NOTIFY_EMAIL || admins[0], "Winear.me: " + text.split("\n")[0].slice(0, 110), text + `\n\n${SITE}/#admin`);
+  const adminMail = text => mail("adm|" + crypto.createHash("sha256").update(text).digest("hex"), process.env.TEAM_NOTIFY_EMAIL || admins[0], "Winear.me: " + text.split("\n")[0].slice(0, 110), text + `\n\n${SITE}/#team`);
 
   /* ---------- proof of ownership ---------- */
   const accepted = async wid => { const c = await fsData("ownerChecks", wid); return !!(c && c.status === "accepted"); };

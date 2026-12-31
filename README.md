@@ -37,8 +37,8 @@ Setup (test mode first):
 6. Publish the latest `firestore.rules`.
 To go live: repeat 1–5 with live-mode keys.
 
-## AI team on the Administrator page (Dec 2026)
-Code: `team.js` (server, no packages) and `public/team-admin.js` (loaded only on the Administrator page). A CEO and six directors (operations, finance, marketing, sales, events, tours), each with its own chat, in writing or by voice.
+## AI team on the Task manager page (Dec 2026)
+Code: `team.js` (server, no packages) and `public/team-admin.js` (loaded only on the Task manager page, part "AI team"). A CEO and six directors (operations, finance, marketing, sales, events, tours), each with its own chat, in writing or by voice.
 - **CEO** can ask the directors, answers with one summary, and draws charts from the site's data (users, bookings, payments, plans, tour seats, wineries). A main administrator (`ADMINS` in payments.js) talks to everyone and chooses, under "Who talks to whom", which members each extra administrator can open and whether they may approve. Extra administrators have no access to the team until then; they see the rest of the page as before.
 - **Tasks**: on the page every member is a star around the CEO, with the number of open tasks inside. Administrators add, tick and remove tasks; the CEO can give tasks to directors, and each role keeps its own list.
 - **Approvals**: a director puts a finished proposal in the list; an administrator approves or rejects it. The server sends only approved availability e-mails, newsletters and Buffer posts; for anything else the director hands over the final text for the administrator to use.

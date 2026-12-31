@@ -523,7 +523,7 @@ ${f}`;
     let b; try { b = JSON.parse(await readBody(req, path === "results" ? 3e6 : path === "knowledge" ? 4e5 : 40000)); } catch { return sendJson(res, 400, { error: "Bad request" }); }
 
     if (path === "mailtest") {
-      if (!me.main) return no("Only the main administrator can test this."); if (limited(req, "mailtest", 6, 60 * 60e3)) return sendJson(res, 429, { error: "Too many tests. Try again in a while." });
+      if (!me.main) return no("Only the main administrator can test this."); if (limited(req, "mailtest", 40, 60 * 60e3)) return sendJson(res, 429, { error: "Too many tests. Try again in a while." });
       return sendJson(res, 200, await inbox().test());
     }
     if (path === "access") {

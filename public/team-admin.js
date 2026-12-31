@@ -100,7 +100,7 @@ window.teamAdmin = (function () {
   function drawTasks() {
     var r = roles.find(function (x) { return x.id === role; }); if (!r) return;
     var sig = role + JSON.stringify(r.tasks); if (sig === taskSig) return; taskSig = sig;
-    var today = new Date().toLocaleDateString("en-CA"), row = function (t) { return '<li><label><input type="checkbox" data-tmtask="' + esc(t.id) + '"' + (t.done ? " checked" : "") + "><span>" + esc(t.title) + (t.due ? " <small>" + (!t.done && t.due < today ? "Late, " : "") + "due " + esc(new Date(t.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })) + "</small>" : "") + '</span></label><button type="button" data-tmdrop="' + esc(t.id) + '" aria-label="' + esc("Remove: " + t.title) + '">✕</button></li>'; };
+    var today = new Date().toLocaleDateString("en-CA"), row = function (t) { return '<li><label><input type="checkbox" data-tmtask="' + esc(t.id) + '"' + (t.done ? " checked" : "") + "><span>" + esc(t.title) + (t.due ? " <small>" + (!t.done && t.due < today ? "Late, " : "") + "due " + esc(new Date(t.due + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })) + "</small>" : "") + '</span></label>' + (t.done || r.locked ? "" : '<button type="button" class="go" data-tmgo="' + esc(t.id) + '" aria-label="' + esc("Start now: " + t.title) + '">Start</button>') + '<button type="button" data-tmdrop="' + esc(t.id) + '" aria-label="' + esc("Remove: " + t.title) + '">✕</button></li>'; };
     var open = (r.tasks || []).filter(function (t) { return !t.done; }).sort(function (a, b) { return (a.due || "9").localeCompare(b.due || "9"); }), done = (r.tasks || []).filter(function (t) { return t.done; });
     box.querySelector("#tmTasks").innerHTML = "<h3>" + esc(r.name) + ": tasks</h3>" + (open.length ? "<ul>" + open.map(row).join("") + "</ul>" : "<p>No open tasks. Add one, or ask in the chat for a plan.</p>") + (done.length ? "<details><summary>Done (" + done.length + ")</summary><ul>" + done.map(row).join("") + "</ul></details>" : "") +
       "<details" + (open.length ? "" : " open") + "><summary>Always looks after</summary><ul class=\"du\">" + (r.duties || []).map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul></details>";
@@ -290,6 +290,7 @@ window.teamAdmin = (function () {
       b.disabled = true; var kt = box.querySelector("#tmKnowT").value;
       try { await call("knowledge", { role: "marketing", text: kt, seen: know.at }); toast("Saved. Marketing knows this from its next answer."); drawKnow(true); } catch (x) { toast(x.message); b.disabled = false; } return;
     }
+    if (d.tmgo) { busy = true; drawLog(); if (!await task({ action: "work", id: d.tmgo })) busy = false; clearTimeout(timer); timer = setTimeout(refresh, 1500); return; }
     if (d.tm === "wait") return box.querySelector("#tmAppr").scrollIntoView({ behavior: "smooth" });
     if (d.tm === "talk") return talk ? stopTalk() : startTalk();
     if (d.tmsay) { var m = msgs.find(function (x) { return x.id === d.tmsay; }); if (canSpeak && speechSynthesis.speaking) { stopTalk(); return; } if (m) speak(m.text); return; }

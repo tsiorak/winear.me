@@ -2,7 +2,7 @@
 // Every administrator has a list of ideas and tasks, and can tag other administrators or members of the AI team (team.js).
 //
 // Private Firestore collection (server only, closed to browsers by firestore.rules):
-//   adminBoard/{uid}  { name, main, items: [{ id, kind: task|idea, text, due, tags: ["a:<uid>" | "r:<role>"], at, done, doneBy, doneAt }] }
+//   adminBoard/{uid}  { name, main, items: [{ id, kind: task|idea, text, due, tags: ["a:<uid>" | "r:<role>"], answers: { role: time }, at, done, doneBy, doneAt }] }
 //
 // Who may do what: everyone reads everything and writes in their own list. A task is ticked by its writer, by an administrator
 // tagged in it, or by a tagged member of the AI team when it finishes the work; the page shows who ticked it.
@@ -61,6 +61,9 @@ module.exports = function (ctx) {
     if (r) await sync(uid, r.name, r.x);
   }
 
+  // it answered in its own chat: the page shows that, not the text, because not everyone may open that chat
+  const answered = (ref, role) => { const [uid, id] = String(ref).split(":"); return change(uid, d => { const x = d.items.find(x => x.id === id); if (x) x.answers = { ...x.answers, [role]: Date.now() }; }); };
+
   async function act(u, b) {
     const ps = await people(), main = isMain(u), mine = ps.get(u.uid), myName = mine ? mine.name : u.name || u.email, action = String(b.action || "");
     const uid = action === "add" ? u.uid : String(b.uid || ""), owner = ps.get(uid); if (!owner || !/^[\w-]{1,128}$/.test(uid)) throw bad(404, "This list is no longer here.");
@@ -84,14 +87,14 @@ module.exports = function (ctx) {
       return { kind: b.kind === "idea" ? "idea" : "task", text, due: b.kind === "idea" ? "" : okDay(b.due), tags: await tagsOf(was) };
     };
     const find = d => { const x = d.items.find(x => x.id === String(b.id || "")); if (!x) throw bad(409, "This was removed by someone else."); return x; };
-    let before = [];
+    let before = [], was = "";
     const it = await change(uid, async d => {
       d.name = owner.name; d.main = owner.main;
       if (action === "add") {
         if (d.items.filter(x => !x.done).length >= OPEN_MAX) throw bad(409, `You already have ${OPEN_MAX} open entries. Finish or remove some first.`);
         const x = { id: Date.now().toString(36) + crypto.randomBytes(4).toString("hex"), ...await fields([]), at: Date.now(), done: false, doneBy: "", doneAt: 0 }; d.items.push(x); return x;
       }
-      const x = find(d); before = rolesOf(x);
+      const x = find(d); before = rolesOf(x); was = x.kind;
       if (action === "done" || action === "open") {
         if (x.kind !== "task") throw bad(400, "Only tasks can be ticked.");
         if (!own && !x.tags.includes("a:" + u.uid)) throw bad(403, "Only the person who wrote this task, or someone tagged in it, can tick it.");
@@ -102,7 +105,11 @@ module.exports = function (ctx) {
       if (action === "remove") { d.items = d.items.filter(y => y !== x); return { ...x, tags: [] }; }
       throw bad(400, "Bad request");
     });
-    await sync(uid, owner.name, it, before).catch(e => { console.error("board sync", e.message); });
+    try {
+      await sync(uid, owner.name, it, before);
+      // newly tagged members start at once, and so do all of them when an idea becomes a task
+      if (action === "add" || action === "edit") for (const r of rolesOf(it)) if (!it.done && (!before.includes(r) || was !== it.kind)) await team.work(r, x => x.board === uid + ":" + it.id, myName);
+    } catch (e) { console.error("board sync", e.message); }
   }
 
   async function api(req, res) {
@@ -122,5 +129,5 @@ module.exports = function (ctx) {
       console.error("board", e.message); return sendJson(res, 500, { error: "The list could not be saved or read just now. Please try again." });
     }
   }
-  return { api, fromAgent };
+  return { api, fromAgent, answered };
 };

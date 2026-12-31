@@ -2,7 +2,7 @@
    Loaded by index.html when an administrator opens menu → Task manager. */
 window.taskBoard = (function () {
   "use strict";
-  var S, esc, toast, box, data = null, sig = "", timer = 0, editing = null, saving = false;
+  var S, esc, toast, openAgent, box, data = null, sig = "", timer = 0, editing = null, saving = false;
   async function call(body) {
     var u = S.realUser || S.fbUser; if (!u) throw new Error("Please sign in first.");
     var tok = await u.getIdToken(), r;
@@ -47,7 +47,9 @@ window.taskBoard = (function () {
     var words = '<span class="tkm-text">' + esc(x.text) + "</span>";
     return '<li class="tkm-it' + (x.done ? " done" : "") + '">' + (x.kind === "task" ? '<label class="tkm-tick"><input type="checkbox" data-tick="' + k + '"' + (x.done ? " checked" : "") + (tick ? "" : ' disabled title="Only the writer or someone tagged can tick this"') + ">" + words + "</label>" : '<div class="tkm-tick"><i aria-hidden="true">💡</i>' + words + "</div>") +
       '<div class="tkm-meta">' + (x.from ? "<span>From " + esc(x.from) + "</span>" : "") + (x.due && !x.done ? '<span class="' + (late ? "late" : "") + '">' + (late ? "Late, was due " : "Due ") + esc(day(x.due)) + "</span>" : "") +
-      x.tags.map(function (t) { return '<span class="tkm-tag' + (t[0] === "r" ? " ai" : "") + (t === "a:" + data.me ? " me" : "") + '">@' + esc(tagName(t)) + "</span>"; }).join("") +
+      x.tags.map(function (t) { var ag = t[0] === "r" && data.agents.find(function (a) { return a.id === t.slice(2); }), ans = ag && x.answers && x.answers[ag.id];
+        if (ag && ag.can) return '<button type="button" class="tkm-tag ai" data-agent="' + esc(ag.id) + '">@' + esc(ag.name) + (ans ? ": read the answer" : ": open chat") + "</button>";
+        return '<span class="tkm-tag' + (t[0] === "r" ? " ai" : "") + (t === "a:" + data.me ? " me" : "") + '">@' + esc(tagName(t)) + (ans ? " answered" : "") + "</span>"; }).join("") +
       (x.done ? "<span>✓ Done by " + esc(x.doneBy || "someone") + ", " + esc(stamp(x.doneAt)) + "</span>" : "") + "</div>" +
       (own ? '<div class="tkm-acts">' + (x.kind === "idea" ? '<button type="button" data-make="' + k + '">Make it a task</button>' : "") + (x.done ? "" : '<button type="button" data-edit="' + k + '">Edit</button>') + '<button type="button" data-del="' + k + '" aria-label="' + esc("Remove: " + x.text.slice(0, 80)) + '">Remove</button></div>' : "") + "</li>";
   }
@@ -87,6 +89,7 @@ window.taskBoard = (function () {
     if (ok) { var k = kind(); clear(); if (!was) { $("[name=tkmKind][value=" + k + "]").checked = true; words(); $("#tkmText").focus(); } toast(was ? "Saved." : k === "idea" ? "Idea added." : "Task added."); }
   }
   function click(e) {
+    var g = e.target.closest("[data-agent]"); if (g) return openAgent(g.dataset.agent);
     var b = e.target.closest("[data-make],[data-edit],[data-del]"); if (!b) return;
     var k = (b.dataset.make || b.dataset.edit || b.dataset.del).split("|"), p = person(k[0]), x = p && p.items.find(function (i) { return i.id === k[1]; }); if (!x) return;
     if (b.dataset.del) { if (confirm("Remove this " + x.kind + "?")) { if (editing && editing.id === x.id) clear(); send({ action: "remove", uid: k[0], id: k[1] }); } return; }
@@ -99,7 +102,7 @@ window.taskBoard = (function () {
     if (saving) { i.checked = !i.checked; return; } send({ action: i.checked ? "done" : "open", uid: k[0], id: k[1] });
   }
   return function (el, o) {
-    S = o.S; esc = o.esc; toast = o.toast; var u = (S.realUser || S.fbUser).uid;
+    S = o.S; esc = o.esc; toast = o.toast; openAgent = o.openAgent; var u = (S.realUser || S.fbUser).uid;
     if (box !== el || box.dataset.u !== u) { box = el; box.dataset.u = u; data = null; sig = ""; editing = null; shell(); if (!box.dataset.on) { box.dataset.on = 1; box.addEventListener("click", click); box.addEventListener("change", tick); document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); }); } }
     refresh();
   };

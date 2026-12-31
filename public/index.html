@@ -171,6 +171,7 @@ button{cursor:pointer}
 .tm-tasks input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#d7ae4e}.tm-tasks small{color:#ffe7a8;display:block}
 .tm-tasks input:checked+span{text-decoration:line-through;color:#f0dbe2}
 .tm-tasks li button{border:0;background:none;color:#f0dbe2;width:36px;height:36px;flex:none;border-radius:8px}.tm-tasks li button:hover{background:#ffffff26}
+.tm-tasks li button.go{width:auto;padding:0 10px;border:1px solid #ffffff80;font:inherit;font-size:14px;color:#fff}
 .tm-tasks .du li{padding:3px 0;color:#f0dbe2}
 .tm-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tm-add input{min-height:42px;border:0;border-radius:10px;padding:0 10px;font-size:16px;background:#fffafb;color:#2a1019;min-width:0;color-scheme:light}
 .tm-add #tmNew{flex:1 1 100%}.tm-add #tmDue{flex:1}
@@ -222,7 +223,8 @@ button{cursor:pointer}
 .tkm-tick{display:flex;gap:10px;align-items:flex-start}label.tkm-tick{cursor:pointer}.tkm-tick i{width:22px;flex:none;font-style:normal;text-align:center}
 .tkm-tick input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--wine)}.tkm-text{white-space:pre-wrap;overflow-wrap:anywhere}.tkm-it.done .tkm-text{text-decoration:line-through;color:var(--mute)}
 .tkm-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0 32px;font-size:14px;color:var(--mute)}.tkm-meta .late{color:light-dark(#b3261e,#ff9b92);font-weight:600}
-.tkm-tag{color:var(--ink);background:var(--soft);border-radius:6px;padding:0 6px}.tkm-tag.me{background:var(--gold);color:#2a1a00}
+.tkm-tag{color:var(--ink);background:var(--soft);border-radius:6px;padding:0 6px}button.tkm-tag{border:1px solid var(--mute);font:inherit;min-height:32px;padding:0 10px;cursor:pointer}button.tkm-tag:hover{border-color:var(--wine)}
+.tkm-tag.me{background:var(--gold);color:#2a1a00}
 .tkm-acts{margin:2px 0 0 26px}.tkm-acts button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}.tkm-acts button:hover{color:var(--ink)}
 .tkm-sec summary{cursor:pointer;padding:10px 0 4px;font-weight:600;font-size:15px}
 .adm-empty{border:2px dashed var(--line);border-radius:20px;padding:48px 24px;text-align:center;color:var(--mute)}
@@ -2151,8 +2153,8 @@ function tkmTab(k){
   if(!team){document.querySelector("#tmTalk.on")?.click();window.speechSynthesis?.cancel()} // nobody listens or speaks from a hidden part
   history.replaceState(null,"",team?"#team":"#tasks");
   // both again: a tick in one part also shows in the other
-  tkmLoad("taskBoard","/task-board.js?v=20261231b",()=>taskBoard($("#taskBox"),{S,esc,toast}));
-  tkmLoad("teamAdmin","/team-admin.js?v=20261231b",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
+  tkmLoad("taskBoard","/task-board.js?v=20261231c",()=>taskBoard($("#taskBox"),{S,esc,toast,openAgent:id=>{tkmTab("team");document.querySelector(`[data-tmrole="${id}"]`)?.click()}}));
+  tkmLoad("teamAdmin","/team-admin.js?v=20261231c",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
 }
 function tkmLoad(name,src,go){
   if(window[name])return go();if(tkmLoad[name])return;tkmLoad[name]=1;

@@ -618,6 +618,7 @@ async function api(req, res, p) {
   if (p.startsWith("/api/pay/")) return pay.api(req, res, p);
   if (p === "/api/events-mail") return team.mailIn(req, res);
   if (p.startsWith("/api/team/")) return team.api(req, res, p);
+  if (p === "/api/board") return board.api(req, res);
   if (p === "/api/chat" && req.method === "GET") return sendJson(res, 200, { ai: !!API_KEY });
   if (p === "/api/chat" && req.method === "POST") {
     if (!API_KEY) return sendJson(res, 503, { error: "AI chat is not set up" });
@@ -898,7 +899,9 @@ const fiscal = require("./fiscal")({ clean, DB, db: pay.db, createOnce, flow, no
 const members = require("./members")({ crypto, clean, sendJson, DB, ON: pay.on, db: pay.db, pay: () => pay, readBody, limited, flow, fsDel, createOnce, admins: pay.admins, ai: (...a) => team.ai(...a), tell: tellTeam });
 const news = require("./newsletter")({ crypto, clean, readBody, ...pay.db, allWineries, flow, liveTours: () => live.tours.map(d => ({ id: docId(d), ...docData(d) })), secret: SA ? SA.private_key : crypto.randomBytes(32) });
 const buffer = require("./buffer")({ clean });
-const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins: pay.admins, fsWhere: pay.db.fsWhere, buffer });
+const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins: pay.admins, fsWhere: pay.db.fsWhere, buffer, boardDone: (...a) => board.fromAgent(...a) });
+// Task manager of the administrators: see board.js
+const board = require("./board")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fsWhere: pay.db.fsWhere, fromFs, docId, DB, who: pay.who, admins: pay.admins, team });
 async function serveLive(req, res) {
   if (!live.ok) await liveTick();
   if (!live.ok) return sendJson(res, 503, { error: "Feed not ready" });

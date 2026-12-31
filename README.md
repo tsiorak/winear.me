@@ -53,6 +53,10 @@ Code: `team.js` (server, no packages) and `public/team-admin.js` (loaded only on
 
 Setup in the GoDaddy app settings: `TEAM_API_KEY` (Claude API key; it also turns on Dionysus's AI answers for visitors, unless `DIONYSUS_AI=off`; `ANTHROPIC_API_KEY` gives him a key of his own, and `CHAT_DAILY_CALLS`, default 300, caps his answers per day) and `FIREBASE_SERVICE_ACCOUNT`. Optional: `TEAM_MODEL_CEO`, `TEAM_MODEL_COO`, `TEAM_MODEL_FINANCE`, `TEAM_MODEL_MARKETING`, `TEAM_MODEL_SALES`, `TEAM_MODEL_EVENTS`, `TEAM_MODEL_TOURS` (defaults: CEO `claude-opus-5-6`; operations and finance `claude-haiku-5-5`; the others `claude-sonnet-5-6`), or `TEAM_MODEL` for all, `TEAM_DAILY_CALLS` (default 200, caps the cost). For e-mails to wineries and tour guests: `BREVO_API_KEY` (brevo.com, with the winear.me domain authenticated; Brevo starts blocking API calls from new IP addresses after 30 days, so authorise the server's address or turn that off under Settings → Security) and `EMAIL_FROM`. Then publish the latest `firestore.rules`.
 
+## Task manager
+
+Menu → Task manager, for administrators only. Code: `board.js` (server) and `public/task-board.js` (page). Each administrator has a list of ideas and tasks and can tag other administrators or AI agents. Data: Firestore `adminBoard/{uid}`, reached only through the server (`/api/board`). Tasks with a tagged agent are also on that agent's list (`teamTasks`), and a tick in one place shows in the other.
+
 ## Languages (Dec 2026)
 The site is written in English in `public/index.html` and shown in 10 languages: English, Greek, German, French, Italian, Spanish, Polish, Russian, Japanese and Chinese (simplified).
 - **Visitors** pick a language with the 🌐 button in the top bar (the page reloads). Otherwise the browser language is used, else English. Links can force one: `winear.me/?lang=de`. The choice is kept on the browser (`localStorage winear.lang`).

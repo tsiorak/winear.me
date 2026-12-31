@@ -198,6 +198,30 @@ button{cursor:pointer}
 .tm-mail{width:100%;height:560px;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff}
 .tm-det{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}.adm-team summary{cursor:pointer;padding:6px 0}
 @media(max-width:760px){.tm{grid-template-columns:1fr}}
+/* Task manager (#taskPage) */
+.tkm{padding:clamp(20px,3vw,36px) max(4vw,16px) 60px;max-width:1280px;width:100%;margin:0 auto}
+.tkm [hidden]{display:none!important}
+.tkm-form{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:clamp(16px,2vw,24px);display:grid;gap:12px;max-width:760px;margin:0 0 28px}
+.tkm-form h2{font-size:26px}.tkm-form>label,.tkm-form legend,#tkmDueRow label{font-weight:600;font-size:15px;padding:0}
+.tkm-form textarea,.tkm-form input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:10px;padding:10px 12px}
+.tkm-form textarea{width:100%;resize:vertical;margin-top:-6px}#tkmDueRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tkm-form fieldset{border:0;margin:0;padding:0}#tkmTags{display:grid;gap:12px}
+.tkm-kind,.tkm-chips{display:flex;flex-wrap:wrap;gap:8px}.tkm-chips{margin-top:6px}
+.tkm-kind label,.tkm-chips label{position:relative;cursor:pointer}.tkm-kind input,.tkm-chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tkm-kind span,.tkm-chips label span{display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--mute);border-radius:999px;font-size:15px}
+.tkm-kind input:checked+span,.tkm-chips input:checked+span{background:var(--wine-d);border-color:var(--wine-d);color:#fff;font-weight:600}
+.tkm-kind input:focus-visible+span,.tkm-chips input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.tkm-lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+.tkm-sec{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px}
+.tkm-sec header{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}.tkm-sec header h2{font-size:26px;overflow-wrap:anywhere}.tkm-sec header small{color:var(--mute)}
+.tkm-sec h3{font:600 15px/1.4 "DM Sans",system-ui,sans-serif;margin:14px 0 2px}.tkm-sec h3 span{color:var(--mute);font-weight:400}
+.tkm-sec ul{list-style:none;margin:0;padding:0}.tkm-it{padding:10px 0;border-top:1px solid var(--line)}.tkm-it:first-child{border-top:0}
+.tkm-tick{display:flex;gap:10px;align-items:flex-start}label.tkm-tick{cursor:pointer}.tkm-tick i{width:22px;flex:none;font-style:normal;text-align:center}
+.tkm-tick input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--wine)}.tkm-text{white-space:pre-wrap;overflow-wrap:anywhere}.tkm-it.done .tkm-text{text-decoration:line-through;color:var(--mute)}
+.tkm-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0 32px;font-size:14px;color:var(--mute)}.tkm-meta .late{color:light-dark(#b3261e,#ff9b92);font-weight:600}
+.tkm-tag{color:var(--ink);background:var(--soft);border-radius:6px;padding:0 6px}.tkm-tag.me{background:var(--gold);color:#2a1a00}
+.tkm-acts{margin:2px 0 0 26px}.tkm-acts button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;min-height:36px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}.tkm-acts button:hover{color:var(--ink)}
+.tkm-sec summary{cursor:pointer;padding:10px 0 4px;font-weight:600;font-size:15px}
 .adm-empty{border:2px dashed var(--line);border-radius:20px;padding:48px 24px;text-align:center;color:var(--mute)}
 .adm-empty h2{font-size:28px;color:var(--ink);margin-bottom:8px}
 .dlg{position:fixed;inset:0;z-index:1600;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--wine-d) 50%,transparent)}
@@ -1007,6 +1031,10 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
   <div class="adm-team" id="teamBox" translate="no"></div>
   <div class="adm-body"></div>
 </section>
+<section class="adm" id="taskPage" hidden aria-labelledby="tkmTitle" translate="no">
+  <div class="adm-bar"><h1 id="tkmTitle">Task manager</h1><button type="button" id="tkmClose">← Back to the map</button></div>
+  <div class="tkm" id="taskBox"></div>
+</section>
 <div class="dlg" id="acctDlg" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
   <form id="acctForm" class="acct">
     <div class="top"><img id="acImg" alt="" referrerpolicy="no-referrer"><div><h2 id="acTitle">Your account</h2><small id="acEmail"></small></div></div>
@@ -1538,7 +1566,7 @@ async function renderMenu(){
     if(myWineryId()){const nb=inboxNew();items.push(`<button role="menuitem" data-m="mywinery">My winery${nb?` <span class="badge" title="New booking requests">${nb}</span>`:""}</button>`,`<button role="menuitem" data-m="myqr">Winery QR code</button>`)}
     else if(!(S.role==="winery"&&!S.viewAs))items.push(`<button role="menuitem" data-m="newwinery">＋ New winery</button>`);
     if(S.fs&&window.restMenu)items.push(restMenu());
-    if(adm)items.push(`<button role="menuitem" data-m="fbadmin">Administrator</button>`);
+    if(adm){items.push(`<button role="menuitem" data-m="fbadmin">Administrator</button>`,`<button role="menuitem" data-m="tasks" translate="no">Task manager <span class="badge" id="tkmN" title="Open tasks where you are tagged"${tkmCount.n?"":" hidden"}>${tkmCount.n||""}</span></button>`);tkmCount()}
     if(realAdmin(u))items.push(`<button role="menuitem" data-m="viewas">👁 View as…${S.viewAs?` <span class="badge">test</span>`:""}</button>`);
     $("#menu").innerHTML=`<div class="who"><b></b>${adm?'<span class="role">Admin</span>':win?'<span class="role">Winery</span>':""}<small></small></div>${items.join("")}<button role="menuitem" data-m="signout">Sign out</button>`;
     $("#menu .who b").textContent=(S.profile&&S.profile.name)||u.displayName||"Signed in";$("#menu .who small").textContent=u.email||"";return;
@@ -1558,7 +1586,7 @@ async function renderMenu(){
 }
 $("#menu").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;hideMenu();
   if(/^(newrest$|rest:|restqr:)/.test(b.dataset.m))return window.restMenuClick(b.dataset.m);
-  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,account:openAccount,mywinery:()=>openEditor(myWineryId()),myqr:()=>openQr(myWineryId()),viewas:openViewAs,newwinery:()=>openWineryDlg(true),signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
+  ({plans:renderPlans,winery:renderWineryArea,admin:renderAdmin,fbadmin:openAdmin,tasks:openTasks,account:openAccount,mywinery:()=>openEditor(myWineryId()),myqr:()=>openQr(myWineryId()),viewas:openViewAs,newwinery:()=>openWineryDlg(true),signout:()=>S.fb.signOut().then(()=>toast("Signed out"))})[b.dataset.m]()});
 
 /* ---------- winery request & editor ---------- */
 function renderWineryArea(){
@@ -2099,7 +2127,7 @@ function adminFlag(u,first){
   S.adminUid=on?u.uid:null;if(on===was||mainAdmin(u))return;
   if(on){if(!first)toast("You are now an administrator of Winear.me. Open the menu → Administrator.");
     const v=lsJ("winear.viewAs",null);if(v&&!S.viewAs)setTimeout(()=>setViewAs(v),0)}
-  else{if(S.viewAs){S.viewAs=null;lsJS("winear.viewAs",null);S.fbUser=S.realUser;S.id=S.fbUser?S.fbUser.uid:null;viewBar()}closeAdmin();if(!first)toast("Your administrator access was removed.")}
+  else{if(S.viewAs){S.viewAs=null;lsJS("winear.viewAs",null);S.fbUser=S.realUser;S.id=S.fbUser?S.fbUser.uid:null;viewBar()}closeAdmin();closeTasks();if(!first)toast("Your administrator access was removed.")}
   rerender();
 }
 function openAdmin(){
@@ -2113,6 +2141,22 @@ function openAdmin(){
 function closeAdmin(){$("#adminPage").hidden=true;if(location.hash==="#admin")history.replaceState(null,"",location.pathname+location.search)}
 $("#admClose").onclick=closeAdmin;
 addEventListener("hashchange",()=>{if(location.hash==="#admin")openAdmin();else if(!$("#adminPage").hidden)closeAdmin()});
+/* ---------- Task manager (31 Dec 2026): administrators only; page in task-board.js, server in board.js ---------- */
+function openTasks(){
+  if(!isAdminUser(S.fbUser))return toast("Administrators only.");
+  closeAdmin();$("#taskPage").hidden=false;$("#tkmClose").focus();tkmCount.at=0;
+  if(location.hash!=="#tasks")history.replaceState(null,"","#tasks");
+  const go=()=>taskBoard($("#taskBox"),{S,esc,toast});if(window.taskBoard)return go();
+  if(!openTasks.ld){openTasks.ld=1;const s=document.createElement("script");s.src="/task-board.js?v=20261231a";s.onload=go;s.onerror=()=>{openTasks.ld=0;s.remove();toast("The page could not load. Please try again.")};document.head.appendChild(s)}
+}
+function closeTasks(){$("#taskPage").hidden=true;if(location.hash==="#tasks")history.replaceState(null,"",location.pathname+location.search)}
+$("#tkmClose").onclick=closeTasks;
+addEventListener("hashchange",()=>{if(location.hash==="#tasks")openTasks();else if(!$("#taskPage").hidden)closeTasks()});
+// the number next to the menu button: open tasks where someone tagged me
+async function tkmCount(){
+  const u=S.realUser||S.fbUser;if(!u||(tkmCount.u===u.uid&&Date.now()-(tkmCount.at||0)<60000))return;tkmCount.at=Date.now();tkmCount.u=u.uid;
+  try{const r=await fetch("/api/board?count=1",{cache:"no-store",headers:{Authorization:"Bearer "+await u.getIdToken()}});if(!r.ok)return;tkmCount.n=(await r.json()).waiting||0;const b=$("#tkmN");if(b){b.textContent=tkmCount.n;b.hidden=!tkmCount.n}}catch(e){}
+}
 /* ---------- saved wineries & wines (winear.me) ---------- */
 const wineKey=(w,x)=>w.id+"|"+x.name;
 const svList=k=>(S.profile&&Array.isArray(S.profile[k]))?S.profile[k]:[];
@@ -2283,7 +2327,7 @@ function openWineryDlg(fresh){
 const closeWd=()=>{wd.hidden=true};
 $("#wdCancel").onclick=closeWd;
 wd.addEventListener("click",e=>{if(e.target===wd)closeWd()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!lb.hidden)lb.hidden=true;else if(BK&&!bk.hidden)closeBooking();else if(E&&!ed.hidden)closeEditor();else if(!wd.hidden)closeWd();else if(!ac.hidden)closeAccount();else if(!$("#adminPage").hidden)closeAdmin()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!lb.hidden)lb.hidden=true;else if(BK&&!bk.hidden)closeBooking();else if(E&&!ed.hidden)closeEditor();else if(!wd.hidden)closeWd();else if(!ac.hidden)closeAccount();else if(!$("#taskPage").hidden)closeTasks();else if(!$("#adminPage").hidden)closeAdmin()}});
 $("#wdMsg").addEventListener("input",e=>{$("#wdCnt").textContent=e.target.value.length});
 $("#wdForm").onsubmit=async e=>{
   e.preventDefault();const u=S.fbUser,msg=$("#wdMsg").value.trim(),kind=wdKind();
@@ -4321,7 +4365,7 @@ if(!window.claude&&FB&&FB.apiKey){
       firebase.initializeApp(FB);S.fb=firebase.auth();
       try{await loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js");S.fs=firebase.firestore();goldInit()}catch{S.fs=null}
       S.fb.onAuthStateChanged(async u=>{S.realUser=u;S.viewAs=u&&realAdmin(u)?lsJ("winear.viewAs",null):null;S.fbUser=S.viewAs&&S.viewAs.mode==="guest"?null:u;S.id=S.fbUser?S.fbUser.uid:null;renderAuth();viewBar();
-        window.restAuth?.();if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();rerender();payAfterAuth()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
+        window.restAuth?.();if(u){await loadRole(u);loadMyTeam();if(location.hash==="#admin"&&isAdminUser(u))openAdmin();if(location.hash==="#tasks"&&isAdminUser(u))openTasks();rerender();payAfterAuth()}else{S.myTeam=[];S.myTeamDocs={};if(S.profUnsub){S.profUnsub();S.profUnsub=null}S.plans=[];S.myBookings=[];S.role=null;S.profile=null;S.fbReq=null;closeAdmin();closeAccount();closeWd();closeEditor(true);closeBooking();watchInbox();rerender()}});
       $("#gBtn").hidden=false;finishEmailLink();
       $("#gBtn").onclick=()=>signIn();
     }catch{ /* sign-in unavailable: map keeps working */ }

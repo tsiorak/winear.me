@@ -81,7 +81,7 @@ const DIRECTORS = Object.keys(ROLES).filter(r => r !== "ceo");
 const KEEP = 80, HISTORY = 24, MAX_ROUNDS = 5, REPORT_HOUR = 8, TZ = "Europe/Athens";
 
 module.exports = function team(ctx) {
-  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins, fsWhere, buffer } = ctx;
+  const { crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins, fsWhere, buffer, boardDone } = ctx;
   const KEY = String(process.env.TEAM_API_KEY || process.env.ANTHROPIC_API_KEY || "").trim();
   const modelOf = role => String(process.env["TEAM_MODEL_" + role.toUpperCase()] || process.env.TEAM_MODEL || MODELS[role]).trim();
   const API = process.env.ANTHROPIC_API_BASE || "https://api.anthropic.com";
@@ -106,7 +106,8 @@ module.exports = function team(ctx) {
   const listApprovals = async () => (await fsQuery({ from: [{ collectionId: "teamApprovals" }], orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 100 }))
     .map(d => ({ id: docId(d), ...fromFs(d) }));
 
-  /* ---------- tasks: teamTasks/{role} { items: [{ id, title, due, done, by, at, doneAt }] } ---------- */
+  /* ---------- tasks: teamTasks/{role} { items: [{ id, title, due, done, by, at, doneAt, board }] } ----------
+     board = "uid:id" of a task that came from the Task manager page (board.js) */
   const readTasks = async role => { const d = await fsGetPriv("teamTasks", role); return d && Array.isArray(d.items) ? d.items : []; };
   const okDay = s => /^\d{4}-\d\d-\d\d$/.test(String(s || "")) && !isNaN(Date.parse(s)) ? String(s) : "";
   const changeTasks = (role, fn) => inLine("tasks:" + role, async () => {
@@ -120,7 +121,19 @@ module.exports = function team(ctx) {
     if (open.some(x => x.title.toLowerCase() === title.toLowerCase())) return "This task is already on the list.";
     return [...l, { id: newId(), title, due: okDay(due), done: false, by, at: Date.now(), doneAt: 0 }];
   });
-  const setTask = (role, id, done) => changeTasks(role, l => l.some(x => x.id === id) ? l.map(x => x.id === id ? { ...x, done, doneAt: done ? Date.now() : 0 } : x) : "This task is no longer on the list.");
+  const setTask = async (role, id, done, by) => {
+    let ref = "";
+    const r = await changeTasks(role, l => l.some(x => x.id === id) ? l.map(x => { if (x.id !== id) return x; ref = x.board || ""; return { ...x, done, doneAt: done ? Date.now() : 0 }; }) : "This task is no longer on the list.");
+    if (r === true && ref) await boardDone(ref, done, by).catch(e => console.error("task manager", e.message)); // tick it there too
+    return r;
+  };
+  // the Task manager puts its tasks on a role's list, keeps them the same, and takes them off (t = null)
+  const boardTask = (role, ref, t) => changeTasks(role, l => {
+    const old = l.find(x => x.board === ref); if (!t) return l.filter(x => x !== old); if (!old && t.done) return l;
+    const done = t.done === undefined ? !!(old && old.done) : t.done, x = { id: newId(), at: Date.now(), doneAt: 0, ...old, title: clean(t.title, 530), due: okDay(t.due), by: t.by, board: ref, done };
+    if (done !== !!(old && old.done)) x.doneAt = done ? Date.now() : 0; return old ? l.map(y => y === old ? x : y) : [...l, x];
+  });
+  const taskRoom = async role => 30 - (await readTasks(role)).filter(x => !x.done).length;
 
   /* ---------- knowledge: teamKnowledge/{role} { text, at, by } ---------- */
   const readKnow = async role => { const d = KNOWS.includes(role) ? await fsGetPriv("teamKnowledge", role) : null; return { text: d && typeof d.text === "string" ? d.text : "", at: d && d.at || 0, by: d && d.by || "" }; };
@@ -317,7 +330,7 @@ ${f}`;
     }
     if (t.name === "add_task" || t.name === "finish_task") {
       const whose = role === "ceo" && isRole(i.role) ? i.role : role;
-      try { const r = t.name === "add_task" ? await addTask(whose, i.title, i.due, ROLES[role].name) : await setTask(whose, String(i.id || ""), true); return r === true ? "Done. The list is updated." : r; }
+      try { const r = t.name === "add_task" ? await addTask(whose, i.title, i.due, ROLES[role].name) : await setTask(whose, String(i.id || ""), true, ROLES[role].name); return r === true ? "Done. The list is updated." : r; }
       catch (e) { console.error("team task", e.message); return "The list could not be saved just now."; }
     }
     try { return await roleTool(role, t.name, i) || "This tool is not available."; }
@@ -508,7 +521,7 @@ ${f}`;
     }
     if (path === "task") { // the administrator adds, ticks, reopens or removes a task
       const role = String(b.role || ""), id = String(b.id || ""); if (!isRole(role)) return sendJson(res, 400, { error: "Unknown role" });
-      const r = b.action === "add" ? await addTask(role, b.title, b.due, u.name || u.email) : b.action === "done" || b.action === "open" ? await setTask(role, id, b.action === "done") : b.action === "remove" ? await changeTasks(role, l => l.filter(x => x.id !== id)) : "Bad request";
+      const r = b.action === "add" ? await addTask(role, b.title, b.due, u.name || u.email) : b.action === "done" || b.action === "open" ? await setTask(role, id, b.action === "done", u.name || u.email) : b.action === "remove" ? await changeTasks(role, l => l.filter(x => x.id !== id)) : "Bad request";
       return r === true ? sendJson(res, 200, { ok: true }) : sendJson(res, 409, { error: r });
     }
     if (path === "member") { // ownership decisions, and the end date of a plan switched on by hand
@@ -542,5 +555,5 @@ ${f}`;
     }
     return sendJson(res, 404, { error: "Not found" });
   }
-  return { api, mailIn, on: ON, ai: (...a) => KEY ? claude(...a) : Promise.reject(new Error("no AI key")), weekly, newsletter, monthly, athens, notify: (role, text) => DB ? addMsg(role, { from: "event", kind: "notify", text }) : Promise.resolve() };
+  return { boardTask, taskRoom, members: Object.keys(ROLES).map(id => ({ id, name: ROLES[id].name })), canOf: async u => (await accessOf(u)).can, api, mailIn, on: ON, ai: (...a) => KEY ? claude(...a) : Promise.reject(new Error("no AI key")), weekly, newsletter, monthly, athens, notify: (role, text) => DB ? addMsg(role, { from: "event", kind: "notify", text }) : Promise.resolve() };
 };

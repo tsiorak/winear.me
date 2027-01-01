@@ -72,6 +72,7 @@ window.taskBoard = (function () {
       (done.length ? '<details data-done="' + esc(p.uid) + '"' + ((was && was.open) || (p.uid === data.me && done.some(fresh)) ? " open" : "") + "><summary>Done (" + done.length + ")</summary>" + ul(done) + "</details>" : "") + "</section>";
   }
   function draw(d) {
+    if (window.wfBoard) window.wfBoard(d); // the Workflow map above the lists (workflow.js)
     var s = JSON.stringify(d), first = !data, who = data && JSON.stringify([data.people.map(function (p) { return [p.uid, p.name, p.active]; }), data.agents]); data = d; $("#tkmErr").hidden = true; if (s === sig) return; sig = s;
     if (first) clear(); else if (who !== JSON.stringify([d.people.map(function (p) { return [p.uid, p.name, p.active]; }), d.agents])) drawTags(picked());
     var f = document.activeElement, key = f && box.contains(f) && ["tick", "make", "edit", "del"].filter(function (k) { return f.dataset[k]; })[0], val = key && f.dataset[key];

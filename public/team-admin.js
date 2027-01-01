@@ -83,6 +83,7 @@ window.teamAdmin = (function () {
     b.classList.toggle("on", talk); b.setAttribute("aria-pressed", String(talk));
   }
   function drawRoles() {
+    if (window.wfTeam) window.wfTeam({ roles: roles, approvals: approvals, me: me, role: role }); // the Workflow map (workflow.js)
     // every member is a star: the CEO in the middle, the directors around. The number inside = open tasks
     var el = box.querySelector(".tm-roles"), had = el.contains(document.activeElement) && document.activeElement.dataset.tmrole, around = roles.filter(function (r) { return r.id !== "ceo"; }), n = around.length || 1;
     var at = function (i, of, rad, c) { var t = -Math.PI / 2 + 2 * Math.PI * i / of; return [c + rad * Math.cos(t), c + rad * Math.sin(t)]; }, pts = [];

@@ -201,6 +201,7 @@ button{cursor:pointer}
 @media(max-width:760px){.tm{grid-template-columns:1fr}}
 /* Task manager (#taskPage) */
 .tkm{padding:clamp(20px,3vw,36px) max(4vw,16px) 60px;max-width:1280px;width:100%;margin:0 auto}
+.tkm.tkm-top{padding-bottom:0}#teamBox .tm-roles{display:none}#teamBox{padding-bottom:60px}
 .tkm [hidden],.tkm[hidden],.adm-team[hidden],.tkm-tabs [hidden]{display:none!important}
 .tkm-tabs{display:flex;gap:4px;padding:0 max(4vw,16px);background:var(--wine-d);position:sticky;top:0;z-index:5;flex:none}
 .tkm-tabs button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;background:none;color:#f0dbe2;font:inherit;font-weight:600;border-bottom:4px solid transparent}
@@ -1046,9 +1047,9 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
 </section>
 <section class="adm" id="taskPage" hidden aria-labelledby="tkmTitle" translate="no">
   <div class="adm-bar"><h1 id="tkmTitle">Task manager</h1><button type="button" id="tkmClose">← Back to the map</button></div>
-  <div class="tkm-tabs" role="group" aria-label="Parts of this page"><button type="button" data-tkmtab="tasks" aria-pressed="true">Tasks and ideas</button><button type="button" data-tkmtab="team" aria-pressed="false">AI team <span class="badge" id="tkmWait" title="Waiting for approval" hidden></span></button></div>
+  <div class="tkm tkm-top"><div id="wfBox"></div></div>
   <div class="tkm" id="taskBox"></div>
-  <div class="adm-team" id="teamBox" hidden></div>
+  <div class="adm-team" id="teamBox"></div>
 </section>
 <div class="dlg" id="acctDlg" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
   <form id="acctForm" class="acct">
@@ -2155,15 +2156,18 @@ function closeAdmin(){$("#adminPage").hidden=true;if(location.hash==="#admin")hi
 $("#admClose").onclick=closeAdmin;
 addEventListener("hashchange",()=>{if(location.hash==="#admin")openAdmin();else if(!$("#adminPage").hidden)closeAdmin()});
 /* ---------- Task manager (31 Dec 2026): administrators only; page in task-board.js, server in board.js ---------- */
-// two parts: "Tasks and ideas" (#tasks) and "AI team" (#team: the CEO and directors, team-admin.js, server in team.js)
+// one page (1 Jan 2027): the Workflow map on top (workflow.js), then "Tasks and ideas" (task-board.js, server board.js),
+// then the AI team window of the member picked on the map (team-admin.js, server team.js). #tasks and #team both open it.
 function tkmTab(k){
-  const team=k==="team";$("#taskBox").hidden=team;$("#teamBox").hidden=!team;
-  document.querySelectorAll("[data-tkmtab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tkmtab===k)));
-  if(!team){document.querySelector("#tmTalk.on")?.click();window.speechSynthesis?.cancel()} // nobody listens or speaks from a hidden part
-  history.replaceState(null,"",team?"#team":"#tasks");
-  // both again: a tick in one part also shows in the other
-  tkmLoad("taskBoard","/task-board.js?v=20261231f",()=>taskBoard($("#taskBox"),{S,esc,rich,toast,openAgent:id=>{tkmTab("team");document.querySelector(`[data-tmrole="${id}"]`)?.click()}}));
-  tkmLoad("teamAdmin","/team-admin.js?v=20261231f",()=>teamAdmin($("#teamBox"),{S,esc,rich,toast}));
+  history.replaceState(null,"",k==="team"?"#team":"#tasks");
+  const go=()=>{if(k==="team")$("#teamBox").scrollIntoView({block:"start"})};
+  const pick=w=>{
+    if(w.type==="agent"){document.querySelector(`#teamBox [data-tmrole="${w.id}"]`)?.click();$("#teamBox").scrollIntoView({behavior:"smooth",block:"start"})}
+    else document.getElementById("tkm-"+w.id)?.closest("section")?.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  tkmLoad("workflow","/workflow.js?v=20270101a",()=>{workflow($("#wfBox"),{esc,onSelect:pick});
+    tkmLoad("taskBoard","/task-board.js?v=20270101a",()=>taskBoard($("#taskBox"),{S,esc,rich,toast,openAgent:id=>{window.wfSelect?.("r:"+id);pick({type:"agent",id})}}));
+    tkmLoad("teamAdmin","/team-admin.js?v=20270101a",()=>{teamAdmin($("#teamBox"),{S,esc,rich,toast});go()});});
 }
 function tkmLoad(name,src,go){
   if(window[name])return go();if(tkmLoad[name])return;tkmLoad[name]=1;
@@ -2176,7 +2180,6 @@ function openTasks(tab){
 const tkmHash=()=>/^#(tasks|team)$/.test(location.hash);
 function closeTasks(){$("#taskPage").hidden=true;if(tkmHash())history.replaceState(null,"",location.pathname+location.search)}
 $("#tkmClose").onclick=closeTasks;
-document.querySelector(".tkm-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tkmtab]");if(b)tkmTab(b.dataset.tkmtab)});
 addEventListener("hashchange",()=>{if(tkmHash())openTasks(location.hash.slice(1));else if(!$("#taskPage").hidden)closeTasks()});
 // the number next to the menu button: open tasks where someone tagged me
 async function tkmCount(){

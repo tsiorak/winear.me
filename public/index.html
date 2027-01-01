@@ -297,6 +297,7 @@ button{cursor:pointer}
 .adm-h:first-child{margin-top:0}
 .adm-body .acts{display:flex;flex-wrap:wrap;gap:8px}
 .orow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.claimb{display:grid;gap:4px;margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:#FFF6E0;border:1px solid #E8C873}.claimb b{font-size:15px;color:#4a0f24}.claimb span{font-size:13.5px;color:#5c4a3a}.claimb .btn{justify-self:start;margin-top:6px}
 .lnk{border:0;background:none;color:var(--wine);text-decoration:underline;padding:0 4px;font:inherit}
 .ph.cov{background-size:cover;background-position:center;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
 .ph .czoom{position:absolute;inset:0;border:0;background:none;cursor:zoom-in}
@@ -1500,7 +1501,7 @@ function renderWinery(){
     const en=String(w.story||"").trim(),el=showT(w,"bronze")?String(w.story_el||"").trim():"",both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
     const txt=lang==="el"?w.story_el:w.story;
     const gfull=w.gold?`<button type="button" class="gfull" data-gpage="${esc(w.id)}"><span aria-hidden="true" style="font-size:22px">✦</span><span><b>Open the full winery page</b><small>Photos, videos, offers and news</small></span><span class="ar" aria-hidden="true">→</span></button>`:"";
-    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${facBlock(w)}${galBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${window.restNear?.(w)||""}${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>). Is this your winery? Sign in and tap Account → I’m a winery to add your story, wines and events.</p>':w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.</p>':'<p class="note">Sample winery for the prototype.</p>'}`;
+    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${facBlock(w)}${galBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${window.restNear?.(w)||""}${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area.</p>'+claimBox(w):'<p class="note">Sample winery for the prototype.</p>'}`;
   }
   const promo=w.tier==="gold"||!w.managed;
   if(S.tab==="wines")body=(w.wines||[]).length?(promo?[...w.wines].sort((a,b)=>!!b.feat-!!a.feat):w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
@@ -2345,6 +2346,21 @@ $("#acctForm").onsubmit=async e=>{
   };
 }
 
+/* ---------- "Claim this listing" on unclaimed winery cards (1 Jan 2027) ---------- */
+// the owner taps it, signs in if needed, and the "I'm a winery" form opens with this winery picked;
+// the request lands in Administrator → winery requests (Approve and link), as before
+function claimBox(w){
+  if(w.managed||myWineryIds().includes(w.id))return"";
+  const mine=S.fbReq&&S.fbReq.status==="new"&&S.fbReq.wineryId===w.id;
+  return`<div class="claimb">${mine?`<b>✓ Claim sent</b><span>The administrator will check it and link this page to your account.</span>`:`<b>Is this your winery?</b><span>Claim it for free: add your story, wines, photos and events.</span><button type="button" class="btn pri" data-claimw="${esc(w.id)}">Claim this winery</button>`}</div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-claimw]");if(!b)return;const w=find(b.dataset.claimw);if(!w)return;
+  const go=()=>{if(myWineryId())return toast("Your account already has a winery. Ask the administrator to add a second one.");openWineryDlg(false,w)};
+  if(S.fbUser)return go();
+  if(document.documentElement.classList.contains("inapp"))return toast("To claim your winery, open winear.me in your phone's browser and sign in.");
+  if(S.fb)return signIn("Sign in to claim your winery.").then(u=>{if(u)setTimeout(go,900)});
+  toast("Sign-in is still loading. Please try again in a moment.");
+});
 /* ---------- "I'm a winery" request ---------- */
 const wd=$("#wineryDlg");
 const wdKind=()=>wd.querySelector("input[name=wdKind]:checked").value;
@@ -2354,8 +2370,8 @@ function wdPlans(){
 }
 function wdSync(){wdPlans();const ex=wdKind()==="existing";$("#wdExisting").hidden=!ex;$("#wdNew").hidden=ex}
 wd.querySelectorAll("input[name=wdKind]").forEach(r=>r.onchange=()=>{wdSync();(wdKind()==="existing"?$("#wdPick"):$("#wdName")).focus()});
-function openWineryDlg(fresh){
-  fresh=fresh===true;if(!S.allLoaded)return ensureAll().then(()=>openWineryDlg(fresh),()=>{});
+function openWineryDlg(fresh,pick){
+  fresh=fresh===true;if(!S.allLoaded)return ensureAll().then(()=>openWineryDlg(fresh,pick),()=>{});
   if(!S.fbUser)return;const r=S.fbReq;
   $("#wdList").innerHTML=all().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(w=>`<option value="${esc(w.name)}">${esc(w.region)} · ${esc(w.country)}</option>`).join("");
   const k=r&&r.status==="new"?r.kind:fresh?"new":"existing";
@@ -2364,7 +2380,9 @@ function openWineryDlg(fresh){
   $("#wdName").value=r&&r.status==="new"&&r.kind==="new"?r.wineryName||"":"";
   $("#wdPlace").value=r&&r.status==="new"?r.wineryPlace||"":"";
   $("#wdMsg").value=r&&r.status==="new"?r.message||"":"";$("#wdCnt").textContent=$("#wdMsg").value.length;
-  wdSync();wd.hidden=false;(k==="new"?$("#wdName"):$("#wdPick")).focus();
+  if(pick){wd.querySelector("input[name=wdKind][value=existing]").checked=true;$("#wdPick").value=pick.name;$("#wdName").value="";$("#wdPlace").value="";
+    if(!(r&&r.status==="new"&&r.wineryId===pick.id)){$("#wdMsg").value="";$("#wdCnt").textContent=0}}
+  wdSync();wd.hidden=false;(pick?$("#wdMsg"):k==="new"?$("#wdName"):$("#wdPick")).focus();
 }
 const closeWd=()=>{wd.hidden=true};
 $("#wdCancel").onclick=closeWd;
@@ -2392,7 +2410,7 @@ $("#wdForm").onsubmit=async e=>{
     S.fbReq=req;renderWinerySection();
     const plan=kind==="new"&&S.pay?$("#wdPlan").value:"";
     if(plan){const[tier,period]=plan.split("|");let j;try{j=await payApi("checkout",{kind:"join",tier,period})}catch(x){closeWd();return payNote(payMsg(x))}finally{btn.disabled=false}location.href=j.url;return}
-    closeWd();toast("Sent! The administrator will link your account to your winery.");
+    closeWd();toast("Sent! The administrator will link your account to your winery.");if(S.open&&kind==="existing")try{renderWinery()}catch(x){}
   }catch(err){console.warn(err);toast(err&&err.code==="permission-denied"?"Not allowed: please try signing in again.":"Couldn't send right now. Please try again later.")}
   finally{btn.disabled=false}
 };
@@ -4904,7 +4922,7 @@ window.dzWelcome=dzWelcome;
     <div class="rln">${/^https?:\/\//i.test(r.web||"")?`<a href="${esc(r.web)}" target="_blank" rel="noopener">Website</a>`:""}
       <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google Maps</a>
       <a href="https://www.google.com/maps/dir/?api=1&destination=${r.p==="area"?q:r.lat+","+r.lng}" target="_blank" rel="noopener">Directions</a></div>
-    <div class="rbt">${svBtn(r)}<button type="button" class="lnk" data-rclaim="${esc(r.id)}">Is this your restaurant?</button></div>
+    <div class="rbt">${svBtn(r)}</div><div class="claimb"><b>Is this your restaurant?</b><span>Claim it for free: add your menu, wine list, photos and opening hours.</span><button type="button" class="btn pri" data-rclaim="${esc(r.id)}">Claim this restaurant</button></div>
     ${r.p==="area"?`<div class="rapx">Pin shows the area (${esc(r.town)}); the exact spot isn't on the map yet.</div>`:""}`}
   const taFallback=r=>`<a class="tab" href="https://www.tripadvisor.com/Search?q=${encodeURIComponent(r.n+" "+(r.town||""))}" target="_blank" rel="noopener">Find it on Tripadvisor</a>`;
   async function fillTa(r,el){
@@ -5105,7 +5123,7 @@ window.dzWelcome=dzWelcome;
     if(!S.fbUser){if(S.fb)return signIn("Sign in to add your restaurant.").then(u=>{if(u)setTimeout(()=>start(r),900)});return toast("Sign-in is still loading. Please try again in a moment.")}
     if(!S.fs)return toast("Sign-in or database isn't ready yet.");
     load().then(()=>{
-      nd.innerHTML=`<form id="nrF"><h2 id="nrTitle">New restaurant</h2><p>The listing is free. The administrator checks it first, then it appears on the map. Menu: from Bronze. Wine list: from Silver. Events, newsletter and marketing: Gold.</p>
+      nd.innerHTML=`<form id="nrF"><h2 id="nrTitle">${r?"Claim this restaurant":"New restaurant"}</h2><p>The listing is free. The administrator checks it first, then it appears on the map. Menu: from Bronze. Wine list: from Silver. Events, newsletter and marketing: Gold.</p>
        <label for="nrN">Restaurant name</label><input type="text" id="nrN" list="nrL" maxlength="120" required autocomplete="off" value="${esc(r?r.n:"")}"><datalist id="nrL">${(R.list||[]).map(x=>`<option value="${esc(x.n)}">${esc(x.town)}</option>`).join("")}</datalist><p class="note" id="nrA" hidden></p>
        <div class="row"><div><label for="nrT">Town and region</label><input type="text" id="nrT" maxlength="120" required value="${esc(r?r.town:"")}"></div><div><label for="nrC">Country</label><input type="text" id="nrC" maxlength="60" required value="${r?"Greece":""}"></div></div>
        <div class="row"><div><label for="nrK">Cuisine</label><input type="text" id="nrK" maxlength="80" placeholder="e.g. Greek, seafood" value="${esc(r?r.c||"":"")}"></div><div><label for="nrP">Phone</label><input type="tel" id="nrP" maxlength="40" value="${esc((S.profile&&S.profile.phone)||"")}"></div></div>

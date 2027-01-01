@@ -574,7 +574,15 @@ path.leaflet-interactive:focus{outline:none}
 @keyframes newsShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}}
 @media(max-width:700px){.news{left:10px;right:84px;width:auto;bottom:calc(16px + env(safe-area-inset-bottom));padding:8px 10px 0 0;border-radius:18px}.news-fig{width:70px}.news-bub{font-size:13px}.news-bub>b{font-size:14.5px}.news-talk{padding:18px 0 10px}.news-x{width:28px;height:28px;font-size:16px}.news-acts button{min-height:38px}}
 @media(max-width:380px){.news-fig{display:none}.news{padding-left:10px}.news-bub::before{display:none}}
-@media (prefers-reduced-motion:reduce){.news,.news-cal{animation:none}}
+.news.min{width:auto;right:auto;padding:0;border-radius:50%;background:none;box-shadow:none;animation:none}
+.news.min .news-talk,.news.min .news-x{display:none}
+.news.min .news-fig{display:block;position:relative;width:60px;height:60px;border-radius:50%;background:#F7F1E6;border:3px solid #2F4F6B;box-shadow:0 6px 16px #0005;overflow:hidden;cursor:pointer;animation:dzBob 2.4s ease-in-out infinite}
+.news.min .news-fig svg{width:100px;margin:-4px 0 0 -22px}
+.news-n{display:none}.news.min .news-n{display:grid;place-items:center;position:absolute;right:-4px;top:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#B3141F;color:#fff;font:700 12px "DM Sans",system-ui,sans-serif;border:2px solid #fff;z-index:2}
+.news.min .news-n:empty{display:none}
+.news.min .news-fig:focus-visible{outline:3px solid #C9A34E;outline-offset:2px}
+@media(max-width:700px){.news.min{bottom:calc(42px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.news,.news-cal,.news.min .news-fig{animation:none}}
 /* "Are you a winery?" card under the logo */
 .join{position:fixed;top:calc(70px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:950;display:flex;align-items:flex-end;gap:2px;width:310px;background:#F7F1E6;border-radius:22px;padding:12px 14px 0 4px;box-shadow:0 8px 24px #0003;animation:dzIn .4s ease}
 .join[hidden]{display:none}
@@ -999,7 +1007,7 @@ body.touring .join{display:none}
 .rgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.rgal button,.rdish button:has(img){padding:0;border:0;background:none;border-radius:10px;overflow:hidden}.rgal img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .rdish{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.rdish>div{flex:1;min-width:0}.rdish small{color:var(--mute);font-size:13px}.rdish>div>small{display:block}.rdish>i{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #0002}.rdish img{width:64px;height:64px;object-fit:cover;display:block}.rdish .pr{text-align:right;font-weight:700;white-space:nowrap}
 .rwy{display:block;font-size:13px;min-height:36px;margin-left:20px}
-.join-btn2{display:block;width:100%;margin-top:6px;min-height:40px;border-radius:999px;border:1.5px solid #B3141F;background:#fff;color:#B3141F;font:700 14px "DM Sans",sans-serif;cursor:pointer;padding:0 12px}.join-btn2:hover{background:#fbeeee}.join.min .join-btn2{display:none}
+.join-btn2{display:block;width:100%;margin-top:6px;min-height:40px;border-radius:999px;border:1.5px solid #7CC4EA;background:#BFE6FA;color:#0B4F71;font:700 14px "DM Sans",sans-serif;cursor:pointer;padding:0 12px}.join-btn2:hover{background:#A9DCF6}.join.min .join-btn2{display:none}
 </style>
 <script>
 // installed app / service worker
@@ -1105,14 +1113,14 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
 </div>
 
 <div class="news" id="news" hidden role="status" aria-live="polite">
-  <button type="button" class="news-x" id="newsX" aria-label="Close">×</button>
+  <button type="button" class="news-x" id="newsX" aria-label="Make smaller">×</button><span class="news-n" id="newsN" aria-hidden="true"></span>
   <div class="news-fig"><svg viewBox="0 0 140 172" role="img" aria-label="Cheerful young man holding up an event calendar"><ellipse cx="70" cy="168" rx="46" ry="4" fill="#2A1A1E" opacity=".08"/><path d="M36 172 Q34 118 50 105 Q70 97 90 105 Q106 118 104 172 Z" fill="#2F4F6B"/><path d="M58 101 L70 118 L82 101" fill="#FFFDF8"/><path d="M58 101 L70 118 L82 101" stroke="#24405A" stroke-width="2" fill="none"/><path d="M62 132 Q70 126 78 132 Q76 144 70 147 Q64 144 62 132 Z" fill="#C9A34E"/><circle cx="66" cy="134" r="2.4" fill="#2F4F6B"/><circle cx="71" cy="133" r="2.4" fill="#2F4F6B"/><circle cx="68.5" cy="138" r="2.4" fill="#2F4F6B"/><circle cx="73.5" cy="137.5" r="2.4" fill="#2F4F6B"/><circle cx="71" cy="142" r="2.4" fill="#2F4F6B"/><rect x="63" y="86" width="14" height="17" rx="4" fill="#C98F6A"/><path d="M47 111 Q33 124 40 142" stroke="#2F4F6B" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M41 134 Q38 142 45 147" stroke="#D9A07A" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="47" cy="147" r="5.5" fill="#D9A07A"/><path d="M93 111 Q107 106 110 94" stroke="#2F4F6B" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M109 99 Q113 90 116 82" stroke="#D9A07A" stroke-width="9" stroke-linecap="round" fill="none"/><g class="news-cal"><rect x="99" y="42" width="34" height="34" rx="4" fill="#fff" stroke="#C9A34E" stroke-width="2"/><rect x="99" y="42" width="34" height="10" rx="3" fill="#B3141F"/><rect x="106" y="38" width="3" height="8" rx="1.5" fill="#C9A34E"/><rect x="123" y="38" width="3" height="8" rx="1.5" fill="#C9A34E"/><g fill="#d8cfd2"><circle cx="106" cy="58" r="2"/><circle cx="113" cy="58" r="2"/><circle cx="120" cy="58" r="2"/><circle cx="127" cy="58" r="2"/><circle cx="106" cy="65" r="2"/><circle cx="120" cy="65" r="2"/><circle cx="127" cy="65" r="2"/><circle cx="106" cy="71" r="2"/><circle cx="113" cy="71" r="2"/></g><circle cx="113" cy="65" r="4.2" fill="#B3141F"/><path d="M111 65 L112.6 66.8 L115.4 63.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g><circle cx="116" cy="80" r="6.5" fill="#D9A07A"/><circle cx="49.5" cy="67" r="5" fill="#D9A07A"/><circle cx="90.5" cy="67" r="5" fill="#D9A07A"/><ellipse cx="70" cy="65" rx="21" ry="24" fill="#E3A982"/><path d="M48 62 Q45 36 68 33 Q94 31 92 62 Q90 50 82 47 Q84 42 76 42 Q70 47 61 45 Q52 49 48 62 Z" fill="#3B2418"/><path d="M50 46 Q52 22 76 20 Q96 20 94 40 Q88 30 76 33 Q64 31 50 46 Z" fill="#3B2418"/><path d="M66 24 Q78 14 92 22" stroke="#3B2418" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M57 55 Q61 52 66 54 M74 54 Q79 52 83 55" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round" fill="none"/><circle cx="61.5" cy="63" r="2.8" fill="#2A1A1E"/><circle cx="78.5" cy="63" r="2.8" fill="#2A1A1E"/><circle cx="62.5" cy="62" r=".9" fill="#fff"/><circle cx="79.5" cy="62" r=".9" fill="#fff"/><path d="M70 66 Q67.5 72 71 73" stroke="#B87A54" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M61 77 Q70 89 79 77 Z" fill="#8E1219"/><path d="M63 78.5 H77 Q76 81 70 81 Q64 81 63 78.5 Z" fill="#fff"/><circle cx="57" cy="73" r="4.5" fill="#E07A6A" opacity=".3"/><circle cx="83" cy="73" r="4.5" fill="#E07A6A" opacity=".3"/></svg></div>
   <div class="news-talk"><div class="news-bub" id="newsBub"></div><div class="news-acts"><button type="button" class="pri" id="newsCal">See them on the map</button></div></div>
 </div>
 <div class="join" id="join" hidden role="complementary" aria-label="For wineries and restaurants">
   <button type="button" class="join-x" id="joinX" aria-label="Make smaller">×</button>
   <button type="button" class="join-fig" id="joinFig" tabindex="-1" aria-label="Are you a winery? Open"><svg viewBox="0 0 140 172" role="img" aria-label="Smiling winemaker waving and holding a glass of red wine"><ellipse cx="70" cy="168" rx="46" ry="4" fill="#2A1A1E" opacity=".08"/><ellipse cx="70" cy="62" rx="31" ry="33" fill="#5A2E1E"/><path d="M40 62 Q35 98 47 108 L57 101 Q49 84 51 62 Z M100 62 Q105 98 93 108 L83 101 Q91 84 89 62 Z" fill="#5A2E1E"/><path d="M36 172 Q34 118 50 105 Q70 97 90 105 Q106 118 104 172 Z" fill="#FFFDF8" stroke="#E2D8C6" stroke-width="1.5"/><path d="M54 102 L52 120 M86 102 L88 120" stroke="#B3141F" stroke-width="4" stroke-linecap="round"/><path d="M51 119 H89 L94 172 H46 Z" fill="#B3141F"/><path d="M48 150 Q70 155 92 150" stroke="#8E1219" stroke-width="2" fill="none"/><path d="M68 128 H72 V132 C72 134 76 135 76 139 V145 H64 V139 C64 135 68 134 68 132 Z" fill="#C9A34E"/><rect x="63" y="86" width="14" height="17" rx="4" fill="#D9A07A"/><g class="join-wave"><path d="M46 110 Q29 101 25 76" stroke="#D9A07A" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M47 111 Q40 107 36 99" stroke="#FFFDF8" stroke-width="14" stroke-linecap="round"/><circle cx="25" cy="70" r="7.5" fill="#D9A07A"/><path d="M19 66 L17 60 M22 64 L21 57 M26 63 L27 56 M30 65 L32 59" stroke="#D9A07A" stroke-width="3.2" stroke-linecap="round"/></g><path d="M93 111 Q113 120 113 103" stroke="#D9A07A" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M93 111 Q101 114 105 118" stroke="#FFFDF8" stroke-width="14" stroke-linecap="round"/><path d="M102 74 H124 Q123 92 113 94 Q103 92 102 74 Z" fill="#fff" fill-opacity=".75" stroke="#C9A34E" stroke-width="1.5"/><path d="M103.3 83 H122.7 Q120.5 92 113 93 Q105.5 92 103.3 83 Z" fill="#B3141F"/><rect x="112" y="94" width="2.2" height="11" fill="#C9A34E"/><ellipse cx="113" cy="105.5" rx="6.5" ry="1.8" fill="#C9A34E"/><circle cx="113" cy="101" r="5.5" fill="#D9A07A"/><ellipse cx="70" cy="64" rx="22" ry="25" fill="#E8B48F"/><path d="M47 60 Q48 36 70 36 Q93 36 93 60 Q86 46 72 49 Q60 44 47 60 Z" fill="#5A2E1E"/><circle cx="70" cy="29" r="11" fill="#5A2E1E"/><path d="M79 26 Q86 18 92 24 Q86 30 79 26 Z" fill="#4E7A3A"/><circle cx="84" cy="32" r="3" fill="#5B2A6B"/><circle cx="89" cy="31" r="3" fill="#6E3A80"/><circle cx="86.5" cy="36" r="3" fill="#5B2A6B"/><path d="M57 56 Q61 53.5 65 55.5 M75 55.5 Q79 53.5 83 56" stroke="#5A2E1E" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M57.5 64 Q61 59.5 64.5 64 M75.5 64 Q79 59.5 82.5 64" stroke="#2A1A1E" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M70 66 Q67.5 72 71 73" stroke="#C48A62" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M62 77 Q70 87 78 77 Z" fill="#8E1219"/><path d="M65 79.5 Q70 83 75 79.5" stroke="#fff" stroke-width="2" fill="none" opacity=".9"/><circle cx="57" cy="72" r="4.5" fill="#E07A6A" opacity=".35"/><circle cx="83" cy="72" r="4.5" fill="#E07A6A" opacity=".35"/><circle cx="48" cy="72" r="2.6" fill="#C9A34E"/><circle cx="92" cy="72" r="2.6" fill="#C9A34E"/></svg></button>
-  <div class="join-talk"><div class="join-bub"><b>Winery or restaurant?</b>Join Winear.me</div><button type="button" class="join-btn" id="joinBtn">Create your winery</button><button type="button" class="join-btn2" id="joinRest">＋ New restaurant</button><button type="button" class="join-plans" id="joinPlans">Plans &amp; prices</button></div>
+  <div class="join-talk"><div class="join-bub"><b>Winery or restaurant?</b>Join Winear.me</div><button type="button" class="join-btn" id="joinBtn">Create your winery</button><button type="button" class="join-btn2" id="joinRest">Add your restaurant</button><button type="button" class="join-plans" id="joinPlans">Plans &amp; prices</button></div>
 </div>
 <div class="legend" id="legend"></div>
 <div class="fsheet" id="fsheet" role="dialog" aria-label="Filter the map" hidden></div>
@@ -2273,24 +2281,34 @@ $("#acctForm").onsubmit=async e=>{
       .map(x=>({...x,d:distKm(loc[0],loc[1],+x.w.lat,+x.w.lng)})).filter(x=>x.d<=RADIUS)
       .sort((a,b)=>new Date(a.e.start)-new Date(b.e.start));
   }
-  const hide=()=>{card.hidden=true;const seen=lsG("winear.newsSeen");lsS("winear.newsSeen",[...new Set(seen.concat(shownNow))].slice(-300))};
+  const fig=card.querySelector(".news-fig");fig.setAttribute("role","button");
+  const markSeen=()=>{const seen=lsG("winear.newsSeen");lsS("winear.newsSeen",[...new Set(seen.concat(shownNow))].slice(-300))};
+  const place=()=>{const lg=$("#legend"),r=lg&&lg.getBoundingClientRect();
+    card.style.bottom=card.classList.contains("min")&&r&&r.height&&getComputedStyle(lg).display!=="none"?Math.round(innerHeight-r.top+12)+"px":""};
+  const setMin=m=>{card.classList.toggle("min",m);fig.tabIndex=m?0:-1;fig.setAttribute("aria-label",m?"Wine events near you: open":"Events guy");place()};
+  addEventListener("resize",place);
+  const hide=()=>{markSeen();setMin(true);card.hidden=false};
+  function render(evs){
+    shownNow=evs.map(key);const n=evs.length;
+    bub.innerHTML=n?`<b>Hey! ${n===1?"A wine event is":n+" wine events are"} coming up near you</b>${evs.slice(0,3).map((x,i)=>`<button type="button" class="news-ev" data-nev="${i}"><b>${esc(x.e.title||"Wine event")}</b><small>${esc(when(x.e))}</small><small>${esc(x.w.name)} · ${x.d<1?"under 1":Math.round(x.d)} km away</small></button>`).join("")}${n>3?`<div class="news-more">+ ${n-3} more in the next ${DAYS} days</div>`:""}`
+      :`<b>Hey! No wine events near you yet</b>Nothing within ${RADIUS} km in the next ${DAYS} days. I'll pop up as soon as there is one!`;
+    $("#newsCal").hidden=!n;$("#newsN").textContent=n?String(n):"";card._evs=evs;
+  }
+  fig.addEventListener("click",()=>{if(!card.classList.contains("min"))return;if(last)render(nearEvents(last));setMin(false)});
+  fig.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&card.classList.contains("min")){e.preventDefault();fig.click()}});
   window.newsCheck=loc=>{
     if(loc)last=loc;
     const tt=tasteGet();if(tt&&tt.informed==="no"&&!DEMO)return; // the visitor told Dionysus: no event alerts
     if(!last){if(DEMO&&loc===false&&!card._demo){card._demo=true;card._evs=[];
       bub.innerHTML=`<b>Hey! I can't see where you are</b>Allow location for winear.me in your browser (the 📍 or 🔒 icon next to the address), then reload. I'll tell you about wine events within ${RADIUS} km in the next ${DAYS} days.`;
       $("#newsCal").hidden=true;card.hidden=false}return}
-    if(!card.hidden&&!loc)return;
+    if(!card.hidden&&!card.classList.contains("min")&&!loc)return;
     const evs=nearEvents(last),seen=new Set(lsG("winear.newsSeen"));
     const fresh=evs.filter(x=>!seen.has(key(x)));
-    if(!fresh.length&&!(DEMO&&!card._demo))return;
-    card._demo=true;
-    shownNow=evs.map(key);
-    const n=evs.length;
-    bub.innerHTML=n?`<b>Hey! ${n===1?"A wine event is":n+" wine events are"} coming up near you</b>${evs.slice(0,3).map((x,i)=>`<button type="button" class="news-ev" data-nev="${i}"><b>${esc(x.e.title||"Wine event")}</b><small>${esc(when(x.e))}</small><small>${esc(x.w.name)} · ${x.d<1?"under 1":Math.round(x.d)} km away</small></button>`).join("")}${n>3?`<div class="news-more">+ ${n-3} more in the next ${DAYS} days</div>`:""}`
-      :`<b>Hey! No wine events near you yet</b>Nothing within ${RADIUS} km in the next ${DAYS} days. I'll pop up as soon as there is one!`;
-    $("#newsCal").hidden=!n;
-    card._evs=evs;card.hidden=false;
+    if(!fresh.length&&!(DEMO&&!card._demo)){ // nothing new: stay (or appear) as the small avatar
+      if(card.hidden||card.classList.contains("min")){render(evs);setMin(true);card.hidden=false}return}
+    card._demo=true;setMin(false);
+    render(evs);card.hidden=false;
   };
   $("#newsX").onclick=hide;
   if(DEMO)setTimeout(()=>window.newsCheck(false),20000); // preview: show him even if location never arrives
@@ -2305,7 +2323,10 @@ $("#acctForm").onsubmit=async e=>{
   const jl=k=>{try{return localStorage.getItem(k)}catch{return null}},js=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
   const card=$("#join"),fig=$("#joinFig");
   const setMin=m=>{card.classList.toggle("min",m);fig.tabIndex=m?0:-1;fig.setAttribute("aria-label",m?"Are you a winery? Join Winear.me":"Winemaker");js("winear.joinMin",m?"1":"")};
-  window.joinSync=()=>{const has=!!(S.fbUser&&(myWineryId()||(!S.viewAs&&S.role==="winery")));card.hidden=has};
+  let ownerMin=false;
+  window.joinSync=()=>{const has=!!(S.fbUser&&(myWineryId()||(!S.viewAs&&S.role==="winery")));card.hidden=false;
+    $("#joinBtn").textContent=has?"Edit my winery":"Create your winery";
+    if(has&&!ownerMin){ownerMin=true;setMin(true)}};
   setMin(jl("winear.joinMin")==="1");window.joinSync();
   $("#joinX").onclick=()=>setMin(true);
   $("#joinPlans").onclick=()=>window.openPlans?.();

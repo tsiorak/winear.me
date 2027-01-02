@@ -297,6 +297,7 @@ button{cursor:pointer}
 .adm-h:first-child{margin-top:0}
 .adm-body .acts{display:flex;flex-wrap:wrap;gap:8px}
 .orow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.claimdoc{display:grid;gap:3px;margin:8px 0;padding:8px 12px;background:#FBF6EC;border-radius:10px}.claimdoc small{color:#5c4a3a}.claimdoc .lnk{justify-self:start}
 .claimb{display:grid;gap:4px;margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:#FFF6E0;border:1px solid #E8C873}.claimb b{font-size:15px;color:#4a0f24}.claimb span{font-size:13.5px;color:#5c4a3a}.claimb .btn{justify-self:start;margin-top:6px}
 .lnk{border:0;background:none;color:var(--wine);text-decoration:underline;padding:0 4px;font:inherit}
 .ph.cov{background-size:cover;background-position:center;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
@@ -1107,6 +1108,11 @@ if(/WinearApp/.test(navigator.userAgent)) document.documentElement.classList.add
     <div id="wdNew" hidden><label for="wdName">Winery name</label><input type="text" id="wdName" maxlength="200"><label for="wdPlace">Town, region and country</label><input type="text" id="wdPlace" maxlength="200" placeholder="e.g. Nemea, Peloponnese, Greece">
       <div id="wdPlanBox" hidden><label for="wdPlan">How do you want to start?</label><select id="wdPlan"><option value="">Free: the administrator approves it first</option></select>
       <p class="note">After you pay for a plan, we ask for a document that shows the winery is yours, such as an electricity bill. Your page opens when it is accepted. Prices don't include VAT. Plans renew until you cancel.</p></div></div>
+    <label for="wdFile">A document that shows the winery is yours</label>
+    <p class="note" style="margin:0 0 6px">An electricity or phone bill, a tax or company document, or an operating licence, in the winery's name. A photo or a PDF, up to 4 MB. You may cover amounts and numbers.</p>
+    <input type="file" id="wdFile" accept="image/*,application/pdf">
+    <p class="note" id="wdFileNote" hidden></p>
+    <p class="note" style="margin-top:4px">We check it with the help of AI and delete it 30 days after the decision. <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
     <label for="wdMsg">Message to the administrator</label>
     <textarea id="wdMsg" maxlength="1000" placeholder="e.g. I am the owner of this winery. You can reach me at …"></textarea>
     <div class="cnt"><span id="wdCnt">0</span>/1000</div>
@@ -2361,6 +2367,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-claimw]");
   if(S.fb)return signIn("Sign in to claim your winery.").then(u=>{if(u)setTimeout(go,900)});
   toast("Sign-in is still loading. Please try again in a moment.");
 });
+/* ---------- proof document with the request (2 Jan 2027, server: claims.js) ---------- */
+const claimB64=f=>new Promise((ok,no)=>{
+  const read=b=>{const r=new FileReader;r.onload=()=>ok(r.result.split(",")[1]);r.onerror=()=>no(new Error("We couldn't read this file."));r.readAsDataURL(b)};
+  if(f.type==="application/pdf")return f.size>4e6?no(new Error("This file is too big. Up to 4 MB, please.")):read(f);
+  const i=new Image,u=URL.createObjectURL(f);i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Please send a photo (JPG or PNG) or a PDF."))};
+  i.onload=()=>{const k=Math.min(1,2200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?read(b):no(new Error("We couldn't read this file.")),"image/jpeg",.88)};i.src=u});
+async function claimApi(path,body){
+  const t=await S.fbUser.getIdToken();const r=await fetch("/api/claim/"+path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+t,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||"Something went wrong. Please try again.");return j;
+}
 /* ---------- "I'm a winery" request ---------- */
 const wd=$("#wineryDlg");
 const wdKind=()=>wd.querySelector("input[name=wdKind]:checked").value;
@@ -2382,6 +2398,7 @@ function openWineryDlg(fresh,pick){
   $("#wdMsg").value=r&&r.status==="new"?r.message||"":"";$("#wdCnt").textContent=$("#wdMsg").value.length;
   if(pick){wd.querySelector("input[name=wdKind][value=existing]").checked=true;$("#wdPick").value=pick.name;$("#wdName").value="";$("#wdPlace").value="";
     if(!(r&&r.status==="new"&&r.wineryId===pick.id)){$("#wdMsg").value="";$("#wdCnt").textContent=0}}
+  $("#wdFile").value="";$("#wdFileNote").hidden=true;
   wdSync();wd.hidden=false;(pick?$("#wdMsg"):k==="new"?$("#wdName"):$("#wdPick")).focus();
 }
 const closeWd=()=>{wd.hidden=true};
@@ -2403,11 +2420,14 @@ $("#wdForm").onsubmit=async e=>{
     if(!wineryName){toast("Type the name of your winery.");return $("#wdName").focus()}
     if(!wineryPlace){toast("Tell us where the winery is.");return $("#wdPlace").focus()}
   }
+  const file=$("#wdFile").files[0];if(!file){toast("Please add a document that shows the winery is yours.");return $("#wdFile").focus()}
+  let doc;try{doc=await claimB64(file)}catch(x){toast(x.message);return $("#wdFile").focus()}
   const btn=$("#wdSend");btn.disabled=true;
   try{
     const req={uid:u.uid,email:u.email||"",name:(S.profile&&S.profile.name)||u.displayName||"",kind,wineryId,wineryName,wineryPlace,message:msg,status:"new",createdAt:FV().serverTimestamp()};
     await S.fs.collection("wineryRequests").doc(u.uid).set(req);
     S.fbReq=req;renderWinerySection();
+    try{await claimApi("doc",{data:doc})}catch(x){btn.disabled=false;$("#wdFileNote").hidden=false;$("#wdFileNote").textContent="Your request is saved, but the document didn't go through: "+x.message+" Please choose it again and tap Send.";return}
     const plan=kind==="new"&&S.pay?$("#wdPlan").value:"";
     if(plan){const[tier,period]=plan.split("|");let j;try{j=await payApi("checkout",{kind:"join",tier,period})}catch(x){closeWd();return payNote(payMsg(x))}finally{btn.disabled=false}location.href=j.url;return}
     closeWd();toast("Sent! The administrator will link your account to your winery.");if(S.open&&kind==="existing")try{renderWinery()}catch(x){}
@@ -2913,6 +2933,13 @@ async function renderAdminPage(){
     reqs=rq.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt));
     owners=us.docs.map(d=>({id:d.id,...d.data()}));
   }catch(e){console.warn(e);body.innerHTML=`<div class="adm-empty"><h2>Couldn't load</h2><p>${e&&e.code==="permission-denied"?"Publish the latest firestore.rules in the Firebase console, then reload.":"Please reload the page."}</p></div>`;return}
+  let chk={};try{chk=(await claimApi("checks")).checks||{}}catch(e){console.warn("claim checks",e)}
+  const docLine=r=>{const c=chk[r.id];if(!c)return`<p class="note">📄 No ownership document${r.status==="new"?" (sent before 2 Jan 2027, or it didn't go through)":""}.</p>`;
+    const sc=typeof c.score==="number"?c.score:null,ok=c.status==="match",col=ok?"#1F6B41":sc===null?"#6b5a5f":"#A01D1D";
+    return`<div class="claimdoc" style="border-left:5px solid ${col}"><b style="color:${col}">📄 ${c.status==="reading"?"Reading the document…":sc===null?"Document not read automatically":ok?`Name match ${sc} % ✓`:`Name match ${sc} %: below 90 %, please check`}</b>${c.suspicious?' <b style="color:#A01D1D">· looks edited</b>':""}
+      ${c.hit&&c.hit.length?`<small>Found: ${esc(c.hit.join(", "))}${c.miss&&c.miss.length?` · missing: ${esc(c.miss.join(", "))}`:""}</small>`:c.miss&&c.miss.length?`<small>Missing: ${esc(c.miss.join(", "))}</small>`:""}
+      ${c.personScore?`<small>The sender's own name is on it too (${c.personScore} %).</small>`:""}${c.found?`<small>${esc(c.found)}</small>`:""}
+      ${c.hasFile?`<button class="lnk" data-claimdoc="${esc(r.id)}">View the document</button>`:"<small>The file was deleted (30 days after the decision).</small>"}</div>`};
   S.admReqs=Object.fromEntries(reqs.map(r=>[r.id,r]));S.admOwners=Object.fromEntries(owners.map(o=>[o.id,o]));
   const wName=id=>{const w=find(id)||S.live[id];return w?w.name:id};
   const waiting=reqs.filter(r=>r.status==="new"),done=reqs.filter(r=>r.status!=="new");
@@ -2920,6 +2947,7 @@ async function renderAdminPage(){
     <b>${r.kind==="existing"?"Existing winery":"New winery"}: ${esc(r.wineryName||"")}</b>${r.wineryPlace?` · ${esc(r.wineryPlace)}`:""}
     ${r.kind==="existing"&&r.wineryId?` <button class="lnk" data-view="${esc(r.wineryId)}">View on map</button>`:""}
     ${r.message?`<p style="margin:8px 0;white-space:pre-wrap">${esc(r.message)}</p>`:""}
+    ${docLine(r)}
     <small>Sent ${esc(dShort(r.createdAt))}${r.status!=="new"?` · <b>${esc(r.status)}</b>${r.decidedAt?" "+esc(dShort(r.decidedAt)):""}`:""}</small>
     ${r.status==="new"?`<div class="acts" style="margin-top:10px"><button class="btn pri" data-approve="${esc(r.id)}">Approve and link</button><button class="btn" data-reject="${esc(r.id)}">Reject</button></div>`:""}</div>`;
   body.innerHTML=`<h2 class="adm-h">Winery requests <span class="badge">${waiting.length}</span></h2>
@@ -2932,7 +2960,9 @@ async function renderAdminPage(){
   window.restAdmin?.(body);window.toursAdmin?.(body);usersAdmin(body);goldAdmin(body);tasteAdmin(body);
 }
 $("#adminPage").addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b||!S.fs)return;const ts=firebase.firestore.FieldValue.serverTimestamp();
+  const b=e.target.closest("button");if(!b||!S.fs)return;
+  if(b.dataset.claimdoc){const w=window.open("","_blank");try{const f=await claimApi("doc?u="+encodeURIComponent(b.dataset.claimdoc));const bin=atob(f.b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([a],{type:f.type}));if(w)w.location=url;else location.href=url}catch(x){if(w)w.close();toast(x.message)}return}const ts=firebase.firestore.FieldValue.serverTimestamp();
   if(b.dataset.view){closeAdmin();openWinery(b.dataset.view,true);return}
   if(b.dataset.edit){openEditor(b.dataset.edit);return}
   if(await adminGoldClick(b))return;

@@ -448,6 +448,8 @@ service cloud.firestore {
     match /fiscalDocs/{id} { allow read, write: if false; }
     match /ownerChecks/{id} { allow read, write: if false; }
     match /ownerDocs/{id} { allow read, write: if false; }
+    match /claimChecks/{id} { allow read, write: if false; }
+    match /claimDocs/{id} { allow read, write: if false; }
     match /mailOff/{id} { allow read, write: if false; }
     // Wineries that can sell event tickets online (written by the server, read by its live feed)
     match /payouts/{id} { allow read: if true; allow write: if false; }

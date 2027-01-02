@@ -618,6 +618,7 @@ async function api(req, res, p) {
   if (p.startsWith("/api/pay/")) return pay.api(req, res, p);
   if (p === "/api/events-mail") return team.mailIn(req, res);
   if (p.startsWith("/api/team/")) return team.api(req, res, p);
+  if (p.startsWith("/api/claim/")) return claims.api(req, res, p).catch(e => { console.error("claim", e.message); sendJson(res, 500, { error: "Something went wrong. Please try again." }); });
   if (p === "/api/board") return board.api(req, res);
   if (p === "/api/inbox-mail") return inbox.receive(req, res);
   if (p === "/api/chat" && req.method === "GET") return sendJson(res, 200, { ai: !!API_KEY });
@@ -901,6 +902,8 @@ const members = require("./members")({ crypto, clean, sendJson, DB, ON: pay.on, 
 const news = require("./newsletter")({ crypto, clean, readBody, ...pay.db, allWineries, flow, liveTours: () => live.tours.map(d => ({ id: docId(d), ...docData(d) })), secret: SA ? SA.private_key : crypto.randomBytes(32) });
 const buffer = require("./buffer")({ clean });
 const team = require("./team")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fromFs, docId, DB, who: pay.who, siteFacts, chartData, createOnce, flow, news, fiscal, members, admins: pay.admins, fsWhere: pay.db.fsWhere, buffer, boardDone: (...a) => board.fromAgent(...a), boardAnswered: (...a) => board.answered(...a), inbox: () => inbox });
+// Proof document with a winery request or claim: see claims.js
+const claims = require("./claims")({ clean, sendJson, readBody, limited, who: pay.who, ai: (...a) => team.ai(...a), ...pay.db, fsDel, tell: tellTeam });
 // Task manager of the administrators: see board.js
 const board = require("./board")({ crypto, sendJson, limited, clean, readBody, fsPut, fsGetPriv, fsQuery, fsWhere: pay.db.fsWhere, fromFs, docId, DB, who: pay.who, admins: pay.admins, team });
 // The company mailbox, read by the COO: see inbox.js

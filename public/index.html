@@ -607,6 +607,7 @@ path.leaflet-interactive:focus{outline:none}
 @media(max-width:700px){.join{width:min(250px,calc(100vw - 24px));padding:8px 10px 0 2px;border-radius:18px}.join-fig{width:78px}.join-bub{font-size:14.5px;padding:7px 10px}.join-btn{min-height:40px;font-size:13px}.join-talk{gap:7px;padding:20px 0 10px}.join-x{width:28px;height:28px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){.join-wave,.join.min .join-fig{animation:none}}
 .dz-skip{z-index:2}
+.dz.dz-age .dz-skip,.dz.dz-no .dz-skip{display:none}.dz.dz-age,.dz.dz-no{background:#2a0a0ef2}.dz.dz-no{background:#1a0608}
 /* welcome by Dionysus */
 .dz{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;background:#2a0a0ecc;padding:16px;animation:dzIn .4s ease}
 .dz-card{position:relative;display:flex;align-items:flex-end;gap:8px;width:min(860px,100%);background:#F7F1E6;border-radius:28px;padding:28px 28px 0 20px;box-shadow:0 24px 60px #0007;overflow:hidden}
@@ -4816,13 +4817,17 @@ window.dzFirst=()=>{const u=S.fbUser;if(!u)return"";
   const n=String((S.profile&&S.profile.name)||u.displayName||"").trim().split(/\s+/)[0]||"";
   return n.length>1&&n.length<=30?n:""};
 /* ---------- welcome by Dionysus (first visit only; later visits go straight to the visitor's location) ---------- */
+// 18+ question (2 Jan 2027, owner's request): Dionysus's first step on the first visit; nothing else opens until "Yes".
+// "No" leaves a closed screen (asked again on the next visit). Remembered on this browser in localStorage winear.age18.
+const ageOk=()=>!!tGet("winear.age18");window.dzAgeOk=ageOk;
 function dzWelcome(opt){
   opt=opt||{};
-  const quizOnly=!!opt.quizOnly,quiz=quizOnly||!!opt.quiz;
+  const quizOnly=!!opt.quizOnly,quiz=quizOnly||!!opt.quiz,ageOnly=!!opt.ageOnly;
+  const AGE={age:true,say:"Before we start, one question: are you 18 or older?"};
   const L0=`<b>Χαίρε!</b> Welcome to Winear.me, friend!`,L1=`One rule from the god of wine: <b>do not drink and drive.</b>`,
     L2=`Now, please enjoy the wonderful world of wine!`,L3=`I'm always here to help. Tap <b>Ask Dionysus</b> any time.`;
   const LS={sign:true,say:`How would you like to continue? <b>Sign in</b> to keep your favourite wineries, bookings and plans, or look around as a guest.`};
-  const STEPS=quizOnly?[...TASTE_Q,{say:""}]:quiz?[{say:L0},{say:L1},LS,...TASTE_Q,{say:""},{say:L3}]:[{say:L0},{say:L1},LS,{say:L2},{say:L3}];
+  const STEPS=ageOnly?[AGE]:quizOnly?[...TASTE_Q,{say:""}]:!ageOk()?[AGE,...(quiz?[{say:L0},{say:L1},LS,...TASTE_Q,{say:""},{say:L3}]:[{say:L0},{say:L1},LS,{say:L2},{say:L3}])]:quiz?[{say:L0},{say:L1},LS,...TASTE_Q,{say:""},{say:L3}]:[{say:L0},{say:L1},LS,{say:L2},{say:L3}];
   // the sign-in step is skipped for signed-in people, inside the phone app, and for 7 days after "Continue as guest"
   const skipSign=()=>!!(S.fbUser||S.realUser)||document.documentElement.classList.contains("inapp")||Date.now()-(+tGet("winear.guestAt")||0)<7*864e5;
   const ans={colors:[]};let skipped=false,saved=false;
@@ -4840,6 +4845,9 @@ function dzWelcome(opt){
   function line(n){i=n;clearTimeout(timer);clearTimeout(talk);
     const st=STEPS[i];
     if(st.sign&&skipSign())return line(i+1);
+    el.classList.toggle("dz-age",!!st.age);
+    if(st.age){el.querySelector(".dz-bub").innerHTML=`<p>${st.say}</p>`;dots.forEach((d,k)=>d.classList.toggle("on",k<=i));
+      acts.innerHTML=`<button class="pri" data-age="yes">Yes, I'm 18 or older</button><button class="dz-opt" data-age="no">No, I'm under 18</button>`;acts.querySelector("button").focus();return}
     let txt=st.k?(pre?pre+" ":"")+st.say:st.say===L0?hello():st.say||thanks();if(st.k)pre="";
     if(st.say&&!st.k&&!st.sign&&pre&&STEPS[i-1]&&STEPS[i-1].sign){txt=pre+" "+txt;pre=""}
     if(!st.k&&!st.say)save();
@@ -4863,6 +4871,9 @@ function dzWelcome(opt){
     setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},300); // fly to the visitor right after the welcome
     try{if(openAsk)window.openChat();else{const fb=document.getElementById("chatBtn");if(fb){fb.classList.add("dz-hint");setTimeout(()=>fb.classList.remove("dz-hint"),3200);fb.focus()}}}catch(e){console.error(e)}}
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.age==="yes"){tSet("winear.age18",String(Date.now()));if(ageOnly){el.remove();if(opt.after)opt.after();return}return line(i+1)}
+    if(b.dataset.age==="no"){el.classList.add("dz-no");el.querySelector(".dz-bub").innerHTML="<p>Sorry, Winear.me is only for adults. Please come back when you are 18.</p>";acts.innerHTML="";dots.forEach(d=>d.classList.remove("on"));return}
+    if(el.classList.contains("dz-age")||el.classList.contains("dz-no"))return;
     if(b.classList.contains("dz-skip"))return close(false);
     if(b.hasAttribute("data-tskip"))return skipQuiz();
     const st=STEPS[i];
@@ -4879,7 +4890,7 @@ function dzWelcome(opt){
       if(b.dataset.tq){if(st.multi){const v=b.dataset.tq,on=ans.colors.includes(v);ans.colors=on?ans.colors.filter(x=>x!==v):[...ans.colors,v];b.setAttribute("aria-pressed",String(!on))}else answer(st.k,b.dataset.tq)}
       return}
     const a=b.dataset.dz;if(a==="next")line(Math.min(i+1,STEPS.length-1));else if(a)close(a==="ask")});
-  el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close(false)}});
+  el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();if(!el.classList.contains("dz-age")&&!el.classList.contains("dz-no"))close(false)}});
   el.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,inp=f.querySelector("input"),btn=f.querySelector("button");
     btn.disabled=true;btn.textContent="Sending…";const em=inp.value.trim();
     if(await sendEmailLink(em)){pre=`📬 I sent a sign-in link to <b>${esc(em)}</b>. Open it on this device when you like.`;line(i+1)}else{btn.disabled=false;btn.textContent="Send link";inp.focus()}});
@@ -5365,12 +5376,14 @@ window.dzWelcome=dzWelcome;
 const DZ_SVG=`<svg class="dz-fig" viewBox="40 40 240 400" role="img" aria-label="Dionysus, god of wine, smiling and swirling a cup of wine"><ellipse cx="150" cy="420" rx="90" ry="9" fill="#2A1A1E" opacity="0.08"/><path d="M92 150 L86 416" stroke="#8A5A3A" stroke-width="5" stroke-linecap="round"/><ellipse cx="92" cy="136" rx="11" ry="18" fill="#C9A34E"/><path d="M83 128 L101 144 M83 140 L101 128 M84 150 L100 136" stroke="#A8843A" stroke-width="1.5"/><path d="M92 156 Q80 160 78 172 Q88 170 92 160 Z M92 156 Q104 160 106 172 Q96 170 92 160 Z" fill="#4E7A3A"/><path d="M128 332 L124 404 H140 L146 332 Z" fill="#D59B72"/><path d="M154 332 L160 404 H176 L172 332 Z" fill="#D59B72"/><path d="M118 402 H144 A5 5 0 0 1 144 412 H114 A5 5 0 0 1 118 402 Z" fill="#7A4E30"/><path d="M156 402 H182 A5 5 0 0 1 186 412 H156 A5 5 0 0 1 156 402 Z" fill="#7A4E30"/><path d="M126 386 L142 380 M126 394 L142 388 M158 380 L174 386 M158 388 L174 394" stroke="#7A4E30" stroke-width="2.5"/><path d="M110 188 Q150 178 190 188 L198 336 Q150 346 102 336 Z" fill="#FFFDF8" stroke="#E2D8C6" stroke-width="2"/><path d="M128 290 L124 336 M150 292 V340 M172 290 L176 336" stroke="#E2D8C6" stroke-width="2"/><path d="M108 186 Q96 240 104 304 L119 300 Q112 240 122 196 Z" fill="#8E1219"/><path d="M112 182 Q128 175 142 180 L198 300 Q192 322 176 324 L116 210 Z" fill="#B3141F"/><path d="M130 196 L178 300 M146 186 L192 286" stroke="#8E1219" stroke-width="2" opacity="0.6"/><path d="M106 262 Q150 271 196 262 L196 271 Q150 280 106 271 Z" fill="#C9A34E"/><path d="M112 196 Q94 230 92 270" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="92" cy="276" r="10" fill="#D59B72"/><path d="M188 194 Q220 180 230 138" stroke="#D59B72" stroke-width="17" stroke-linecap="round" fill="none"/><g class="dz-cup"><path d="M212 92 H250 Q248 118 231 121 Q214 118 212 92 Z" fill="#C9A34E"/><ellipse cx="231" cy="93" rx="19" ry="4" fill="#8E1219"/><path d="M213 97 Q200 96 202 106 Q204 114 215 110 M249 97 Q262 96 260 106 Q258 114 247 110" stroke="#C9A34E" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="228" y="120" width="6" height="7" fill="#A8843A"/><ellipse cx="231" cy="128" rx="10" ry="3" fill="#A8843A"/></g><circle cx="231" cy="134" r="10" fill="#D59B72"/><rect x="140" y="148" width="20" height="26" fill="#C48A62"/><ellipse cx="150" cy="118" rx="30" ry="34" fill="#D59B72"/><circle cx="124" cy="100" r="12" fill="#4A2E22"/><circle cx="135" cy="86" r="12" fill="#4A2E22"/><circle cx="150" cy="82" r="13" fill="#4A2E22"/><circle cx="165" cy="86" r="12" fill="#4A2E22"/><circle cx="176" cy="100" r="12" fill="#4A2E22"/><circle cx="121" cy="116" r="9" fill="#4A2E22"/><circle cx="179" cy="116" r="9" fill="#4A2E22"/><path d="M122 122 Q123 158 150 162 Q177 158 178 122 Q170 142 150 144 Q130 142 122 122 Z" fill="#4A2E22"/><path d="M134 108 Q140 105 146 108 M154 108 Q160 105 166 108" stroke="#4A2E22" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M136 116 Q140 112 144 116 M156 116 Q160 112 164 116" stroke="#2A1A1E" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M150 116 Q147 125 152 127" stroke="#B07A54" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="133" cy="128" r="5" fill="#D9735E" opacity="0.35"/><circle cx="167" cy="128" r="5" fill="#D9735E" opacity="0.35"/><g class="dz-mouth"><ellipse cx="150" cy="139" rx="8" ry="5.5" fill="#5A1A1E"/><ellipse cx="150" cy="142" rx="4.5" ry="2" fill="#D9735E"/></g><path d="M118 94 Q150 74 182 94" stroke="#3E6B30" stroke-width="3" fill="none"/><path d="M120 92 Q112 80 120 74 Q126 84 120 92 Z" fill="#4E7A3A"/><path d="M134 82 Q128 68 138 64 Q142 76 134 82 Z" fill="#5E8C46"/><path d="M150 78 Q146 63 154 60 Q158 72 150 78 Z" fill="#4E7A3A"/><path d="M166 82 Q162 68 172 66 Q174 78 166 82 Z" fill="#5E8C46"/><path d="M180 92 Q182 78 190 76 Q190 88 180 92 Z" fill="#4E7A3A"/><circle cx="114" cy="104" r="4" fill="#5B2A6B"/><circle cx="120" cy="106" r="4" fill="#6E3A80"/><circle cx="116" cy="111" r="4" fill="#5B2A6B"/><circle cx="111" cy="98" r="4" fill="#6E3A80"/><circle cx="117" cy="99" r="4" fill="#5B2A6B"/><circle cx="184" cy="104" r="4" fill="#5B2A6B"/><circle cx="189" cy="98" r="4" fill="#6E3A80"/><circle cx="183" cy="98" r="4" fill="#5B2A6B"/><circle cx="182" cy="110" r="4" fill="#6E3A80"/></svg>`;
 
 (function(){
-  if(/[?&](w|tour|r)=/.test(location.search))return; // shared Gold page or tour link: no welcome over it
+  const ageOk=()=>{try{return!!localStorage.getItem("winear.age18")}catch{return false}};
+  if(/[?&](w|tour|r)=/.test(location.search)){if(!ageOk())window.dzWelcome({ageOnly:true});return} // shared link: no welcome over it, only the 18+ question
   // asked until answered or skipped once on this browser; ?taste shows the questions again
   let had=null,seen=null;try{had=localStorage.getItem("winear.taste");seen=localStorage.getItem("winear-welcome")}catch{}
   const ask=/[?&]taste\b/.test(location.search)||!had;
   // Dionysus welcomes only on the first visit on this browser (or with ?taste / ?welcome); afterwards the map zooms straight to the visitor
-  if(seen&&!/[?&](taste|welcome)\b/.test(location.search)){setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},600);return}
+  const go=()=>setTimeout(()=>{try{window.dzLocate&&window.dzLocate()}catch(e){console.error(e)}},600);
+  if(seen&&!/[?&](taste|welcome)\b/.test(location.search)){if(!ageOk())window.dzWelcome({ageOnly:true,after:go});else go();return}
   window.dzWelcome({quiz:ask});
 })();
 

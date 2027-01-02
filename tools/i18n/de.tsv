@@ -1453,27 +1453,6 @@
 1502	QR-Code des Weinguts
 1503	Ihr QR-Code
 1505	QR-Code · {0}
-1507	Restaurant hinzufügen
-1508	Mein Weingut bearbeiten
-1509	Eintrag aus öffentlichen Informationen erstellt; die Markierung zeigt das ungefähre Gebiet.
-1510	Ist das Ihr Weingut?
-1511	Kostenlos übernehmen: Geschichte, Weine, Fotos und Veranstaltungen hinzufügen.
-1512	Weingut übernehmen
-1513	✓ Anfrage gesendet
-1514	Der Administrator prüft die Anfrage und verknüpft die Seite mit Ihrem Konto.
-1515	Kostenlos übernehmen: Speisekarte, Weinkarte, Fotos und Öffnungszeiten hinzufügen.
-1516	Restaurant übernehmen
-1517	Melden Sie sich an, um Ihr Weingut zu übernehmen.
-1518	Um Ihr Weingut zu übernehmen, öffnen Sie winear.me im Browser Ihres Telefons und melden Sie sich an.
-1519	Ihr Konto hat bereits ein Weingut. Bitten Sie den Administrator, ein zweites hinzuzufügen.
-1520	Ein Dokument, das zeigt, dass das Weingut Ihnen gehört
-1521	Eine Strom- oder Telefonrechnung, ein Steuer- oder Firmendokument oder eine Betriebserlaubnis auf den Namen des Weinguts. Foto oder PDF, bis 4 MB. Beträge und Nummern dürfen Sie abdecken.
-1522	Wir prüfen es mit Hilfe von KI und löschen es 30 Tage nach der Entscheidung.
-1523	Bitte fügen Sie ein Dokument hinzu, das zeigt, dass das Weingut Ihnen gehört.
-1524	Ein Dokument, das zeigt, dass das Restaurant Ihnen gehört
-1525	Eine Strom- oder Telefonrechnung, ein Steuer- oder Firmendokument oder eine Betriebserlaubnis auf den Namen des Restaurants. Foto oder PDF, bis 4 MB. Beträge und Nummern dürfen Sie abdecken.
-1526	Bitte fügen Sie ein Dokument hinzu, das zeigt, dass das Restaurant Ihnen gehört.
-1527	Bevor wir anfangen, eine Frage: Sind Sie 18 Jahre oder älter?
-1528	Ja, ich bin 18 oder älter
-1529	Nein, ich bin unter 18
-1530	Entschuldigung, Winear.me ist nur für Erwachsene. Bitte kommen Sie wieder, wenn Sie 18 sind.
+1531	Flaschenfarbe = der Wein, für den jedes Weingut am bekanntesten ist. Die meisten Einträge stammen aus offenen Kartendaten:
+1533	Eintrag aus öffentlichen Informationen; Kartenposition aus offenen Kartendaten (
+1537	Die schattierte Umrandung ist ungefähr und um die Weingüter dieser Region auf der Karte gezogen; sie ist keine offizielle Grenze.

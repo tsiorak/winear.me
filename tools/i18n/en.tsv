@@ -1,5 +1,4 @@
 0	! You're signed in.
-1	). Is this your winery? Sign in and tap Account → I’m a winery to add your story, wines and events.
 2	+ VAT
 3	, any future date and any CVC. No real money moves.
 4	, like tastings, festivals or harvests?
@@ -83,7 +82,6 @@
 82	Booking requests
 83	Booking updated.
 84	Bosnia and Herzegovina
-85	Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data:
 86	Brief description of the winery
 87	Bronze
 88	Bubbles make everything better!
@@ -334,7 +332,6 @@
 338	Link to the official website
 339	Links for visit requests or inquiries
 340	Links to social media and communication channels
-341	Listing prepared from public information; the map pin shows the approximate area. Is this your winery? Sign in and tap Account → I’m a winery to manage this page.
 342	Listing prepared from public map data (
 343	Loading followers…
 344	Loading your billing…
@@ -1508,3 +1505,14 @@
 1528	Yes, I'm 18 or older
 1529	No, I'm under 18
 1530	Sorry, Winear.me is only for adults. Please come back when you are 18.
+1531	Bottle colour = the wine each estate is best known for. Most listings come from open map data:
+1532	Events guy
+1533	Listing prepared from public information; map position from open map data (
+1534	Open tasks where you are tagged, and new answers from AI agents
+1535	Task manager
+1536	The page could not load. Please try again.
+1537	The shaded outline is approximate, drawn around the wineries of this region on the map; it is not an official boundary.
+1538	Wine events near you: open
+1539	Your request is saved, but the document didn't go through: {0} Please choose it again and tap Send.
+1540	Your restaurant is saved, but the document didn't go through: {0} Please write to us, or add the restaurant again.
+1541	tkm-{0}

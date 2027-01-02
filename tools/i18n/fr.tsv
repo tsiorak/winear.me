@@ -1453,27 +1453,6 @@
 1502	Code QR du domaine
 1503	Votre code QR
 1505	Code QR · {0}
-1507	Ajouter votre restaurant
-1508	Modifier mon domaine
-1509	Fiche préparée à partir d’informations publiques ; l’épingle indique la zone approximative.
-1510	C’est votre domaine ?
-1511	Revendiquez-le gratuitement : ajoutez votre histoire, vos vins, photos et événements.
-1512	Revendiquer ce domaine
-1513	✓ Demande envoyée
-1514	L’administrateur vérifiera et reliera cette page à votre compte.
-1515	Revendiquez-le gratuitement : ajoutez menu, carte des vins, photos et horaires.
-1516	Revendiquer ce restaurant
-1517	Connectez-vous pour revendiquer votre domaine.
-1518	Pour revendiquer votre domaine, ouvrez winear.me dans le navigateur de votre téléphone et connectez-vous.
-1519	Votre compte a déjà un domaine. Demandez à l’administrateur d’en ajouter un second.
-1520	Un document qui montre que le domaine est à vous
-1521	Une facture d’électricité ou de téléphone, un document fiscal ou de société, ou une licence d’exploitation, au nom du domaine. Photo ou PDF, 4 Mo maximum. Vous pouvez masquer montants et numéros.
-1522	Nous le vérifions avec l’aide de l’IA et le supprimons 30 jours après la décision.
-1523	Veuillez ajouter un document qui montre que le domaine est à vous.
-1524	Un document qui montre que le restaurant est à vous
-1525	Une facture d’électricité ou de téléphone, un document fiscal ou de société, ou une licence d’exploitation, au nom du restaurant. Photo ou PDF, 4 Mo maximum. Vous pouvez masquer montants et numéros.
-1526	Veuillez ajouter un document qui montre que le restaurant est à vous.
-1527	Avant de commencer, une question : avez-vous 18 ans ou plus ?
-1528	Oui, j’ai 18 ans ou plus
-1529	Non, j’ai moins de 18 ans
-1530	Désolé, Winear.me est réservé aux adultes. Revenez quand vous aurez 18 ans.
+1531	Couleur de la bouteille = le vin pour lequel chaque domaine est le plus connu. La plupart des fiches proviennent de données cartographiques ouvertes :
+1533	Fiche préparée à partir d’informations publiques ; position sur la carte issue de données cartographiques ouvertes (
+1537	Le contour ombré est approximatif, tracé autour des domaines de cette région sur la carte ; ce n’est pas une limite officielle.

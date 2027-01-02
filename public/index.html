@@ -1199,7 +1199,14 @@ const tierOf=id=>{const g=id&&S.gold&&S.gold[id];return g&&g.active?(TIERS.inclu
 const tierAtLeast=(id,t)=>TIERS.indexOf(tierOf(id))>=TIERS.indexOf(t);
 // public card: paid features show while the plan is on; listings without an owner show what they have
 const showT=(w,t)=>!w.managed||TIERS.indexOf(w.tier||"free")>=TIERS.indexOf(t);
+// all() is cached until the end of the current task (35,000 wineries: rebuilding it on every call was too slow);
+// anything that changes the lists calls allDirty() or simply runs in a later task
+function allDirty(){all.c=null;all.m=null}
 function all(){
+  if(all.c)return all.c;
+  const r=allBuild();all.c=r;all.m=null;queueMicrotask(allDirty);return r;
+}
+function allBuild(){
   const live=S.live||{},ids=new Set(),base=[];
   for(const w of S.catalog){ids.add(w.id);const o=live[w.id];
     if(!o){base.push(w);continue}
@@ -1230,7 +1237,7 @@ function soonIcon(base,key){
     html:`<div class="soonw">${o.html}<i class="sb"></i><i class="sb"></i><i class="sb"></i><i class="sb"></i><i class="sb"></i></div>`});
 }
 const SOON_TXT={event:"🍷 Event in the next 7 days",tour:"🚌 Wine tour in the next 7 days",both:"🍷 Event and wine tour in the next 7 days"};
-function drawMarkers(){
+function drawMarkers(){allDirty();
   markers.clearLayers();
   const z=map.getZoom(),pb=map.getBounds().pad(.3),T=TILES,pts=[];
   const summary=!S.allLoaded&&T.idx&&(z<TILE_MINZ)&&!nActive();
@@ -1263,7 +1270,7 @@ function drawGroup(g,z){
 }
 let drawT=0;
 map.on("moveend",()=>{clearTimeout(drawT);drawT=setTimeout(()=>{drawMarkers();loadView()},120)});
-const find=id=>all().find(w=>w.id===id);
+const find=id=>{const a=all();if(!all.m||all.m.a!==a){all.m=new Map(a.map(w=>[w.id,w]));all.m.a=a}return all.m.get(id)};
 
 /* ---------- wine areas (PDO) & filters ---------- */
 let ZONES=[];
@@ -1299,9 +1306,10 @@ const nActive=()=>S.f.areas.size+S.f.cols.size+S.f.prices.size+S.f.countries.siz
 function drawZones(){
   zoneLayer.clearLayers();
   const show=ZONES.filter(z=>S.f.areas.has(z.id)||(S.f.showAll&&(!S.f.countries.size||S.f.countries.has(z.country))));
+  const many=show.length>150,rd=many?(drawZones.cv||(drawZones.cv=L.canvas({padding:.3}))):undefined; // hundreds of areas: one canvas, not SVG
   for(const z of show){
     const sel=S.f.areas.has(z.id);
-    L.geoJSON(z.geometry,{style:{color:z.col,weight:sel?2.5:1.5,fillColor:z.col,fillOpacity:sel?.32:.2,opacity:.9}})
+    L.geoJSON(z.geometry,{renderer:rd,style:{color:z.col,weight:sel?2.5:1.5,fillColor:z.col,fillOpacity:sel?.32:.2,opacity:.9}})
       .bindTooltip(`<b>${esc(zlabel(z))}</b> · ${esc(z.country)}<br>${esc(z.wines)}`,{sticky:true})
       .on("click",()=>openArea(z.id)).addTo(zoneLayer);
   }
@@ -1387,17 +1395,29 @@ function renderArea(){
    <div class="acts" style="margin-bottom:14px"><button class="btn ${sel?"on":""}" data-areafilter="${z.id}">${sel?"✓ Showing only this area":"Show only wineries in this area"}</button></div>
    <h3 style="font-size:22px;margin:6px 0 4px">Wineries here (${inside.length})</h3>
    ${inside.map(w=>`<button class="alist" data-open="${esc(w.id)}">${esc(w.name)}<small>${esc(w.region)}</small></button>`).join("")||'<p class="empty">No wineries on the map in this area yet.</p>'}
-   <p class="note">${z.approx?"The shaded outline is approximate, drawn around the main wine villages of the area.":"The appellation covers the whole island."}</p></div>`,"area");
+   <p class="note">${z.auto?"The shaded outline is approximate, drawn around the wineries of this region on the map; it is not an official boundary.":z.approx?"The shaded outline is approximate, drawn around the main wine villages of the area.":"The appellation covers the whole island."}</p></div>`,"area");
 }
 $("#panel").addEventListener("click",e=>{const b=e.target.closest("[data-areafilter]");if(!b)return;const k=b.dataset.areafilter;
   if(S.f.areas.has(k))S.f.areas.delete(k);else S.f.areas.add(k);applyFilters(S.f.areas.has(k))});
+const zoneOf=(z,i)=>{let x0=180,y0=90,x1=-180,y1=-90;const polys=z.geometry.type==="Polygon"?[z.geometry.coordinates]:z.geometry.coordinates;
+    for(const p of polys)for(const[x,y]of p[0]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    return{...z,bb:[x0,y0,x1,y1],col:zcol(i)}};
 Promise.all(["pdo.json?v=20261125a","areas-europe.json?v=20261125a"].map(u=>fetch(u,{cache:"no-cache"}).then(r=>r.json()).catch(()=>[]))).then(([gr,eu])=>{
   const d=gr.map(z=>({kind:"PDO",country:"Greece",...z})).concat(eu);
-  ZONES=d.map((z,i)=>{let x0=180,y0=90,x1=-180,y1=-90;const polys=z.geometry.type==="Polygon"?[z.geometry.coordinates]:z.geometry.coordinates;
-    for(const p of polys)for(const[x,y]of p[0]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-    return{...z,bb:[x0,y0,x1,y1],col:zcol(i)}});
+  ZONES=d.map(zoneOf).concat(ZONES.filter(z=>z.auto));
   zcache.clear();applyFilters();
 }).catch(()=>{});
+/* ~1,900 more wine regions around the world, outlined around their wineries (areas-world.json, ~220 KB):
+   loaded only when someone opens Filters, the full list or an area, not for every visitor. */
+function loadWorldAreas(){
+  if(loadWorldAreas.p)return loadWorldAreas.p;
+  return loadWorldAreas.p=fetch("areas-world.json?v=20270102a").then(r=>r.ok?r.json():[]).then(list=>{
+    const have=new Set(ZONES.map(z=>z.id)),n=ZONES.length;
+    ZONES=ZONES.concat(list.filter(z=>z&&z.geometry&&!have.has(z.id)).map((z,i)=>zoneOf(z,n+i)));
+    zcache.clear();if(!$("#fsheet").hidden)renderFilters();if(S.f.showAll||S.f.areas.size)applyFilters();
+  }).catch(()=>{loadWorldAreas.p=null});
+}
+window.loadWorldAreas=loadWorldAreas;
 
 /* ---------- legend ---------- */
 /* ---------- Winear.me social pages ---------- */
@@ -1409,7 +1429,7 @@ const WM_LOGO={Instagram:'<svg width="22" height="22" viewBox="0 0 24 24" aria-h
 const socialTop=()=>`<nav class="soct" aria-label="Winear.me on social media">${WM_SOCIAL.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}" title="Follow us on ${n}">${WM_LOGO[n]}</a>`).join("")}</nav>`;
 document.querySelector(".bar .sp").innerHTML=socialTop();
 document.body.insertAdjacentHTML("beforeend",socialTop().replace('class="soct"','class="soct soct-m"').replace(/igg/g,"iggm"));
-$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Wineries outside Europe and the USA are fictional samples. US winery data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
+$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Most listings come from open map data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -1508,13 +1528,13 @@ function renderWinery(){
     const en=String(w.story||"").trim(),el=showT(w,"bronze")?String(w.story_el||"").trim():"",both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
     const txt=lang==="el"?w.story_el:w.story;
     const gfull=w.gold?`<button type="button" class="gfull" data-gpage="${esc(w.id)}"><span aria-hidden="true" style="font-size:22px">✦</span><span><b>Open the full winery page</b><small>Photos, videos, offers and news</small></span><span class="ar" aria-hidden="true">→</span></button>`:"";
-    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${facBlock(w)}${galBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${window.restNear?.(w)||""}${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area.</p>'+claimBox(w):'<p class="note">Sample winery for the prototype.</p>'}`;
+    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${facBlock(w)}${galBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${window.restNear?.(w)||""}${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real&&w.ll?'<p class="note">Listing prepared from public information; map position from open map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area.</p>'+claimBox(w):'<p class="note">Sample winery for the prototype.</p>'}`;
   }
   const promo=w.tier==="gold"||!w.managed;
   if(S.tab==="wines")body=(w.wines||[]).length?(promo?[...w.wines].sort((a,b)=>!!b.feat-!!a.feat):w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
     return`<div class="wine${fbS?" sv":""}${img?" hasimg":""}">${img?`<button class="bt" data-zoom="${esc(w.id)}|w_${esc(x.wid)}" aria-label="Bigger photo of ${esc(x.name)}"><img src="${img}" alt=""></button>`:`<i style="background:${TYPECOL[x.type]||"#999"}"></i>`}<div><b>${esc(x.name)}</b>${promo&&x.feat?'<span class="feat">★ Featured</span>':""}<span class="t">${esc(x.type)}${x.vintage?" · "+esc(x.vintage):""}</span></div><div class="pr">${x.prices&&x.prices.length>1?"from ":""}${esc(money(x.price,x.cur))}</div>${fbS?`<button class="svbtn ${sv?"on":""}" data-svwine="${esc(k)}" aria-pressed="${sv}" aria-label="${sv?"Remove from":"Save to"} my account: ${esc(x.name)}" title="${sv?"Saved":"Save wine"}">${sv?"★":"☆"}</button>`:""}<div class="n">${esc(x.notes)}</div>${vivinoLine(w,x)}${priceList(x)}</div>`}).join(""):'<p class="empty">No wines listed yet.</p>';
   if(S.tab==="events"){const evs=[...(w.events||[])].filter(e=>e&&e.start).sort((a,b)=>new Date(a.start)-new Date(b.start));const up=evs.filter(e=>new Date(e.end||e.start)>=NOW);if(promo)up.sort((a,b)=>!!b.feat-!!a.feat);body=up.length?up.map(e=>evCard(w,e,false)).join(""):'<p class="empty">No upcoming events.</p>'}
-  const hd=`<div class="ph${cover?" cov":""}"${cover?` style="background-image:linear-gradient(180deg,#0000 0%,#0008 50%,#000d),url('${cover}')"`:""}><button class="x" aria-label="Close">×</button>${cover?`<button class="czoom" data-zoom="${esc(w.id)}|cover" aria-label="Bigger cover photo"></button>`:""}<div class="tt">${logo?`<img class="logo" src="${logo}" alt="">`:""}<div><h2>${esc(w.name)}</h2><div class="sub">${esc(w.region)} · ${esc(w.country)}</div></div></div>${meta}</div>`;
+  const hd=`<div class="ph${cover?" cov":""}"${cover?` style="background-image:linear-gradient(180deg,#0000 0%,#0008 50%,#000d),url('${cover}')"`:""}><button class="x" aria-label="Close">×</button>${cover?`<button class="czoom" data-zoom="${esc(w.id)}|cover" aria-label="Bigger cover photo"></button>`:""}<div class="tt">${logo?`<img class="logo" src="${logo}" alt="">`:""}<div><h2>${esc(w.name)}</h2><div class="sub">${w.region&&w.region!==w.country?esc(w.region)+" · ":""}${esc(w.country)}</div></div></div>${meta}</div>`;
   show(hd+`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</div><div class="pb">${body}</div>`,"winery");
 }
 
@@ -1718,19 +1738,26 @@ async function decide(id,st){
   }catch{toast("Could not update.")}
 }
 
-function rerender(){window.dzHello?.();updateBadge();window.joinSync?.();window.newsCheck?.();window.gpRefresh?.();if(typeof newsBadge==="function"&&$("#newsBtn"))newsBadge();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea();window.toursRerender?.();window.restRerender?.()}
+function rerender(){allDirty();window.dzHello?.();updateBadge();window.joinSync?.();window.newsCheck?.();window.gpRefresh?.();if(typeof newsBadge==="function"&&$("#newsBtn"))newsBadge();if(S.view==="winery")renderWinery();else if(S.view==="events")renderEvents();else if(S.view==="plans")renderPlans();else if(S.view==="admin")renderAdmin();else if(S.view==="area")renderArea();window.toursRerender?.();window.restRerender?.()}
 function updateBadge(){const n=Object.values(S.requests).filter(r=>r.status==="pending").length;const b=$("#adminBadge");b.hidden=!(S.owner&&n);b.textContent=n}
 
 /* ---------- search ---------- */
 const q=$("#q"),res=$("#results");
-q.addEventListener("focus",()=>{if(!S.allLoaded)ensureAll().catch(()=>{})}); // search covers every winery: fetch them when the box is used
+q.addEventListener("focus",()=>{if(!S.allLoaded&&TILES.off)ensureAll().catch(()=>{})}); // search covers every winery: fetch them when the box is used
 q.addEventListener("input",()=>{const t=q.value.trim().toLowerCase();if(!t){res.style.display="none";return}
   // best matches first: exact name, name starts with it, a word in the name starts with it, name contains it, then place
   const fold=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),ft=fold(t);
   const rank=w=>{const n=fold(w.name);if(n===ft)return 0;if(n.startsWith(ft))return 1;if((" "+n).includes(" "+ft))return 2;if(n.includes(ft))return 3;return fold(w.region+" "+w.country).includes(ft)?4:9};
-  const hits=all().map(w=>[rank(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].name.length-b[1].name.length).slice(0,8).map(([k,w])=>[k,`<button data-open="${esc(w.id)}">${esc(w.name)}<small>${esc(w.region)}, ${esc(w.country)}</small></button>`]);
+  const hits=all().map(w=>[rank(w),w]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].name.length-b[1].name.length).slice(0,8).map(([k,w])=>[k,`<button data-open="${esc(w.id)}">${esc(w.name)}<small>${w.region&&w.region!==w.country?esc(w.region)+", ":""}${esc(w.country)}</small></button>`]);
   const rs=window.restFind?.(ft,fold)||[];
   res.innerHTML=hits.slice(0,rs.length?6:8).concat(rs).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("")||'<div class="empty" style="padding:14px">No matches</div>';res.style.display="block"});
+// 35,000 wineries: the server searches them and sends the best 20; local results show at once meanwhile
+const SRCH={done:new Set(),t:0};
+q.addEventListener("input",()=>{const t=q.value.trim();if(S.allLoaded||TILES.off||t.length<2)return;
+  const k=t.toLowerCase();if(SRCH.done.has(k))return;clearTimeout(SRCH.t);
+  SRCH.t=setTimeout(()=>fetch("/api/wineries/search?n=20&q="+encodeURIComponent(t)).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d)return;SRCH.done.add(k);if(SRCH.done.size>300)SRCH.done.clear();
+    if(addWineries(d.list||[])&&q.value.trim().toLowerCase()===k)q.dispatchEvent(new Event("input"))}).catch(()=>{}),180)});
 res.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(!b)return;res.style.display="none";q.value="";openWinery(b.dataset.open,true)});
 q.addEventListener("keydown",e=>{if(e.key==="Enter"){res.querySelector("button")?.click()}});
 document.addEventListener("click",e=>{if(!e.target.closest(".search"))res.style.display="none"});
@@ -1901,7 +1928,7 @@ async function ask(text){
   const food=!!window.restAsked?.(text)&&!/\bevents?\b|εκδηλωσ/.test(q.t);if(food)q.events=false;
   if(chat.ai&&!q.events&&!q.near&&!q.view&&await askAI(has1||food))return maybeAskFeedback();
   if(food){let loc=null;if(q.near){const wait=say(`<p class="note">Finding your location…</p>`,"bot",false);loc=await getLoc();wait.remove()}await window.restAnswer(text,q,loc)}
-  else await askRules(text,q);
+  else{if(!S.allLoaded)await ensureAll().catch(()=>{});await askRules(text,q)}
   maybeAskFeedback();
 }
 function maybeAskFeedback(){
@@ -1923,7 +1950,8 @@ async function askAI(canSearch){
     const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:chat.hist,lang:(window.WL&&WL.lang)||"en"})});
     const d=await r.json().catch(()=>({}));wait.remove();
     if(!r.ok||!d.reply){if(canSearch)return false;say(`<p>${esc(d.error||"Dionysus is resting.")} Meanwhile I can still search the map for you:</p>${chips(SUGG.slice(0,3))}`,"bot",false);return true}
-    const ws=(d.ids||[]).map(id=>all().find(w=>w.id===id)).filter(Boolean);
+    if(Array.isArray(d.items)&&d.items.length)addWineries(d.items);
+    const ws=(d.ids||[]).map(id=>find(id)).filter(Boolean);
     let extra="";
     if(ws.length){const id="s"+(++shownN);SHOWN.set(id,{ids:ws.map(w=>w.id),label:"Dionysus's picks"});
       extra=`<div class="clist">${ws.map(w=>`<button class="cres" data-copen="${esc(w.id)}"><i style="background:${(STYLES[w.style]||STYLES.red)[1]}"></i><span><b>${esc(w.name)}</b><small>${esc(w.region)}, ${esc(w.country)}</small></span></button>`).join("")}</div><div class="acts"><button class="btn pri" data-cmap="${id}">Show ${ws.length===1?"it":"all "+ws.length} on the map</button></div>`}
@@ -2035,15 +2063,31 @@ window.dzLocate=dzLocate;window.openChat=openChat;
 /* Wineries load by area: first a tiny summary (how many wineries per map square, for the circles),
    then the real wineries of the squares the visitor looks at: 200 km around them once Dionysus knows where they are,
    more when they scroll or zoom. Chat, filters, calendar, shared links, account and admin load everything first. */
-const WFILE="wineries.json?v=202611301300";
-function addWineries(list){let n=0;for(const w of list)if(!TILES.cat.has(w.id)){TILES.cat.add(w.id);S.catalog.push(w);n++}return n}
+const WFILE="wineries.json?v=202701020900";
+function addWineries(list){allDirty();let n=0;for(const w of list)if(!TILES.cat.has(w.id)){TILES.cat.add(w.id);S.catalog.push(w);n++}return n}
 function afterLoad(){drawMarkers();window.gpRefresh?.();if(!$("#fsheet").hidden)renderFilters();if(q.value.trim())q.dispatchEvent(new Event("input"))}
+// the hand-made wineries only (wines, prices, events: what the calendar needs) ~150 KB instead of the whole list
+function ensureMain(){
+  if(S.allLoaded||S.mainLoaded)return Promise.resolve();
+  if(TILES.main)return TILES.main;
+  return TILES.main=fetch("/api/wineries/main"+(TILES.idx?"?v="+TILES.idx.v:"")).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(d=>{addWineries(d);S.mainLoaded=true;afterLoad()}).catch(()=>{TILES.main=null;return ensureAll()});
+}
+// wineries by id (saved lists, shared links, chat picks, QR codes) without downloading everything
+async function fetchIds(ids){
+  const need=[...new Set(ids)].filter(id=>id&&typeof id==="string"&&!find(id));if(!need.length||S.allLoaded)return;
+  try{for(let i=0;i<need.length;i+=200){const r=await fetch("/api/wineries/byid?ids="+encodeURIComponent(need.slice(i,i+200).join(",")));
+      if(!r.ok)throw new Error(r.status);addWineries((await r.json()).list||[])}afterLoad()}
+  catch(e){return ensureAll().catch(()=>{})}
+}
+window.fetchIds=fetchIds;
 function ensureAll(){
   if(S.allLoaded)return Promise.resolve();
   if(TILES.all)return TILES.all;
   const slow=setTimeout(()=>toast("Fetching all wineries…"),700);
   return TILES.all=fetch(WFILE,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
     clearTimeout(slow);S.catalog=[];TILES.cat=new Set();addWineries(d);S.allLoaded=true;afterLoad()})
+    .then(()=>{loadWorldAreas()}) // the rule-based chat and filters look areas up by name
     .catch(e=>{clearTimeout(slow);TILES.all=null;toast("Wineries could not load. Check your connection.");throw e});
 }
 async function loadTiles(keys){
@@ -2075,13 +2119,18 @@ function loadAround(loc,km=200){if(S.allLoaded||!TILES.idx)return Promise.resolv
 window.loadAround=loadAround;window.ensureAll=ensureAll;window.__wn={S,TILES,map}; // for debugging in the browser console
 // features that search every winery wait for the full list (downloaded once, only when needed)
 const needAll=fn=>function(...a){if(S.allLoaded)return fn.apply(this,a);return ensureAll().then(()=>fn.apply(this,a),()=>{})};
-openFilters=needAll(openFilters);renderEvents=needAll(renderEvents);ask=needAll(ask);
-{const ow=openWinery;openWinery=function(id,fly){if(!find(id)&&!S.allLoaded)return ensureAll().then(()=>ow(id,fly),()=>{});return ow(id,fly)}}
-{const oc=openChat;openChat=function(...a){oc.apply(this,a);ensureAll().catch(()=>{})}}
-if(new URLSearchParams(location.search).get("w"))ensureAll().catch(()=>{}); // shared winery link: load everything at once
+const needMain=fn=>function(...a){if(S.allLoaded||S.mainLoaded)return fn.apply(this,a);return ensureMain().then(()=>fn.apply(this,a),()=>{})};
+// Filters count every winery: they load the whole list. The calendar needs only wineries with events (hand-made).
+// Dionysus with AI gets his picks from the server; only the search-based helper needs everything.
+openFilters=needAll(openFilters);renderEvents=needMain(renderEvents);
+{const of=openFilters;openFilters=function(...a){loadWorldAreas();return of.apply(this,a)}}
+{const oa=ask;ask=function(...a){if(S.allLoaded||chat.ai)return oa.apply(this,a);return ensureAll().then(()=>oa.apply(this,a),()=>{})}}
+{const ow=openWinery;openWinery=function(id,fly){if(!find(id)&&!S.allLoaded)return fetchIds([id]).then(()=>find(id)?ow(id,fly):ensureAll().then(()=>ow(id,fly)),()=>{});return ow(id,fly)}}
+{const oc=openChat;openChat=function(...a){oc.apply(this,a);if(!chat.ai)ensureAll().catch(()=>{})}}
+{const sw=new URLSearchParams(location.search).get("w");if(sw)fetchIds([sw])} // shared winery link: just that winery
 fetch("/api/wineries/index",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   if(!d||!Array.isArray(d.tiles))throw new Error("bad index");TILES.idx=d;drawMarkers();loadView();
-}).catch(e=>{console.warn("area loading off:",e);ensureAll().catch(()=>{})}); // no area service (e.g. the Claude prototype page): load the whole file as before
+}).catch(e=>{console.warn("area loading off:",e);TILES.off=true;ensureAll().catch(()=>{})}); // no area service (e.g. the Claude prototype page): load the whole file as before
 
 /* ---------- sign-in ---------- */
 let entered=false;try{entered=sessionStorage.getItem("winear-in")==="1"}catch{}
@@ -2214,7 +2263,8 @@ async function toggleSaved(field,key){
 const ac=$("#acctDlg");
 const AC_FIELDS={acName:"name",acFirst:"firstName",acLast:"lastName",acOrg:"organization",acPhone:"phone",acPlace:"place",acAbout:"about"};
 function openAccount(){
-  if(!S.allLoaded)return ensureAll().then(openAccount,()=>{});
+  if(!S.allLoaded&&!openAccount.got){const p=S.profile||{},ids=[...(p.savedWineries||[]),...[...(p.savedWines||[]),...(p.savedEvents||[])].map(k=>String(k).split("|")[0])];
+    return fetchIds(ids).then(()=>ensureMain()).then(()=>{openAccount.got=1;openAccount();setTimeout(()=>{openAccount.got=0},0)},()=>{})}
   const u=S.fbUser;if(!u)return;const p=S.profile||{};
   const parts=String(u.displayName||"").trim().split(/\s+/);
   $("#acImg").src=/^https:\/\//.test(u.photoURL||"")?u.photoURL:"/icons/favicon.svg";
@@ -2445,7 +2495,7 @@ const reviveTs=v=>Array.isArray(v)?v.map(reviveTs):v&&typeof v==="object"?(typeo
 S.liveLocal={};
 // remember the owner's own just-saved version for a few minutes, so an older cached feed doesn't undo it on screen
 function liveTouched(id){if(!id||!S.live[id])return;S.liveLocal[id]={d:S.live[id],at:Date.now()};fetch("/api/live/refresh",{method:"POST"}).catch(()=>{})}
-function applyLive(wins,gold){
+function applyLive(wins,gold){allDirty();
   const now=Date.now();S.live=wins||{};
   for(const[id,o]of Object.entries(S.liveLocal))if(now-o.at<5*60e3)S.live[id]={...(S.live[id]||{}),...o.d};else delete S.liveLocal[id];
   if(S.myTeamDocs)for(const[id,d]of Object.entries(S.myTeamDocs))if(S.live[id])S.live[id].team=d.team;
@@ -3200,7 +3250,7 @@ function closeQr(){qrDlg.hidden=true;qrDlg.innerHTML="";qrBack?.focus?.();qrBack
 async function openQr(id){
   if(!id)return;let o;
   if(isRest(id))o=window.restQr(id);
-  else{if(!find(id)&&!S.allLoaded){try{await ensureAll()}catch{}}const w=find(id);if(w&&w.managed)o={name:w.name,sub:[w.region,w.country].filter(Boolean).join(", ")}}
+  else{if(!find(id)&&!S.allLoaded){try{await fetchIds([id])}catch{}}const w=find(id);if(w&&w.managed)o={name:w.name,sub:[w.region,w.country].filter(Boolean).join(", ")}}
   if(!o)return toast("The QR code is ready when the page is live on the map.");
   let src;try{src=await qrSticker(id,o)}catch(e){console.warn(e);return toast("Couldn't make the QR code. Please try again.")}
   qrBack=document.activeElement;qrPrint.src=src;
@@ -3227,7 +3277,7 @@ const gp=document.createElement("section");gp.className="gp";gp.id="goldPage";gp
 const qsW=()=>{const w=new URLSearchParams(location.search).get("w");return isRest(w)?null:w};
 function openGoldPage(id,push){
   if(isRest(id))return window.restOpen(id,true);
-  if(!find(id)&&!S.allLoaded)return ensureAll().then(()=>openGoldPage(id,push),()=>{});
+  if(!find(id)&&!S.allLoaded)return fetchIds([id]).then(()=>openGoldPage(id,push),()=>{});
   const w=find(id);if(!w)return toast("This winery isn't on the map right now.");
   const preview=!isGold(id);if(preview&&!canEdit(id)){openWinery(id,true);return}
   if(E){closeEditor();if(E)return}

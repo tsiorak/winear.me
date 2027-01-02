@@ -2377,6 +2377,7 @@ async function claimApi(path,body){
   const t=await S.fbUser.getIdToken();const r=await fetch("/api/claim/"+path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+t,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});
   let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||"Something went wrong. Please try again.");return j;
 }
+window.claimB64=claimB64;window.claimApi=claimApi;
 /* ---------- "I'm a winery" request ---------- */
 const wd=$("#wineryDlg");
 const wdKind=()=>wd.querySelector("input[name=wdKind]:checked").value;
@@ -5157,6 +5158,8 @@ window.dzWelcome=dzWelcome;
        <label for="nrN">Restaurant name</label><input type="text" id="nrN" list="nrL" maxlength="120" required autocomplete="off" value="${esc(r?r.n:"")}"><datalist id="nrL">${(R.list||[]).map(x=>`<option value="${esc(x.n)}">${esc(x.town)}</option>`).join("")}</datalist><p class="note" id="nrA" hidden></p>
        <div class="row"><div><label for="nrT">Town and region</label><input type="text" id="nrT" maxlength="120" required value="${esc(r?r.town:"")}"></div><div><label for="nrC">Country</label><input type="text" id="nrC" maxlength="60" required value="${r?"Greece":""}"></div></div>
        <div class="row"><div><label for="nrK">Cuisine</label><input type="text" id="nrK" maxlength="80" placeholder="e.g. Greek, seafood" value="${esc(r?r.c||"":"")}"></div><div><label for="nrP">Phone</label><input type="tel" id="nrP" maxlength="40" value="${esc((S.profile&&S.profile.phone)||"")}"></div></div>
+       <label for="nrD">A document that shows the restaurant is yours</label><p class="note" style="margin:0 0 6px">An electricity or phone bill, a tax or company document, or an operating licence, in the restaurant's name. A photo or a PDF, up to 4 MB. You may cover amounts and numbers.</p>
+       <input type="file" id="nrD" accept="image/*,application/pdf"><p class="note" style="margin-top:4px">We check it with the help of AI and delete it 30 days after the decision. <a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
        <label for="nrM">Message to the administrator</label><textarea id="nrM" maxlength="1000" placeholder="e.g. I am the owner. You can reach me at …"></textarea>
        <div class="acts"><button type="button" class="btn" id="nrX">Cancel</button><button type="submit" class="btn pri" id="nrS">Send and continue</button></div></form>`;
       const hit=()=>{const n=norm($("#nrN").value).trim(),c=(R.list||[]).filter(x=>norm(x.n)===n),t=norm($("#nrT").value);return c.find(x=>r&&x.id===r.id)||c.find(x=>t.includes(norm(x.town)))||(c.length===1&&!t?c[0]:null)};
@@ -5166,11 +5169,15 @@ window.dzWelcome=dzWelcome;
       $("#nrX").onclick=()=>{nd.hidden=true};
       $("#nrF").onsubmit=async e=>{e.preventDefault();const u=S.fbUser,v=i=>$(i).value.trim(),name=v("#nrN");
         if(!name)return $("#nrN").focus();if(!v("#nrT")){toast("Tell us where the restaurant is.");return $("#nrT").focus()}if(!v("#nrC")){toast("Tell us where the restaurant is.");return $("#nrC").focus()}
+        const file=$("#nrD").files[0];if(!file){toast("Please add a document that shows the restaurant is yours.");return $("#nrD").focus()}
+        let doc;try{doc=await window.claimB64(file)}catch(x){toast(x.message);return $("#nrD").focus()}
         const h=hit(),id="rs-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),d={name,region:v("#nrT"),country:v("#nrC"),cuisine:v("#nrK"),phone:v("#nrP"),status:"new",published:true,ownerUid:u.uid,cur:"EUR"};
         if(h){d.listId=h.id;if(h.p!=="area"){d.lat=h.lat;d.lng=h.lng}if(h.web)d.website=h.web}
         const b=$("#nrS");b.disabled=true;const ref=S.fs.collection("restaurants").doc(id),bt=S.fs.batch();
         bt.set(ref,{...d,createdAt:TS(),updatedAt:TS()});bt.set(ref.collection("private").doc("contact"),{email:u.email||"",name:(S.profile&&S.profile.name)||u.displayName||"",message:v("#nrM")});
-        try{await bt.commit();if(!R.mine.some(x=>x.id===id))R.mine.push({id,d});nd.hidden=true;toast("Sent! Now set your location and hours.");openX(id,okLL(d)?"hours":"location")}
+        try{await bt.commit();if(!R.mine.some(x=>x.id===id))R.mine.push({id,d});nd.hidden=true;
+          try{await window.claimApi("doc",{data:doc,rest:id})}catch(x){toast("Your restaurant is saved, but the document didn't go through: "+x.message+" Please write to us, or add the restaurant again.")}
+          toast("Sent! Now set your location and hours.");openX(id,okLL(d)?"hours":"location")}
         catch(err){console.warn(err);b.disabled=false;toast(err&&err.code==="permission-denied"?"Not allowed: please try signing in again.":"Couldn't send right now. Please try again later.")}};
       hideMenu();closeAccount();nd.hidden=false;(r?$("#nrT"):$("#nrN")).focus()})}
   window.newRestaurant=start;
@@ -5324,9 +5331,12 @@ window.dzWelcome=dzWelcome;
     let pr={};try{(await S.fs.collection("goldRequests").where("status","==","new").get()).docs.forEach(x=>{if(isRest(x.id))pr[x.id]=x.data()})}catch(e){console.warn("goldRequests",e.code||e)}
     const w=rs.filter(x=>x.d.status==="new"),rest=rs.filter(x=>x.d.status!=="new").sort((a,b)=>String(a.d.name).localeCompare(String(b.d.name))),ct={};
     await Promise.all(rs.map(x=>S.fs.collection("restaurants").doc(x.id).collection("private").doc("contact").get().then(d=>{ct[x.id]=d.exists?d.data():{}}).catch(()=>{ct[x.id]={}})));
-    await load();
+    await load();let chk={};try{chk=(await window.claimApi("checks")).checks||{}}catch(e){console.warn("claim checks",e)}
+    const docLine=x=>{const c=chk["r-"+x.id];if(!c)return x.d.status==="new"?'<p class="note">📄 No ownership document (sent before 2 Jan 2027, or it didn\'t go through).</p>':"";
+      const sc=typeof c.score==="number"?c.score:null,ok=c.status==="match",col=ok?"#1F6B41":sc===null?"#6b5a5f":"#A01D1D";
+      return`<div class="claimdoc" style="border-left:5px solid ${col}"><b style="color:${col}">📄 ${c.status==="reading"?"Reading the document…":sc===null?"Document not read automatically":ok?`Name match ${sc} % ✓`:`Name match ${sc} %: below 90 %, please check`}</b>${c.suspicious?' <b style="color:#A01D1D">· looks edited</b>':""}${c.personScore?`<small>The sender's own name is on it too (${c.personScore} %).</small>`:""}${c.found?`<small>${esc(c.found)}</small>`:""}${c.hasFile?`<button class="lnk" data-claimdoc="r-${esc(x.id)}">View the document</button>`:"<small>The file was deleted (30 days after the decision).</small>"}</div>`};
     const card=x=>{const c=ct[x.id]||{},a=x.d.listId&&listed(x.d.listId);return`<div class="req"><div class="person"><div><b>${esc(c.name||"Someone")}</b><small>${esc(c.email||"")}</small></div></div><b>${esc(x.d.name)}</b> · ${esc([x.d.region,x.d.country].filter(Boolean).join(", "))}${x.d.cuisine?" · "+esc(x.d.cuisine):""}
-      ${a?`<small>⚠ Claims the award-list restaurant “${esc(a.n)}”, ${esc(a.town)}. Check that they own it.</small>`:""}${x.d.phone?`<small>${esc(x.d.phone)}</small>`:""}${c.message?`<p style="margin:8px 0;white-space:pre-wrap">${esc(c.message)}</p>`:""}
+      ${a?`<small>⚠ Claims the award-list restaurant “${esc(a.n)}”, ${esc(a.town)}. Check that they own it.</small>`:""}${x.d.phone?`<small>${esc(x.d.phone)}</small>`:""}${c.message?`<p style="margin:8px 0;white-space:pre-wrap">${esc(c.message)}</p>`:""}${docLine(x)}
       <small>Sent ${esc(dShort(x.d.createdAt))} · ${(x.d.menu||[]).length} dishes · ${(x.d.wines||[]).length} wines · ${okLL(x.d)?"has a location":"no location yet: it won't show on the map until the owner sets it"} · <b>${esc(stTxt(x.d))}</b></small>
       ${pr[x.id]?`<p class="gstat">✦ Asked for <b>${TIER_N[pr[x.id].plan]||"Gold"}</b> · ${esc(pr[x.id].email||"")} <button class="btn" data-rapno="${esc(x.id)}">Decline</button></p>`:""}
       <div class="acts" style="margin-top:10px"><select data-raplan="${esc(x.id)}" aria-label="Plan for ${esc(x.d.name)}">${TIERS.map(k=>`<option value="${k}" ${k===((pr[x.id]||{}).plan||tierOf(x.id))?"selected":""}>${TIER_N[k]}</option>`).join("")}</select><button class="btn" data-raset="${esc(x.id)}">Set plan</button> <small>Now: ${TIER_N[tierOf(x.id)]}</small></div>

@@ -795,6 +795,8 @@ path.leaflet-interactive:focus{outline:none}
 .cgal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
 .cgal button{aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in}
 .cgal img{width:100%;height:100%;object-fit:cover;display:block}
+.adm-ov .stats{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.adm-ov .stat small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 /* news (visitors) */
 .nw{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--card)}
 .nw.hl{box-shadow:0 0 0 3px #E0BC62}
@@ -1429,7 +1431,7 @@ const WM_LOGO={Instagram:'<svg width="22" height="22" viewBox="0 0 24 24" aria-h
 const socialTop=()=>`<nav class="soct" aria-label="Winear.me on social media">${WM_SOCIAL.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener" aria-label="Winear.me on ${n}" title="Follow us on ${n}">${WM_LOGO[n]}</a>`).join("")}</nav>`;
 document.querySelector(".bar .sp").innerHTML=socialTop();
 document.body.insertAdjacentHTML("beforeend",socialTop().replace('class="soct"','class="soct soct-m"').replace(/igg/g,"iggm"));
-$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Most listings come from open map data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
+$("#legend").innerHTML=Object.values(STYLES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")+`<p class="lgt">${["gold","silver","bronze"].map(t=>`<span>${tierPinSvg(t,"r",13)}${t[0].toUpperCase()+t.slice(1)}</span>`).join("")}<small>member wineries</small></p><p class="lsoon"><i></i>Event or wine tour in the next 7 days</p><p>Bottle colour = the wine each estate is best known for. Most listings come from open map data: <a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a> (MIT) and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL).</p><p id="legendZones" hidden>Shaded areas: wine appellations (approximate). Tap one for details.</p>`;
 
 /* ---------- helpers ---------- */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -1511,7 +1513,7 @@ function vivSave(x){
 function contactBlock(w){
   const web=/^https?:\/\//i.test(w.website||"")?w.website:"",tel=String(w.phone||"").replace(/[^\d+]/g,""),mail=/^[^\s@]+@[^\s@]+$/.test(w.email||"")?w.email:"";
   const dir=`https://www.google.com/maps/dir/?api=1&destination=${+w.lat},${+w.lng}`;
-  return `<div class="contact">${w.managed&&w.bookable!==false&&showT(w,"silver")?`<button class="btn pri" data-book="${esc(w.id)}">📅 Book a visit</button>`:""}<a class="btn" href="${esc(dir)}" target="_blank" rel="noopener" data-track="directions">🧭 Directions</a>${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener" data-track="website">Website ↗</a>`:""}${tel?`<a class="btn" href="tel:${esc(tel)}" data-track="calls">📞 Call</a>`:""}${mail?`<a class="btn" href="mailto:${esc(mail)}">✉ Email</a>`:""}${socLinks(w)}</div>${w.address?`<p class="note" style="margin-top:-4px">📍 ${esc(w.address)}</p>`:""}`;
+  return `<div class="contact">${w.managed&&w.bookable!==false&&showT(w,"silver")?`<button class="btn pri" data-book="${esc(w.id)}">📅 Book a visit</button>`:""}<a class="btn" href="${esc(dir)}" target="_blank" rel="noopener" data-track="directions">🧭 Directions</a>${web?`<a class="btn" href="${esc(web)}" target="_blank" rel="noopener" data-track="website">Website ↗</a>`:""}${tel?`<a class="btn" href="tel:${esc(tel)}" data-track="calls">📞 Call</a>`:""}${mail?`<a class="btn" href="mailto:${esc(mail)}">✉ Email</a>`:""}${socLinks(w)}</div>${w.address?`<p class="note" style="margin-top:-4px">📍 ${esc(w.address)}</p>`:""}${w.osm&&w.src!=="osm"&&(w._osm_fields||[]).length?'<p class="note">Contact details: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>.</p>':""}`;
 }
 S.lang=/^el\b/i.test((window.WL&&WL.lang!=="en"?WL.lang:navigator.language)||"")?"el":"en";
 const isRest=id=>/^rs-/.test(id||""); // a restaurant page, not a winery
@@ -1528,7 +1530,7 @@ function renderWinery(){
     const en=String(w.story||"").trim(),el=showT(w,"bronze")?String(w.story_el||"").trim():"",both=!!(en&&el),lang=both?S.lang:(el&&!en?"el":"en");
     const txt=lang==="el"?w.story_el:w.story;
     const gfull=w.gold?`<button type="button" class="gfull" data-gpage="${esc(w.id)}"><span aria-hidden="true" style="font-size:22px">✦</span><span><b>Open the full winery page</b><small>Photos, videos, offers and news</small></span><span class="ar" aria-hidden="true">→</span></button>`:"";
-    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${facBlock(w)}${galBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${window.restNear?.(w)||""}${w.user?"":w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real&&w.ll?'<p class="note">Listing prepared from public information; map position from open map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area.</p>'+claimBox(w):'<p class="note">Sample winery for the prototype.</p>'}`;
+    body=`${gfull}${window.tourBanner?.(w.id)||""}${contactBlock(w)}${hoursBlock(w)}${facBlock(w)}${galBlock(w)}${both?`<div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button data-lang="el" aria-pressed="${lang==="el"}">Ελληνικά</button></div>`:""}<div lang="${lang}">${String(txt||"").split(/\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p)}</p>`).join("")||'<p class="empty">No story yet.</p>'}</div>${window.restNear?.(w)||""}${w.user?"":w.src==="osm"?'<p class="note">Listing from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL).</p>'+claimBox(w):w.src?'<p class="note">Listing prepared from public map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real&&w.ll?'<p class="note">Listing prepared from public information; map position from open map data (<a href="https://github.com/oOo0oOo/winerymap" target="_blank" rel="noopener">winerymap</a>).</p>'+claimBox(w):w.real?'<p class="note">Listing prepared from public information; the map pin shows the approximate area.</p>'+claimBox(w):'<p class="note">Sample winery for the prototype.</p>'}`;
   }
   const promo=w.tier==="gold"||!w.managed;
   if(S.tab==="wines")body=(w.wines||[]).length?(promo?[...w.wines].sort((a,b)=>!!b.feat-!!a.feat):w.wines).map(x=>{const k=wineKey(w,x),sv=fbS&&isSavedWine(k),img=x.wid&&ph["w_"+x.wid]?photoUrl(w.id,"w_"+x.wid):"";
@@ -2063,7 +2065,7 @@ window.dzLocate=dzLocate;window.openChat=openChat;
 /* Wineries load by area: first a tiny summary (how many wineries per map square, for the circles),
    then the real wineries of the squares the visitor looks at: 200 km around them once Dionysus knows where they are,
    more when they scroll or zoom. Chat, filters, calendar, shared links, account and admin load everything first. */
-const WFILE="wineries.json?v=202701020900";
+const WFILE="wineries.json?v=202701021000";
 function addWineries(list){allDirty();let n=0;for(const w of list)if(!TILES.cat.has(w.id)){TILES.cat.add(w.id);S.catalog.push(w);n++}return n}
 function afterLoad(){drawMarkers();window.gpRefresh?.();if(!$("#fsheet").hidden)renderFilters();if(q.value.trim())q.dispatchEvent(new Event("input"))}
 // the hand-made wineries only (wines, prices, events: what the calendar needs) ~150 KB instead of the whole list
@@ -3009,7 +3011,7 @@ async function renderAdminPage(){
       <div class="acts">${o.wineryId?`<button class="btn" data-edit="${esc(o.wineryId)}">✎ Edit page</button>`:""}<button class="btn" data-revoke="${esc(o.id)}">Remove access</button></div></div>`).join("")||'<p class="note">No winery owners yet.</p>'}
     <details class="adm-done"><summary>Handled requests (${done.length})</summary>${done.map(card).join("")||'<p class="note">None yet.</p>'}</details>
     <p class="note" style="margin-top:24px">Tip: as administrator you can also edit any winery: open it on the map and tap “✎ Edit page”.</p>`;
-  window.restAdmin?.(body);window.toursAdmin?.(body);usersAdmin(body);goldAdmin(body);tasteAdmin(body);
+  window.restAdmin?.(body);window.toursAdmin?.(body);usersAdmin(body);goldAdmin(body);tasteAdmin(body);overviewAdmin(body);
 }
 $("#adminPage").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b||!S.fs)return;
@@ -4663,6 +4665,46 @@ function uaList(){
   const L=UA.users.filter(uaPass),by={new:(a,b)=>uaJoined(b)-uaJoined(a),old:(a,b)=>(uaJoined(a)||9e15)-(uaJoined(b)||9e15),
     name:(a,b)=>uaName(a).localeCompare(uaName(b)),seen:(a,b)=>uaSeen(b)-uaSeen(a)};
   return L.sort(by[UA.sort]||by.new)}
+// admin: at a glance (2 Jan 2027, owner's request): counters for wineries, users and restaurants
+async function overviewAdmin(body){
+  const box=document.createElement("div");box.className="adm-ov";body.prepend(box);
+  const tile=(n,l,sub)=>`<div class="stat"><b>${n==null?"…":Number(n).toLocaleString()}</b><span>${esc(l)}</span>${sub?`<small>${esc(sub)}</small>`:""}</div>`;
+  const draw=(u,r)=>{
+    const ws=all(),src=k=>ws.filter(w=>(w.src||"")===k).length,countries=new Set(ws.map(w=>w.country)).size;
+    const onSite=ws.filter(w=>!TILES.cat.has(w.id)).length,owned=ws.filter(w=>w.managed).length;
+    const plans={bronze:0,silver:0,gold:0};for(const id of Object.keys(S.gold||{})){const t=tierOf(id);if(plans[t]!=null)plans[t]++}
+    const d30=Date.now()-30*864e5,d7=Date.now()-7*864e5;
+    box.innerHTML=`<h2 class="adm-h">📊 At a glance</h2>
+      <h4 class="gh">Wineries</h4><div class="stats">
+        ${tile(ws.length,"Wineries on the map",`${countries} countries`)}
+        ${tile(ws.length-src("winerymap")-src("osm")-onSite,"Prepared by the team","with wines, prices, events")}
+        ${tile(src("winerymap"),"From open data (winerymap)")}
+        ${tile(src("osm"),"From OpenStreetMap")}
+        ${tile(onSite,"Created on Winear.me")}
+        ${tile(owned,"Managed by their owners")}
+        ${tile(plans.bronze+plans.silver+plans.gold,"On a paid plan",`Gold ${plans.gold} · Silver ${plans.silver} · Bronze ${plans.bronze}`)}
+      </div>
+      <h4 class="gh">Users</h4><div class="stats">
+        ${tile(u&&u.length,"Registered users")}
+        ${tile(u&&u.filter(x=>uaJoined(x)>d7).length,"New in the last 7 days")}
+        ${tile(u&&u.filter(x=>uaJoined(x)>d30).length,"New in the last 30 days")}
+        ${tile(u&&u.filter(x=>x.role==="winery").length,"Winery owners")}
+      </div>
+      <h4 class="gh">Restaurants</h4><div class="stats">
+        ${tile(r&&r.pages,"Restaurant pages on Winear.me",r?`${r.waiting} waiting for approval`:"")}
+        ${tile(r&&r.awards,"Award-winning restaurants","Greece, from the award lists")}
+      </div>
+      <p class="note">Counted when this page opened. Reload the page to update.</p>`;
+  };
+  draw(null,null);
+  let r=null;
+  try{const[rs,aw]=await Promise.all([S.fs.collection("restaurants").get().catch(()=>null),fetch("restaurants.json?v=20261209").then(x=>x.ok?x.json():null).catch(()=>null)]);
+    r={pages:rs?rs.docs.filter(d=>d.data().status!=="new").length:null,waiting:rs?rs.docs.filter(d=>d.data().status==="new").length:0,awards:aw&&Array.isArray(aw.list)?aw.list.length:null}}catch(e){console.warn("overview",e)}
+  draw(null,r);
+  for(let i=0;i<40&&!UA.loaded;i++)await new Promise(ok=>setTimeout(ok,250)); // the Users section loads the user list
+  draw(UA.loaded?UA.users:null,r);
+}
+window.overviewAdmin=overviewAdmin;
 async function usersAdmin(body){
   const box=document.createElement("div");box.className="uadm";box.id="uadm";body.insertBefore(box,body.firstChild);
   box.innerHTML='<h2 class="adm-h">Users</h2><p class="note">Loading…</p>';
@@ -4670,7 +4712,7 @@ async function usersAdmin(body){
     const[us,bk,tb]=await Promise.all([S.fs.collection("users").get(),
       S.fs.collection("bookings").get().catch(e=>{console.warn("bookings",e.code||e);return null}),
       S.fs.collection("tourBookings").get().catch(e=>{console.warn("tourBookings",e.code||e);return null})]);
-    UA.users=us.docs.map(d=>({id:d.id,...d.data()}));
+    UA.users=us.docs.map(d=>({id:d.id,...d.data()}));UA.loaded=Date.now();
     if(!ZONES.length)await new Promise(r=>setTimeout(r,1500)); // wine-area outlines still loadingUA.bk={};UA.tb={};UA.bkOk=!!bk;UA.tbOk=!!tb;
     if(bk)bk.docs.forEach(d=>{const x=d.data();if(x.uid)UA.bk[x.uid]=(UA.bk[x.uid]||0)+1});
     if(tb)tb.docs.forEach(d=>{const x=d.data();if(x.uid&&x.status==="booked")UA.tb[x.uid]=(UA.tb[x.uid]||0)+(+x.seats||0)});
